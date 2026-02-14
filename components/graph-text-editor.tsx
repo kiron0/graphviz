@@ -117,11 +117,8 @@ export function GraphTextEditor() {
             value={edgeLines}
             onChange={(e) => handleEdgeLinesChange(e.target.value)}
             onScroll={handleScroll}
-            className="text-foreground flex-1 resize-none border-0 bg-transparent px-1 text-sm leading-5.5 outline-none"
+            className="text-foreground min-h-48 flex-1 resize-none border-0 bg-transparent px-1 text-sm leading-5.5 outline-none"
             spellCheck={false}
-            style={{
-              minHeight: "200px",
-            }}
           />
         </div>
       </div>

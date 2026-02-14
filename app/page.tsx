@@ -7,13 +7,7 @@ import { graphStore, useGraphStore } from "@/lib/graph-store"
 import { cn } from "@/lib/utils"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet"
+import { DialogHelper } from "@/components/dialog-helper"
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
 import { GraphRightPanel } from "@/components/graph-right-panel"
@@ -118,7 +112,6 @@ function MobileLayout({
         <div className="h-full w-full">
           <GraphCanvas />
         </div>
-
         <div className="border-border bg-background/90 absolute bottom-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border px-3 py-1.5 shadow-lg backdrop-blur-sm">
           <Button
             variant="ghost"
@@ -159,142 +152,126 @@ function MobileLayout({
           <ThemeSwitcher />
         </div>
       </div>
+      <DialogHelper
+        title="Graph Options"
+        description="Direction and index settings"
+        open={optionsOpen}
+        setOpen={setOptionsOpen}
+      >
+        <div className="mt-4 space-y-4 pb-4">
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Direction</div>
+            <div className="border-border flex overflow-hidden rounded-lg border">
+              <button
+                onClick={() => actions.setState({ direction: "undirected" })}
+                className={cn(
+                  "flex-1 py-2.5 text-sm font-medium transition-colors",
+                  direction === "undirected"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground"
+                )}
+              >
+                Undirected
+              </button>
+              <button
+                onClick={() => actions.setState({ direction: "directed" })}
+                className={cn(
+                  "border-border flex-1 border-l py-2.5 text-sm font-medium transition-colors",
+                  direction === "directed"
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground"
+                )}
+              >
+                Directed
+              </button>
+            </div>
+          </div>
 
-      <Sheet open={optionsOpen} onOpenChange={setOptionsOpen}>
-        <SheetContent side="bottom" className="h-auto">
-          <SheetHeader>
-            <SheetTitle>Graph Options</SheetTitle>
-            <SheetDescription>Direction and index settings</SheetDescription>
-          </SheetHeader>
-          <div className="mt-4 space-y-4 pb-4">
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Direction</div>
-              <div className="border-border flex overflow-hidden rounded-lg border">
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Index Mode</div>
+            <div className="border-border flex overflow-hidden rounded-lg border">
+              {(
+                [
+                  { value: "0-index" as const, label: "0-index" },
+                  { value: "1-index" as const, label: "1-index" },
+                  { value: "custom" as const, label: "Custom" },
+                ] as const
+              ).map(({ value, label }, i) => (
                 <button
-                  onClick={() => actions.setState({ direction: "undirected" })}
+                  key={value}
+                  onClick={() => {
+                    actions.setState({ indexMode: value })
+                    actions.updateLabelsForIndexMode()
+                  }}
                   className={cn(
                     "flex-1 py-2.5 text-sm font-medium transition-colors",
-                    direction === "undirected"
+                    i > 0 && "border-border border-l",
+                    indexMode === value
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground"
                   )}
                 >
-                  Undirected
+                  {label}
                 </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </DialogHelper>
+      <DialogHelper
+        title="Text Editor"
+        description="Edit graph structure as text"
+        open={leftOpen}
+        setOpen={setLeftOpen}
+      >
+        <GraphTextEditor />
+      </DialogHelper>
+      <DialogHelper
+        title="Mode & Config"
+        description="Switch modes and adjust settings"
+        open={rightOpen}
+        setOpen={setRightOpen}
+      >
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Mode</div>
+            <div className="border-border flex overflow-hidden rounded-lg border">
+              {(
+                [
+                  { value: "force" as const, label: "Force" },
+                  { value: "draw" as const, label: "Draw" },
+                  { value: "edit" as const, label: "Edit" },
+                  { value: "delete" as const, label: "Delete" },
+                  { value: "config" as const, label: "Config" },
+                ] as const
+              ).map(({ value, label }, i) => (
                 <button
-                  onClick={() => actions.setState({ direction: "directed" })}
+                  key={value}
+                  onClick={() => actions.setState({ mode: value })}
                   className={cn(
-                    "border-border flex-1 border-l py-2.5 text-sm font-medium transition-colors",
-                    direction === "directed"
+                    "flex-1 py-2.5 text-sm font-medium transition-colors",
+                    i > 0 && "border-border border-l",
+                    mode === value
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground"
                   )}
                 >
-                  Directed
+                  {label}
                 </button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Index Mode</div>
-              <div className="border-border flex overflow-hidden rounded-lg border">
-                {(
-                  [
-                    { value: "0-index" as const, label: "0-index" },
-                    { value: "1-index" as const, label: "1-index" },
-                    { value: "custom" as const, label: "Custom" },
-                  ] as const
-                ).map(({ value, label }, i) => (
-                  <button
-                    key={value}
-                    onClick={() => {
-                      actions.setState({ indexMode: value })
-                      actions.updateLabelsForIndexMode()
-                    }}
-                    className={cn(
-                      "flex-1 py-2.5 text-sm font-medium transition-colors",
-                      i > 0 && "border-border border-l",
-                      indexMode === value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
+              ))}
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
-
-      <Sheet open={leftOpen} onOpenChange={setLeftOpen}>
-        <SheetContent side="bottom" className="h-[60dvh] overflow-auto">
-          <SheetHeader>
-            <SheetTitle>Text Editor</SheetTitle>
-            <SheetDescription>Edit graph structure as text</SheetDescription>
-          </SheetHeader>
-          <div className="mt-4 h-full">
-            <GraphTextEditor />
-          </div>
-        </SheetContent>
-      </Sheet>
-
-      <Sheet open={rightOpen} onOpenChange={setRightOpen}>
-        <SheetContent side="bottom" className="h-[70dvh] overflow-auto">
-          <SheetHeader>
-            <SheetTitle>Mode & Config</SheetTitle>
-            <SheetDescription>
-              Switch modes and adjust settings
-            </SheetDescription>
-          </SheetHeader>
-          <div className="mt-4 space-y-4">
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Mode</div>
-              <div className="border-border flex overflow-hidden rounded-lg border">
-                {(
-                  [
-                    { value: "force" as const, label: "Force" },
-                    { value: "draw" as const, label: "Draw" },
-                    { value: "edit" as const, label: "Edit" },
-                    { value: "delete" as const, label: "Delete" },
-                    { value: "config" as const, label: "Config" },
-                  ] as const
-                ).map(({ value, label }, i) => (
-                  <button
-                    key={value}
-                    onClick={() => actions.setState({ mode: value })}
-                    className={cn(
-                      "flex-1 py-2.5 text-sm font-medium transition-colors",
-                      i > 0 && "border-border border-l",
-                      mode === value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <GraphRightPanel />
-          </div>
-        </SheetContent>
-      </Sheet>
-
-      <Sheet open={actionsOpen} onOpenChange={setActionsOpen}>
-        <SheetContent side="bottom" className="h-auto">
-          <SheetHeader>
-            <SheetTitle>Export</SheetTitle>
-            <SheetDescription>
-              Download or generate graph output
-            </SheetDescription>
-          </SheetHeader>
-          <div className="mt-4 pb-4">
-            <GraphActions />
-          </div>
-        </SheetContent>
-      </Sheet>
+          <GraphRightPanel />
+        </div>
+      </DialogHelper>
+      <DialogHelper
+        title="Export"
+        description="Download or generate graph output"
+        open={actionsOpen}
+        setOpen={setActionsOpen}
+      >
+        <GraphActions />
+      </DialogHelper>
     </div>
   )
 }
