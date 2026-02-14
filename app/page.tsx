@@ -1,12 +1,8 @@
 "use client"
 
-import * as React from "react"
 import { Code2, Download, Settings, SlidersHorizontal } from "lucide-react"
+import * as React from "react"
 
-import { graphStore, useGraphStore } from "@/lib/graph-store"
-import { cn } from "@/lib/utils"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { Button } from "@/components/ui/button"
 import { DialogHelper } from "@/components/dialog-helper"
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
@@ -14,6 +10,10 @@ import { GraphRightPanel } from "@/components/graph-right-panel"
 import { GraphTextEditor } from "@/components/graph-text-editor"
 import { GraphToolbar } from "@/components/graph-toolbar"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+import { Button } from "@/components/ui/button"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { graphStore, useGraphStore } from "@/lib/graph-store"
+import { cn } from "@/lib/utils"
 
 export default function GraphEditorPage() {
   const isMobile = useIsMobile()
@@ -68,13 +68,11 @@ export default function GraphEditorPage() {
         <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64 lg:w-70">
           <GraphTextEditor />
         </div>
-
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="border-border m-2 min-h-0 flex-1 overflow-hidden rounded-lg border">
             <GraphCanvas />
           </div>
         </div>
-
         <div className="border-border flex w-52 shrink-0 flex-col overflow-hidden border-l p-3 md:w-64 lg:w-70">
           <div className="min-h-0 flex-1 overflow-auto">
             <GraphRightPanel />
@@ -186,7 +184,6 @@ function MobileLayout({
               </button>
             </div>
           </div>
-
           <div className="space-y-2">
             <div className="text-sm font-medium">Index Mode</div>
             <div className="border-border flex overflow-hidden rounded-lg border">
