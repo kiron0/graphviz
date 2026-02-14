@@ -1,15 +1,15 @@
 "use client"
 
-import { useTheme } from "next-themes"
 import * as React from "react"
+import { useTheme } from "next-themes"
 import { HexColorPicker } from "react-colorful"
 
-import {
-          Popover,
-          PopoverContent,
-          PopoverTrigger,
-} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 
 interface ColorPickerProps {
   value?: string

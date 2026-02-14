@@ -1,12 +1,12 @@
 import { useCallback, useRef, useSyncExternalStore } from "react"
 
 import type {
-          GraphConfig,
-          GraphDirection,
-          GraphEdge,
-          GraphNode,
-          IndexMode,
-          InteractionMode,
+  GraphConfig,
+  GraphDirection,
+  GraphEdge,
+  GraphNode,
+  IndexMode,
+  InteractionMode,
 } from "./graph-types"
 import { DEFAULT_CONFIG } from "./graph-types"
 
@@ -210,8 +210,8 @@ function createGraphStore() {
     const newNodes = [...state.nodes]
     for (let level = 0; level <= maxLevel; level++) {
       const nodesAtLevel = levelNodes[level] || []
-    const width = state.canvasSize.width
-    const xSpacing = width / (nodesAtLevel.length + 1)
+      const width = state.canvasSize.width
+      const xSpacing = width / (nodesAtLevel.length + 1)
       nodesAtLevel.forEach((id, i) => {
         const idx = newNodes.findIndex((n) => n.id === id)
         if (idx >= 0) {

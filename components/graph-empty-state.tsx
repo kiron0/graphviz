@@ -19,13 +19,13 @@ export function GraphEmptyState() {
         Interactive graph editor with force-directed layout, drawing, editing,
         and configuration tools.
       </p>
-      <div className="text-muted-foreground/60 mt-8 text-sm">
+      <div className="text-muted-foreground mt-8 text-sm">
         Designed & Built by{" "}
         <a
           href="https://linkedin.com/in/toufiq-hasan-kiron/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-foreground font-medium"
+          className="text-primary/80 hover:text-primary font-medium duration-300"
         >
           Toufiq Hasan Kiron
         </a>

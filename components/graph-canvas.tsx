@@ -2,17 +2,18 @@
 
 import * as React from "react"
 
-import { GraphEmptyState } from "@/components/graph-empty-state"
-import { useIsMobile } from "@/hooks/use-mobile"
 import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
 import type { GraphNode } from "@/lib/graph-types"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { GraphEmptyState } from "@/components/graph-empty-state"
 
 export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const animFrameRef = React.useRef<number>(0)
-  const { nodes, edges, direction, mode, config, actions, canvasSize } = useGraphStore()
+  const { nodes, edges, direction, mode, config, actions, canvasSize } =
+    useGraphStore()
   const isMobile = useIsMobile()
 
   const [dragging, setDragging] = React.useState<string | null>(null)

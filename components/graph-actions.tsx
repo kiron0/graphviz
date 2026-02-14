@@ -1,10 +1,10 @@
 "use client"
 
-import { Code2, Download } from "lucide-react"
 import * as React from "react"
+import { Code2, Download } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
 import { useGraphStore } from "@/lib/graph-store"
+import { Button } from "@/components/ui/button"
 
 function computeBounds(nodes: { x: number; y: number }[], padding: number) {
   if (nodes.length === 0) return { minX: 0, minY: 0, w: 600, h: 500 }
@@ -189,9 +189,8 @@ export function GraphActions() {
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Button
-        variant="outline"
-        size="sm"
-        className="min-h-11 flex-1 gap-2 md:min-h-0"
+        variant="secondary"
+        className="flex-1 gap-2"
         onClick={handleDownloadPNG}
         disabled={isEmpty}
       >
@@ -199,9 +198,8 @@ export function GraphActions() {
         PNG
       </Button>
       <Button
-        variant="outline"
-        size="sm"
-        className="min-h-11 flex-1 gap-2 md:min-h-0"
+        variant="secondary"
+        className="flex-1 gap-2"
         onClick={handleGenerateMarkup}
         disabled={isEmpty}
       >
