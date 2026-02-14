@@ -96,7 +96,7 @@ export function GraphTextEditor() {
             type="text"
             value={nodeCountLine}
             onChange={(e) => handleNodeCountChange(e.target.value)}
-            className="text-foreground focus:bg-accent min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0"
+            className="text-foreground min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0"
           />
         </div>
 

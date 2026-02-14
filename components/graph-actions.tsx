@@ -28,6 +28,18 @@ function computeBounds(nodes: { x: number; y: number }[], padding: number) {
 export function GraphActions() {
   const { nodes, edges, direction, config } = useGraphStore()
 
+  const resolveColor = React.useCallback((color: string) => {
+    if (typeof window === "undefined") return color
+    if (color.startsWith("var(")) {
+      const varName = color.match(/var\(([^)]+)\)/)?.[1]
+      if (varName) {
+        const style = getComputedStyle(document.documentElement)
+        return style.getPropertyValue(varName).trim() || color
+      }
+    }
+    return color
+  }, [])
+
   const handleDownloadPNG = React.useCallback(() => {
     if (nodes.length === 0) return
 
@@ -42,7 +54,7 @@ export function GraphActions() {
     if (!ctx) return
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.fillStyle = "#ffffff"
+    ctx.fillStyle = resolveColor("var(--background)")
     ctx.fillRect(0, 0, w, h)
 
     ctx.translate(-minX, -minY)
@@ -53,7 +65,7 @@ export function GraphActions() {
       if (!src || !tgt) return
 
       ctx.beginPath()
-      ctx.strokeStyle = config.edgeColor
+      ctx.strokeStyle = resolveColor(config.edgeColor)
       ctx.lineWidth = 1.5
       ctx.moveTo(src.x, src.y)
       ctx.lineTo(tgt.x, tgt.y)
@@ -71,7 +83,7 @@ export function GraphActions() {
         const arrowLen = 12
 
         ctx.beginPath()
-        ctx.fillStyle = config.edgeColor
+        ctx.fillStyle = resolveColor(config.edgeColor)
         ctx.moveTo(ax, ay)
         ctx.lineTo(
           ax - arrowLen * Math.cos(angle - Math.PI / 7),
@@ -89,13 +101,13 @@ export function GraphActions() {
     nodes.forEach((node) => {
       ctx.beginPath()
       ctx.arc(node.x, node.y, config.nodeRadius, 0, Math.PI * 2)
-      ctx.fillStyle = config.nodeBackground
+      ctx.fillStyle = resolveColor(config.nodeBackground)
       ctx.fill()
-      ctx.strokeStyle = config.nodeColor
+      ctx.strokeStyle = resolveColor(config.nodeColor)
       ctx.lineWidth = node.fixed ? 3 : 2
       ctx.stroke()
 
-      ctx.fillStyle = config.nodeColor
+      ctx.fillStyle = resolveColor(config.nodeColor)
       ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
@@ -106,7 +118,7 @@ export function GraphActions() {
     link.download = "graph.png"
     link.href = tempCanvas.toDataURL("image/png")
     link.click()
-  }, [nodes, edges, direction, config])
+  }, [nodes, edges, direction, config, resolveColor])
 
   const handleGenerateMarkup = React.useCallback(() => {
     if (nodes.length === 0) return
@@ -119,7 +131,7 @@ export function GraphActions() {
       `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${minX} ${minY} ${w} ${h}">`
     )
     svgParts.push(
-      `<rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="#ffffff"/>`
+      `<rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="${resolveColor("var(--background)")}"/>`
     )
 
     edges.forEach((edge) => {
@@ -139,24 +151,24 @@ export function GraphActions() {
         const arrowLen = 12
 
         svgParts.push(
-          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${config.edgeColor}" stroke-width="1.5"/>`
+          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${resolveColor(config.edgeColor)}" stroke-width="1.5"/>`
         )
         svgParts.push(
-          `<polygon points="${ax},${ay} ${ax - arrowLen * Math.cos(angle - Math.PI / 7)},${ay - arrowLen * Math.sin(angle - Math.PI / 7)} ${ax - arrowLen * Math.cos(angle + Math.PI / 7)},${ay - arrowLen * Math.sin(angle + Math.PI / 7)}" fill="${config.edgeColor}"/>`
+          `<polygon points="${ax},${ay} ${ax - arrowLen * Math.cos(angle - Math.PI / 7)},${ay - arrowLen * Math.sin(angle - Math.PI / 7)} ${ax - arrowLen * Math.cos(angle + Math.PI / 7)},${ay - arrowLen * Math.sin(angle + Math.PI / 7)}" fill="${resolveColor(config.edgeColor)}"/>`
         )
       } else {
         svgParts.push(
-          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${config.edgeColor}" stroke-width="1.5"/>`
+          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${resolveColor(config.edgeColor)}" stroke-width="1.5"/>`
         )
       }
     })
 
     nodes.forEach((node) => {
       svgParts.push(
-        `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${config.nodeBackground}" stroke="${config.nodeColor}" stroke-width="2"/>`
+        `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="2"/>`
       )
       svgParts.push(
-        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${config.nodeColor}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif">${node.label}</text>`
+        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${resolveColor(config.nodeColor)}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif">${node.label}</text>`
       )
     })
 
@@ -170,7 +182,7 @@ export function GraphActions() {
     link.href = url
     link.click()
     URL.revokeObjectURL(url)
-  }, [nodes, edges, direction, config])
+  }, [nodes, edges, direction, config, resolveColor])
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row">

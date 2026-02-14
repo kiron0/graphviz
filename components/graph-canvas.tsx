@@ -84,13 +84,28 @@ export function GraphCanvas() {
 
     ctx.clearRect(0, 0, canvasSize.width, canvasSize.height)
 
+    const computedStyle = getComputedStyle(canvas)
+    const resolveColor = (color: string) => {
+      if (color.startsWith("var(")) {
+        const varName = color.match(/var\(([^)]+)\)/)?.[1]
+        if (varName) {
+          const val = computedStyle.getPropertyValue(varName).trim()
+          return val || color // Fallback if empty
+        }
+      }
+      return color
+    }
+    const nodeBackground = resolveColor(config.nodeBackground)
+    const nodeColor = resolveColor(config.nodeColor)
+    const edgeColor = resolveColor(config.edgeColor)
+
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
       const tgt = nodes.find((n) => n.id === edge.target)
       if (!src || !tgt) return
 
       ctx.beginPath()
-      ctx.strokeStyle = config.edgeColor
+      ctx.strokeStyle = edgeColor
       ctx.lineWidth = 1.5
       ctx.moveTo(src.x, src.y)
       ctx.lineTo(tgt.x, tgt.y)
@@ -108,7 +123,7 @@ export function GraphCanvas() {
         const ay = src.y + dy * ratio
 
         ctx.beginPath()
-        ctx.fillStyle = config.edgeColor
+        ctx.fillStyle = edgeColor
         ctx.moveTo(ax, ay)
         ctx.lineTo(
           ax - arrowLen * Math.cos(angle - Math.PI / 7),
@@ -126,13 +141,13 @@ export function GraphCanvas() {
     nodes.forEach((node) => {
       ctx.beginPath()
       ctx.arc(node.x, node.y, config.nodeRadius, 0, Math.PI * 2)
-      ctx.fillStyle = config.nodeBackground
+      ctx.fillStyle = nodeBackground
       ctx.fill()
-      ctx.strokeStyle = config.nodeColor
+      ctx.strokeStyle = nodeColor
       ctx.lineWidth = node.fixed ? 3 : 2
       ctx.stroke()
 
-      ctx.fillStyle = config.nodeColor
+      ctx.fillStyle = nodeColor
       ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"

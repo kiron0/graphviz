@@ -1,14 +1,15 @@
 "use client"
 
+import { useTheme } from "next-themes"
 import * as React from "react"
 import { HexColorPicker } from "react-colorful"
 
-import { cn } from "@/lib/utils"
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
+          Popover,
+          PopoverContent,
+          PopoverTrigger,
 } from "@/components/ui/popover"
+import { cn } from "@/lib/utils"
 
 interface ColorPickerProps {
   value?: string
@@ -24,6 +25,36 @@ function ColorPicker({
   className,
 }: ColorPickerProps) {
   const [open, setOpen] = React.useState(false)
+  const [resolvedHex, setResolvedHex] = React.useState("#000000")
+  const { resolvedTheme } = useTheme()
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+
+    let resolved = value || "#000000"
+
+    if (resolved.startsWith("var(")) {
+      const varName = resolved.match(/var\(([^)]+)\)/)?.[1]
+      if (varName) {
+        resolved = getComputedStyle(document.documentElement)
+          .getPropertyValue(varName)
+          .trim()
+      }
+    }
+
+    const canvas = document.createElement("canvas")
+    canvas.width = 1
+    canvas.height = 1
+    const ctx = canvas.getContext("2d", { willReadFrequently: true })
+    if (ctx) {
+      ctx.fillStyle = "#000000"
+      ctx.fillStyle = resolved
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+      const toHex = (n: number) => n.toString(16).padStart(2, "0")
+      setResolvedHex(`#${toHex(r)}${toHex(g)}${toHex(b)}`)
+    }
+  }, [value, open, resolvedTheme])
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -38,23 +69,22 @@ function ColorPicker({
           aria-label={`Select color, current color is ${value}`}
         >
           <span
-            className="h-5 w-5 rounded border"
+            className="h-5 w-5 rounded border shadow-sm"
             style={{ backgroundColor: value }}
           />
           <span className="text-foreground truncate font-semibold">
-            {value}
+            {resolvedHex}
           </span>
         </button>
       </PopoverTrigger>
       <PopoverContent className="w-fit p-3">
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-3">
           <HexColorPicker
-            color={value}
+            color={resolvedHex}
             onChange={(newColor) => onChange?.(newColor)}
-            aria-disabled={disabled}
           />
-          <div className="text-muted-foreground text-center font-mono text-xs uppercase">
-            {value}
+          <div className="text-muted-foreground text-center font-mono text-[10px] uppercase">
+            {resolvedHex}
           </div>
         </div>
       </PopoverContent>
