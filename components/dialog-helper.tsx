@@ -1,6 +1,6 @@
 "use client"
 
-import { ReactNode } from "react"
+import * as React from "react"
 
 import { cn } from "@/lib/utils"
 import {
@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/dialog"
 
 interface DialogHelperProps {
-  trigger?: ReactNode
-  children: ReactNode
+  trigger?: React.ReactNode
+  children: React.ReactNode
   title: string
-  description: string | ReactNode
+  description: string | React.ReactNode
   className?: string
   open?: boolean
   setOpen?: (value: boolean) => void

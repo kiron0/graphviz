@@ -1,17 +1,17 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import * as React from "react"
 
 import { useGraphStore } from "@/lib/graph-store"
 
 export function GraphTextEditor() {
   const { nodes, edges, indexMode, actions } = useGraphStore()
-  const [localText, setLocalText] = useState("")
-  const textareaRef = useRef<HTMLTextAreaElement>(null)
-  const lineNumbersRef = useRef<HTMLDivElement>(null)
-  const skipNextSync = useRef(false)
+  const [localText, setLocalText] = React.useState("")
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null)
+  const lineNumbersRef = React.useRef<HTMLDivElement>(null)
+  const skipNextSync = React.useRef(false)
 
-  const canonicalText = useMemo(() => {
+  const canonicalText = React.useMemo(() => {
     if (nodes.length === 0) {
       return "0"
     }
@@ -26,7 +26,7 @@ export function GraphTextEditor() {
     return result
   }, [nodes.length, edges, indexMode])
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (skipNextSync.current) {
       skipNextSync.current = false
       return

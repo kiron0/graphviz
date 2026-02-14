@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback } from "react"
+import * as React from "react"
 import { Code2, Download } from "lucide-react"
 
 import { useGraphStore } from "@/lib/graph-store"
@@ -28,7 +28,7 @@ function computeBounds(nodes: { x: number; y: number }[], padding: number) {
 export function GraphActions() {
   const { nodes, edges, direction, config } = useGraphStore()
 
-  const handleDownloadPNG = useCallback(() => {
+  const handleDownloadPNG = React.useCallback(() => {
     if (nodes.length === 0) return
 
     const pad = config.nodeRadius + 20
@@ -108,7 +108,7 @@ export function GraphActions() {
     link.click()
   }, [nodes, edges, direction, config])
 
-  const handleGenerateMarkup = useCallback(() => {
+  const handleGenerateMarkup = React.useCallback(() => {
     if (nodes.length === 0) return
 
     const pad = config.nodeRadius + 20

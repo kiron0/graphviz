@@ -1,12 +1,13 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import * as React from "react"
 
 import { useGraphStore } from "@/lib/graph-store"
 import type { InteractionMode } from "@/lib/graph-types"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { ColorPicker } from "@/components/color-picker"
 
 const DEBOUNCE_MS = 400
 
@@ -68,10 +69,10 @@ const MODE_INFO: Record<
 function ConfigPanel() {
   const { config, actions } = useGraphStore()
 
-  const [localRadius, setLocalRadius] = useState(config.nodeRadius)
-  const radiusTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [localRadius, setLocalRadius] = React.useState(config.nodeRadius)
+  const radiusTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
+  React.useEffect(() => {
     setLocalRadius(config.nodeRadius)
   }, [config.nodeRadius])
 
@@ -88,10 +89,10 @@ function ConfigPanel() {
     }, DEBOUNCE_MS)
   }
 
-  const [localEdgeLen, setLocalEdgeLen] = useState(config.edgeIdealLength)
-  const edgeLenTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const [localEdgeLen, setLocalEdgeLen] = React.useState(config.edgeIdealLength)
+  const edgeLenTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
+  React.useEffect(() => {
     setLocalEdgeLen(config.edgeIdealLength)
   }, [config.edgeIdealLength])
 
@@ -108,7 +109,7 @@ function ConfigPanel() {
     }, DEBOUNCE_MS)
   }
 
-  useEffect(() => {
+  React.useEffect(() => {
     return () => {
       if (radiusTimer.current) clearTimeout(radiusTimer.current)
       if (edgeLenTimer.current) clearTimeout(edgeLenTimer.current)
@@ -117,65 +118,72 @@ function ConfigPanel() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between gap-2">
-        <Label className="text-muted-foreground text-xs">Node Radius</Label>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Node Radius
+        </Label>
         <Input
           type="number"
           min={10}
           max={60}
           value={localRadius}
           onChange={handleRadiusChange}
-          className="h-9 w-20 text-xs"
+          className="h-9 w-20 min-w-20 text-xs"
         />
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <Label className="text-muted-foreground text-xs">Edge Length</Label>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Edge Length
+        </Label>
         <Input
           type="number"
           min={30}
           max={300}
           value={localEdgeLen}
           onChange={handleEdgeLenChange}
-          className="h-9 w-20 text-xs"
+          className="h-9 w-20 min-w-20 text-xs"
         />
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <Label className="text-muted-foreground text-xs">Node Background</Label>
-        <input
-          type="color"
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Node Background
+        </Label>
+        <ColorPicker
           value={config.nodeBackground}
-          onChange={(e) =>
+          onChange={(nextColor) =>
             actions.setState({
-              config: { ...config, nodeBackground: e.target.value },
+              config: { ...config, nodeBackground: nextColor },
             })
           }
-          className="border-border h-9 w-12 cursor-pointer rounded-md border bg-transparent"
+          className="justify-self-end"
         />
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <Label className="text-muted-foreground text-xs">Node Color</Label>
-        <input
-          type="color"
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Node Color
+        </Label>
+        <ColorPicker
           value={config.nodeColor}
-          onChange={(e) =>
+          onChange={(nextColor) =>
             actions.setState({
-              config: { ...config, nodeColor: e.target.value },
+              config: { ...config, nodeColor: nextColor },
             })
           }
-          className="border-border h-9 w-12 cursor-pointer rounded-md border bg-transparent"
+          className="justify-self-end"
         />
       </div>
-      <div className="flex items-center justify-between gap-2">
-        <Label className="text-muted-foreground text-xs">Edge Color</Label>
-        <input
-          type="color"
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Edge Color
+        </Label>
+        <ColorPicker
           value={config.edgeColor}
-          onChange={(e) =>
+          onChange={(nextColor) =>
             actions.setState({
-              config: { ...config, edgeColor: e.target.value },
+              config: { ...config, edgeColor: nextColor },
             })
           }
-          className="border-border h-9 w-12 cursor-pointer rounded-md border bg-transparent"
+          className="justify-self-end"
         />
       </div>
 
@@ -219,8 +227,8 @@ export function GraphRightPanel() {
   const info = MODE_INFO[mode]
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-border flex-1 overflow-auto rounded-lg border p-4">
+    <div className="flex min-h-0 flex-col">
+      <div className="border-border min-h-0 flex-1 overflow-auto rounded-lg border p-4">
         <h3 className="text-foreground mb-3 text-base font-bold">
           {info.title}
         </h3>

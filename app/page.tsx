@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import * as React from "react"
 import { Code2, Download, Settings, SlidersHorizontal } from "lucide-react"
 
 import { graphStore, useGraphStore } from "@/lib/graph-store"
@@ -17,11 +17,11 @@ import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export default function GraphEditorPage() {
   const isMobile = useIsMobile()
-  const [leftOpen, setLeftOpen] = useState(false)
-  const [rightOpen, setRightOpen] = useState(false)
-  const [actionsOpen, setActionsOpen] = useState(false)
+  const [leftOpen, setLeftOpen] = React.useState(false)
+  const [rightOpen, setRightOpen] = React.useState(false)
+  const [actionsOpen, setActionsOpen] = React.useState(false)
 
-  useEffect(() => {
+  React.useEffect(() => {
     const state = graphStore.getState()
     if (state.nodes.length === 0) {
       const nodes = [
@@ -104,7 +104,7 @@ function MobileLayout({
   setActionsOpen: (v: boolean) => void
 }) {
   const { direction, indexMode, mode, actions } = useGraphStore()
-  const [optionsOpen, setOptionsOpen] = useState(false)
+  const [optionsOpen, setOptionsOpen] = React.useState(false)
 
   return (
     <div className="bg-background flex h-dvh flex-col">

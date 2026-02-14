@@ -1,6 +1,6 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import * as React from "react"
 
 import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
@@ -8,24 +8,27 @@ import type { GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
 
 export function GraphCanvas() {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const containerRef = useRef<HTMLDivElement>(null)
-  const animFrameRef = useRef<number>(0)
+  const canvasRef = React.useRef<HTMLCanvasElement>(null)
+  const containerRef = React.useRef<HTMLDivElement>(null)
+  const animFrameRef = React.useRef<number>(0)
   const { nodes, edges, direction, mode, config, actions } = useGraphStore()
   const isMobile = useIsMobile()
 
-  const [dragging, setDragging] = useState<string | null>(null)
-  const [drawSource, setDrawSource] = useState<string | null>(null)
-  const [editingNode, setEditingNode] = useState<string | null>(null)
-  const [editValue, setEditValue] = useState("")
-  const [editPos, setEditPos] = useState({ x: 0, y: 0 })
-  const [canvasSize, setCanvasSize] = useState({ width: 600, height: 500 })
-  const didDrag = useRef(false)
-  const mouseDownPos = useRef({ x: 0, y: 0 })
+  const [dragging, setDragging] = React.useState<string | null>(null)
+  const [drawSource, setDrawSource] = React.useState<string | null>(null)
+  const [editingNode, setEditingNode] = React.useState<string | null>(null)
+  const [editValue, setEditValue] = React.useState("")
+  const [editPos, setEditPos] = React.useState({ x: 0, y: 0 })
+  const [canvasSize, setCanvasSize] = React.useState({
+    width: 600,
+    height: 500,
+  })
+  const didDrag = React.useRef(false)
+  const mouseDownPos = React.useRef({ x: 0, y: 0 })
 
   const hitRadius = isMobile ? config.nodeRadius * 1.5 : config.nodeRadius
 
-  useEffect(() => {
+  React.useEffect(() => {
     const container = containerRef.current
     if (!container) return
     const observer = new ResizeObserver((entries) => {
@@ -38,7 +41,7 @@ export function GraphCanvas() {
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (mode !== "force" && mode !== "config") return
 
     let running = true
@@ -66,7 +69,7 @@ export function GraphCanvas() {
     }
   }, [mode, actions, canvasSize])
 
-  useEffect(() => {
+  React.useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
@@ -137,7 +140,7 @@ export function GraphCanvas() {
     })
   }, [nodes, edges, direction, config, canvasSize])
 
-  const findNodeAt = useCallback(
+  const findNodeAt = React.useCallback(
     (x: number, y: number): GraphNode | null => {
       for (let i = nodes.length - 1; i >= 0; i--) {
         const n = nodes[i]
@@ -152,7 +155,7 @@ export function GraphCanvas() {
     [nodes, hitRadius]
   )
 
-  const findEdgeAt = useCallback(
+  const findEdgeAt = React.useCallback(
     (x: number, y: number): { source: string; target: string } | null => {
       const edgeHitDist = isMobile ? 16 : 8
       for (const edge of edges) {
@@ -181,7 +184,7 @@ export function GraphCanvas() {
     [edges, nodes, isMobile]
   )
 
-  const getCanvasCoords = useCallback(
+  const getCanvasCoords = React.useCallback(
     (e: React.MouseEvent | React.TouchEvent | MouseEvent | TouchEvent) => {
       const rect = canvasRef.current?.getBoundingClientRect()
       if (!rect) return { x: 0, y: 0 }
@@ -202,7 +205,7 @@ export function GraphCanvas() {
     []
   )
 
-  const handlePointerDown = useCallback(
+  const handlePointerDown = React.useCallback(
     (x: number, y: number) => {
       mouseDownPos.current = { x, y }
       didDrag.current = false
@@ -259,7 +262,7 @@ export function GraphCanvas() {
     [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius]
   )
 
-  const handlePointerMove = useCallback(
+  const handlePointerMove = React.useCallback(
     (x: number, y: number) => {
       const dx = x - mouseDownPos.current.x
       const dy = y - mouseDownPos.current.y
@@ -274,7 +277,7 @@ export function GraphCanvas() {
     [dragging, actions]
   )
 
-  const handlePointerUp = useCallback(
+  const handlePointerUp = React.useCallback(
     (x: number, y: number) => {
       if (mode === "force" || mode === "config") {
         if (dragging) {
@@ -309,7 +312,7 @@ export function GraphCanvas() {
     handlePointerUp(x, y)
   }
 
-  useEffect(() => {
+  React.useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
 
