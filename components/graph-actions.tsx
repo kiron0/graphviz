@@ -1,10 +1,10 @@
 "use client"
 
-import * as React from "react"
 import { Code2, Download } from "lucide-react"
+import * as React from "react"
 
-import { useGraphStore } from "@/lib/graph-store"
 import { Button } from "@/components/ui/button"
+import { useGraphStore } from "@/lib/graph-store"
 
 function computeBounds(nodes: { x: number; y: number }[], padding: number) {
   if (nodes.length === 0) return { minX: 0, minY: 0, w: 600, h: 500 }
@@ -104,7 +104,7 @@ export function GraphActions() {
       ctx.fillStyle = resolveColor(config.nodeBackground)
       ctx.fill()
       ctx.strokeStyle = resolveColor(config.nodeColor)
-      ctx.lineWidth = node.fixed ? 3 : 2
+      ctx.lineWidth = node.fixed ? 6 : 2
       ctx.stroke()
 
       ctx.fillStyle = resolveColor(config.nodeColor)
@@ -165,7 +165,7 @@ export function GraphActions() {
 
     nodes.forEach((node) => {
       svgParts.push(
-        `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="2"/>`
+        `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="${node.fixed ? 6 : 2}"/>`
       )
       svgParts.push(
         `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${resolveColor(config.nodeColor)}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif">${node.label}</text>`

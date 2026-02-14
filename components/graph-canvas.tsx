@@ -2,11 +2,11 @@
 
 import * as React from "react"
 
+import { GraphEmptyState } from "@/components/graph-empty-state"
+import { useIsMobile } from "@/hooks/use-mobile"
 import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
 import type { GraphNode } from "@/lib/graph-types"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { GraphEmptyState } from "@/components/graph-empty-state"
 
 export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
@@ -145,7 +145,7 @@ export function GraphCanvas() {
       ctx.fillStyle = nodeBackground
       ctx.fill()
       ctx.strokeStyle = nodeColor
-      ctx.lineWidth = node.fixed ? 3 : 2
+      ctx.lineWidth = node.fixed ? 6 : 2
       ctx.stroke()
 
       ctx.fillStyle = nodeColor
