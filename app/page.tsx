@@ -11,12 +11,20 @@ import { GraphTextEditor } from "@/components/graph-text-editor"
 import { GraphToolbar } from "@/components/graph-toolbar"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 import { Button } from "@/components/ui/button"
-import { useIsMobile } from "@/hooks/use-mobile"
+import {
+          Sheet,
+          SheetContent,
+          SheetDescription,
+          SheetHeader,
+          SheetTitle,
+} from "@/components/ui/sheet"
+import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { graphStore, useGraphStore } from "@/lib/graph-store"
 import { cn } from "@/lib/utils"
 
 export default function GraphEditorPage() {
   const isMobile = useIsMobile()
+  const isDesktop = useIsDesktop()
   const [leftOpen, setLeftOpen] = React.useState(false)
   const [rightOpen, setRightOpen] = React.useState(false)
   const [actionsOpen, setActionsOpen] = React.useState(false)
@@ -46,7 +54,7 @@ export default function GraphEditorPage() {
     }
   }, [])
 
-  if (isMobile === undefined) return null
+  if (isMobile === undefined || isDesktop === undefined) return null
 
   if (isMobile) {
     return (
@@ -61,11 +69,20 @@ export default function GraphEditorPage() {
     )
   }
 
+  if (!isDesktop) {
+    return (
+      <TabletLayout
+        rightOpen={rightOpen}
+        setRightOpen={setRightOpen}
+      />
+    )
+  }
+
   return (
     <div className="bg-background flex h-screen flex-col overflow-hidden">
       <GraphToolbar />
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64 lg:w-70">
+        <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64 xl:w-70">
           <GraphTextEditor />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
@@ -73,7 +90,7 @@ export default function GraphEditorPage() {
             <GraphCanvas />
           </div>
         </div>
-        <div className="border-border flex w-52 shrink-0 flex-col overflow-hidden border-l p-3 md:w-64 lg:w-70">
+        <div className="border-border flex w-52 shrink-0 flex-col overflow-hidden border-l p-3 md:w-64 xl:w-70">
           <div className="min-h-0 flex-1 overflow-auto">
             <GraphRightPanel />
           </div>
@@ -82,6 +99,84 @@ export default function GraphEditorPage() {
           </div>
         </div>
       </div>
+    </div>
+  )
+}
+
+function TabletLayout({
+  rightOpen,
+  setRightOpen,
+}: {
+  rightOpen: boolean
+  setRightOpen: (v: boolean) => void
+}) {
+  const { mode, actions } = useGraphStore()
+
+  return (
+    <div className="bg-background flex h-screen flex-col overflow-hidden">
+      <GraphToolbar />
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64">
+          <GraphTextEditor />
+        </div>
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <div className="border-border m-2 min-h-0 flex-1 overflow-hidden rounded-lg border">
+            <GraphCanvas />
+          </div>
+          <Button
+            variant="outline"
+            size="icon"
+            className="absolute right-4 bottom-4 z-30 h-10 w-10 rounded-full shadow-lg"
+            onClick={() => setRightOpen(true)}
+            aria-label="Open config panel"
+          >
+            <SlidersHorizontal className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+      <Sheet open={rightOpen} onOpenChange={setRightOpen}>
+        <SheetContent side="right">
+          <SheetHeader>
+            <SheetTitle>Config & Export</SheetTitle>
+            <SheetDescription>
+              Mode settings, visual config, and export options
+            </SheetDescription>
+          </SheetHeader>
+          <div className="flex flex-col gap-4 px-4 pb-4">
+            <div className="space-y-2">
+              <div className="text-sm font-medium">Mode</div>
+              <div className="border-border flex overflow-hidden rounded-lg border">
+                {(
+                  [
+                    { value: "force" as const, label: "Force" },
+                    { value: "draw" as const, label: "Draw" },
+                    { value: "edit" as const, label: "Edit" },
+                    { value: "delete" as const, label: "Delete" },
+                    { value: "config" as const, label: "Config" },
+                  ] as const
+                ).map(({ value, label }, i) => (
+                  <button
+                    key={value}
+                    onClick={() => actions.setState({ mode: value })}
+                    className={cn(
+                      "flex-1 py-2.5 text-sm font-medium transition-colors",
+                      i > 0 && "border-border border-l",
+                      mode === value
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground"
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <GraphRightPanel />
+            <GraphActions />
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   )
 }

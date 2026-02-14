@@ -1,11 +1,11 @@
 "use client"
 
+import { ThemeSwitcher } from "@/components/theme-switcher"
+import { Button } from "@/components/ui/button"
+import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { useGraphStore } from "@/lib/graph-store"
 import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
-import { useIsMobile } from "@/hooks/use-mobile"
-import { Button } from "@/components/ui/button"
-import { ThemeSwitcher } from "@/components/theme-switcher"
 
 const MODES: { value: InteractionMode; label: string }[] = [
   { value: "force", label: "Force" },
@@ -21,6 +21,7 @@ const desktopBtnClass =
 export function GraphToolbar() {
   const { direction, indexMode, mode, actions } = useGraphStore()
   const isMobile = useIsMobile()
+  const isDesktop = useIsDesktop()
 
   if (isMobile) {
     return (
@@ -109,22 +110,24 @@ export function GraphToolbar() {
         </Button>
       </div>
 
-      <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
-        {MODES.map(({ value, label }, i, arr) => (
-          <Button
-            key={value}
-            variant={mode === value ? "default" : "ghost"}
-            size="default"
-            className={cn(
-              desktopBtnClass,
-              mode !== value && i < arr.length - 1 && "border-border border-r"
-            )}
-            onClick={() => actions.setState({ mode: value })}
-          >
-            {label}
-          </Button>
-        ))}
-      </div>
+      {isDesktop && (
+        <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
+          {MODES.map(({ value, label }, i, arr) => (
+            <Button
+              key={value}
+              variant={mode === value ? "default" : "ghost"}
+              size="default"
+              className={cn(
+                desktopBtnClass,
+                mode !== value && i < arr.length - 1 && "border-border border-r"
+              )}
+              onClick={() => actions.setState({ mode: value })}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
+      )}
 
       <ThemeSwitcher />
     </div>
