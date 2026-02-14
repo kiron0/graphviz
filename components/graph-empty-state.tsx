@@ -1,5 +1,6 @@
 "use client"
 
+import { Config } from "@/config"
 import { Network } from "lucide-react"
 
 import { useGraphStore } from "@/lib/graph-store"
@@ -14,20 +15,19 @@ export function GraphEmptyState() {
       <div className="bg-primary/10 mb-6 flex h-20 w-20 items-center justify-center rounded-full">
         <Network className="text-primary h-10 w-10" />
       </div>
-      <h1 className="text-3xl font-bold tracking-tight">Graph Editor</h1>
+      <h1 className="text-3xl font-bold tracking-tight">{Config.title}</h1>
       <p className="text-muted-foreground mt-2 max-w-md text-lg">
-        Interactive graph editor with force-directed layout, drawing, editing,
-        and configuration tools.
+        {Config.description}
       </p>
       <div className="text-muted-foreground mt-8 text-sm">
         Designed & Built by{" "}
         <a
-          href="https://linkedin.com/in/toufiq-hasan-kiron/"
+          href={Config.contact.linkedin}
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary/80 hover:text-primary font-medium duration-300"
         >
-          Toufiq Hasan Kiron
+          {Config.contact.name}
         </a>
       </div>
     </div>

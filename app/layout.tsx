@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Space_Grotesk } from "next/font/google"
+import { Config } from "@/config"
 import { Providers } from "@/providers"
 
 import { cn } from "@/lib/utils"
@@ -11,10 +12,66 @@ const spaceGrotesk = Space_Grotesk({
   weight: ["400", "500", "600", "700"],
 })
 
-export const metadata: Metadata = {
-  title: "Graph Editor",
-  description:
-    "Interactive graph editor with force-directed layout, drawing, editing, and configuration tools",
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    title: {
+      template: `%s | ${Config.title}`,
+      absolute: `${Config.title}`,
+    },
+    description: Config.description,
+    metadataBase: new URL(Config.contact.website),
+    keywords: Config.keywords.join(", "),
+    authors: [{ name: Config.contact.name }],
+    creator: Config.contact.name,
+    publisher: Config.contact.name,
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+    openGraph: {
+      type: "website",
+      locale: "en_GB",
+      url: Config.contact.website,
+      title: Config.title,
+      description: Config.description,
+      siteName: Config.title,
+      images: [
+        {
+          url: new URL(Config.ogImage, Config.contact.website),
+          width: 1200,
+          height: 630,
+          alt: Config.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: Config.title,
+      description: Config.description,
+      images: [new URL(Config.ogImage, Config.contact.website)],
+    },
+    alternates: {
+      canonical: Config.contact.website,
+    },
+    icons: {
+      icon: [
+        { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+        { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      ],
+      shortcut: "/favicon-16x16.png",
+      apple: "/apple-touch-icon.png",
+    },
+    manifest: "/site.webmanifest",
+    category: "restaurant",
+    classification: "Food & Beverage",
+  }
 }
 
 export default function RootLayout({
