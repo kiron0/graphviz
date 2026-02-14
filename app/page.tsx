@@ -1,8 +1,19 @@
 "use client"
 
-import { Code2, Download, Settings, SlidersHorizontal } from "lucide-react"
 import * as React from "react"
+import { Code2, Download, Settings, SlidersHorizontal } from "lucide-react"
 
+import { graphStore, useGraphStore } from "@/lib/graph-store"
+import { cn } from "@/lib/utils"
+import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
 import { DialogHelper } from "@/components/dialog-helper"
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
@@ -10,17 +21,6 @@ import { GraphRightPanel } from "@/components/graph-right-panel"
 import { GraphTextEditor } from "@/components/graph-text-editor"
 import { GraphToolbar } from "@/components/graph-toolbar"
 import { ThemeSwitcher } from "@/components/theme-switcher"
-import { Button } from "@/components/ui/button"
-import {
-          Sheet,
-          SheetContent,
-          SheetDescription,
-          SheetHeader,
-          SheetTitle,
-} from "@/components/ui/sheet"
-import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
-import { graphStore, useGraphStore } from "@/lib/graph-store"
-import { cn } from "@/lib/utils"
 
 export default function GraphEditorPage() {
   const isMobile = useIsMobile()
@@ -70,12 +70,7 @@ export default function GraphEditorPage() {
   }
 
   if (!isDesktop) {
-    return (
-      <TabletLayout
-        rightOpen={rightOpen}
-        setRightOpen={setRightOpen}
-      />
-    )
+    return <TabletLayout rightOpen={rightOpen} setRightOpen={setRightOpen} />
   }
 
   return (

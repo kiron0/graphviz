@@ -6,6 +6,7 @@ import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
 import type { GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { GraphEmptyState } from "@/components/graph-empty-state"
 
 export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
@@ -398,6 +399,7 @@ export function GraphCanvas() {
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
       />
+      <GraphEmptyState />
       {editingNode !== null && (
         <div
           className="fixed z-50 flex flex-col gap-1"

@@ -184,6 +184,8 @@ export function GraphActions() {
     URL.revokeObjectURL(url)
   }, [nodes, edges, direction, config, resolveColor])
 
+  const isEmpty = nodes.length === 0
+
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Button
@@ -191,6 +193,7 @@ export function GraphActions() {
         size="sm"
         className="min-h-11 flex-1 gap-2 md:min-h-0"
         onClick={handleDownloadPNG}
+        disabled={isEmpty}
       >
         <Download className="h-4 w-4" />
         PNG
@@ -200,6 +203,7 @@ export function GraphActions() {
         size="sm"
         className="min-h-11 flex-1 gap-2 md:min-h-0"
         onClick={handleGenerateMarkup}
+        disabled={isEmpty}
       >
         <Code2 className="h-4 w-4" />
         SVG

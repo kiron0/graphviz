@@ -62,7 +62,7 @@ function ColorPicker({
         <button
           type="button"
           className={cn(
-            "focus-visible:ring-ring bg-background relative inline-flex h-9 min-w-24 cursor-pointer items-center gap-2 rounded-md border px-2 font-mono text-[11px] uppercase focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+            "focus-visible:ring-ring bg-background relative inline-flex h-9 min-w-24 items-center gap-2 rounded-md border px-2 font-mono text-[11px] uppercase focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           disabled={disabled}

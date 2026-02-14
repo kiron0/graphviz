@@ -1,11 +1,11 @@
 "use client"
 
-import { ThemeSwitcher } from "@/components/theme-switcher"
-import { Button } from "@/components/ui/button"
-import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { useGraphStore } from "@/lib/graph-store"
 import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
+import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 
 const MODES: { value: InteractionMode; label: string }[] = [
   { value: "force", label: "Force" },
