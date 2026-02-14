@@ -57,6 +57,9 @@ export default function GraphEditorPage() {
     }
   }, []);
 
+  // Don't render until we know the device type — prevents layout flash
+  if (isMobile === undefined) return null;
+
   if (isMobile) {
     return (
       <MobileLayout
