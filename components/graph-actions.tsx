@@ -177,7 +177,7 @@ export function GraphActions() {
       <Button
         variant="outline"
         size="sm"
-        className="min-h-[44px] flex-1 gap-2 md:min-h-0"
+        className="min-h-11 flex-1 gap-2 md:min-h-0"
         onClick={handleDownloadPNG}
       >
         <Download className="h-4 w-4" />
@@ -186,7 +186,7 @@ export function GraphActions() {
       <Button
         variant="outline"
         size="sm"
-        className="min-h-[44px] flex-1 gap-2 md:min-h-0"
+        className="min-h-11 flex-1 gap-2 md:min-h-0"
         onClick={handleGenerateMarkup}
       >
         <Code2 className="h-4 w-4" />

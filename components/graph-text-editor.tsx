@@ -62,7 +62,6 @@ export function GraphTextEditor() {
     }
 
     const neededCount = maxIdx >= 0 ? maxIdx + 1 : 0
-    const currentCount = parseInt(localText.split("\n")[0], 10) || 0
     const nodeCount = Math.max(
       neededCount,
       edgeLinesParsed.length > 0 ? neededCount : 0
@@ -97,7 +96,7 @@ export function GraphTextEditor() {
             type="text"
             value={nodeCountLine}
             onChange={(e) => handleNodeCountChange(e.target.value)}
-            className="text-foreground focus:bg-accent min-h-[44px] w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0"
+            className="text-foreground focus:bg-accent min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0"
           />
         </div>
 
@@ -108,7 +107,7 @@ export function GraphTextEditor() {
             className="text-muted-foreground pointer-events-none w-8 shrink-0 overflow-hidden pr-1 text-right text-xs select-none"
           >
             {edgeLinesArray.map((_, i) => (
-              <div key={i} className="leading-[22px]">
+              <div key={i} className="leading-5.5">
                 {i + 1}
               </div>
             ))}
@@ -118,7 +117,7 @@ export function GraphTextEditor() {
             value={edgeLines}
             onChange={(e) => handleEdgeLinesChange(e.target.value)}
             onScroll={handleScroll}
-            className="text-foreground flex-1 resize-none border-0 bg-transparent px-1 text-sm leading-[22px] outline-none"
+            className="text-foreground flex-1 resize-none border-0 bg-transparent px-1 text-sm leading-5.5 outline-none"
             spellCheck={false}
             style={{
               minHeight: "200px",

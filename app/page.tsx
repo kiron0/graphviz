@@ -71,7 +71,7 @@ export default function GraphEditorPage() {
     <div className="bg-background flex h-screen flex-col overflow-hidden">
       <GraphToolbar />
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64 lg:w-[280px]">
+        <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64 lg:w-70">
           <GraphTextEditor />
         </div>
 
@@ -81,7 +81,7 @@ export default function GraphEditorPage() {
           </div>
         </div>
 
-        <div className="border-border flex w-52 shrink-0 flex-col overflow-hidden border-l p-3 md:w-64 lg:w-[280px]">
+        <div className="border-border flex w-52 shrink-0 flex-col overflow-hidden border-l p-3 md:w-64 lg:w-70">
           <div className="min-h-0 flex-1 overflow-auto">
             <GraphRightPanel />
           </div>
@@ -119,7 +119,7 @@ function MobileLayout({
           <GraphCanvas />
         </div>
 
-        <div className="border-border bg-background/90 absolute bottom-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border p-1.5 shadow-lg backdrop-blur-sm">
+        <div className="border-border bg-background/90 absolute bottom-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border px-3 py-1.5 shadow-lg backdrop-blur-sm">
           <Button
             variant="ghost"
             size="icon"
