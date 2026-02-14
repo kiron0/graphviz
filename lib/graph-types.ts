@@ -1,0 +1,34 @@
+export interface GraphNode {
+  id: string
+  label: string
+  x: number
+  y: number
+  vx: number
+  vy: number
+  fixed: boolean
+}
+
+export interface GraphEdge {
+  source: string
+  target: string
+}
+
+export type GraphDirection = "undirected" | "directed"
+export type IndexMode = "0-index" | "1-index" | "custom"
+export type InteractionMode = "force" | "draw" | "edit" | "delete" | "config"
+
+export interface GraphConfig {
+  nodeRadius: number
+  edgeIdealLength: number
+  nodeBackground: string
+  nodeColor: string
+  edgeColor: string
+}
+
+export const DEFAULT_CONFIG: GraphConfig = {
+  nodeRadius: 25,
+  edgeIdealLength: 100,
+  nodeBackground: "#ffffff",
+  nodeColor: "#000000",
+  edgeColor: "#000000",
+}

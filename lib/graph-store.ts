@@ -1,0 +1,371 @@
+import { useCallback, useRef, useSyncExternalStore } from "react"
+
+import type {
+  GraphConfig,
+  GraphDirection,
+  GraphEdge,
+  GraphNode,
+  IndexMode,
+  InteractionMode,
+} from "./graph-types"
+import { DEFAULT_CONFIG } from "./graph-types"
+
+export interface GraphState {
+  nodes: GraphNode[]
+  edges: GraphEdge[]
+  direction: GraphDirection
+  indexMode: IndexMode
+  mode: InteractionMode
+  config: GraphConfig
+  customLabels: Record<string, string>
+}
+
+type Listener = () => void
+
+function createGraphStore() {
+  let state: GraphState = {
+    nodes: [],
+    edges: [],
+    direction: "undirected",
+    indexMode: "0-index",
+    mode: "force",
+    config: { ...DEFAULT_CONFIG },
+    customLabels: {},
+  }
+
+  const listeners = new Set<Listener>()
+
+  function emit() {
+    listeners.forEach((l) => l())
+  }
+
+  function getState() {
+    return state
+  }
+
+  function subscribe(listener: Listener) {
+    listeners.add(listener)
+    return () => listeners.delete(listener)
+  }
+
+  function setState(partial: Partial<GraphState>) {
+    state = { ...state, ...partial }
+    emit()
+  }
+
+  function setNodes(nodes: GraphNode[]) {
+    state = { ...state, nodes: [...nodes] }
+    emit()
+  }
+
+  function setEdges(edges: GraphEdge[]) {
+    state = { ...state, edges: [...edges] }
+    emit()
+  }
+
+  function addNode(node: GraphNode) {
+    state = { ...state, nodes: [...state.nodes, node] }
+    emit()
+  }
+
+  function removeNode(id: string) {
+    state = {
+      ...state,
+      nodes: state.nodes.filter((n) => n.id !== id),
+      edges: state.edges.filter((e) => e.source !== id && e.target !== id),
+    }
+    emit()
+  }
+
+  function addEdge(edge: GraphEdge) {
+    const exists = state.edges.some(
+      (e) =>
+        (e.source === edge.source && e.target === edge.target) ||
+        (state.direction === "undirected" &&
+          e.source === edge.target &&
+          e.target === edge.source)
+    )
+    if (!exists && edge.source !== edge.target) {
+      state = { ...state, edges: [...state.edges, edge] }
+      emit()
+    }
+  }
+
+  function removeEdge(source: string, target: string) {
+    state = {
+      ...state,
+      edges: state.edges.filter((e) => {
+        if (state.direction === "directed") {
+          return !(e.source === source && e.target === target)
+        }
+        return !(
+          (e.source === source && e.target === target) ||
+          (e.source === target && e.target === source)
+        )
+      }),
+    }
+    emit()
+  }
+
+  function updateNodePosition(id: string, x: number, y: number) {
+    const idx = state.nodes.findIndex((n) => n.id === id)
+    if (idx >= 0) {
+      const newNodes = [...state.nodes]
+      newNodes[idx] = { ...newNodes[idx], x, y, vx: 0, vy: 0 }
+      state = { ...state, nodes: newNodes }
+      emit()
+    }
+  }
+
+  function toggleNodeFixed(id: string) {
+    const idx = state.nodes.findIndex((n) => n.id === id)
+    if (idx >= 0) {
+      const newNodes = [...state.nodes]
+      newNodes[idx] = { ...newNodes[idx], fixed: !newNodes[idx].fixed }
+      state = { ...state, nodes: newNodes }
+      emit()
+    }
+  }
+
+  function fixAllNodes() {
+    state = {
+      ...state,
+      nodes: state.nodes.map((n) => ({ ...n, fixed: true })),
+    }
+    emit()
+  }
+
+  function unfixAllNodes() {
+    state = {
+      ...state,
+      nodes: state.nodes.map((n) => ({ ...n, fixed: false })),
+    }
+    emit()
+  }
+
+  function arrangeAsTree() {
+    if (state.nodes.length === 0) return
+
+    const adj: Record<string, string[]> = {}
+    state.nodes.forEach((n) => {
+      adj[n.id] = []
+    })
+    state.edges.forEach((e) => {
+      if (adj[e.source]) adj[e.source].push(e.target)
+      if (state.direction === "undirected" && adj[e.target]) {
+        adj[e.target].push(e.source)
+      }
+    })
+
+    const visited = new Set<string>()
+    const levels: Record<string, number> = {}
+    const children: Record<string, string[]> = {}
+
+    const root = state.nodes[0].id
+    const queue = [root]
+    visited.add(root)
+    levels[root] = 0
+    children[root] = []
+
+    while (queue.length > 0) {
+      const curr = queue.shift()!
+      const neighbors = adj[curr] || []
+      for (const nb of neighbors) {
+        if (!visited.has(nb)) {
+          visited.add(nb)
+          levels[nb] = (levels[curr] || 0) + 1
+          if (!children[curr]) children[curr] = []
+          children[curr].push(nb)
+          children[nb] = []
+          queue.push(nb)
+        }
+      }
+    }
+
+    // Handle disconnected nodes
+    state.nodes.forEach((n) => {
+      if (!visited.has(n.id)) {
+        visited.add(n.id)
+        levels[n.id] = 0
+      }
+    })
+
+    const levelNodes: Record<number, string[]> = {}
+    Object.entries(levels).forEach(([id, level]) => {
+      if (!levelNodes[level]) levelNodes[level] = []
+      levelNodes[level].push(id)
+    })
+
+    const maxLevel = Math.max(...Object.values(levels))
+    const ySpacing = 80
+    const startY = 80
+
+    const newNodes = [...state.nodes]
+    for (let level = 0; level <= maxLevel; level++) {
+      const nodesAtLevel = levelNodes[level] || []
+      const xSpacing = 600 / (nodesAtLevel.length + 1)
+      nodesAtLevel.forEach((id, i) => {
+        const idx = newNodes.findIndex((n) => n.id === id)
+        if (idx >= 0) {
+          newNodes[idx] = {
+            ...newNodes[idx],
+            x: xSpacing * (i + 1),
+            y: startY + level * ySpacing,
+            fixed: true,
+            vx: 0,
+            vy: 0,
+          }
+        }
+      })
+    }
+
+    state = { ...state, nodes: newNodes }
+    emit()
+  }
+
+  function parseFromText(text: string) {
+    const lines = text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+    if (lines.length === 0) {
+      state = { ...state, nodes: [], edges: [] }
+      emit()
+      return
+    }
+
+    const nodeCount = parseInt(lines[0], 10)
+    if (isNaN(nodeCount) || nodeCount < 0) return
+
+    const offset = state.indexMode === "1-index" ? 1 : 0
+    const existingNodes = state.nodes
+
+    const newNodes: GraphNode[] = []
+    for (let i = 0; i < nodeCount; i++) {
+      const id = String(i)
+      const existing = existingNodes.find((n) => n.id === id)
+      if (existing) {
+        newNodes.push({ ...existing })
+      } else {
+        newNodes.push({
+          id,
+          label:
+            state.indexMode === "custom"
+              ? state.customLabels[id] || String(i)
+              : String(i + offset),
+          x: 200 + Math.random() * 200,
+          y: 200 + Math.random() * 200,
+          vx: 0,
+          vy: 0,
+          fixed: false,
+        })
+      }
+    }
+
+    // Update labels for existing nodes
+    newNodes.forEach((n, i) => {
+      n.label =
+        state.indexMode === "custom"
+          ? state.customLabels[n.id] || String(i)
+          : String(i + offset)
+    })
+
+    const newEdges: GraphEdge[] = []
+    for (let i = 1; i < lines.length; i++) {
+      const parts = lines[i].split(/\s+/)
+      if (parts.length >= 2) {
+        let sourceIdx = parseInt(parts[0], 10)
+        let targetIdx = parseInt(parts[1], 10)
+        if (state.indexMode === "1-index") {
+          sourceIdx -= 1
+          targetIdx -= 1
+        }
+        if (
+          sourceIdx >= 0 &&
+          sourceIdx < nodeCount &&
+          targetIdx >= 0 &&
+          targetIdx < nodeCount &&
+          sourceIdx !== targetIdx
+        ) {
+          newEdges.push({
+            source: String(sourceIdx),
+            target: String(targetIdx),
+          })
+        }
+      }
+    }
+
+    state = { ...state, nodes: newNodes, edges: newEdges }
+    emit()
+  }
+
+  function generateText(): string {
+    const offset = state.indexMode === "1-index" ? 1 : 0
+    let text = String(state.nodes.length) + "\n"
+    state.edges.forEach((e) => {
+      const src = parseInt(e.source, 10) + offset
+      const tgt = parseInt(e.target, 10) + offset
+      text += `${src} ${tgt}\n`
+    })
+    return text
+  }
+
+  function updateLabelsForIndexMode() {
+    const offset = state.indexMode === "1-index" ? 1 : 0
+    state = {
+      ...state,
+      nodes: state.nodes.map((n, i) => ({
+        ...n,
+        label:
+          state.indexMode === "custom"
+            ? state.customLabels[n.id] || String(i)
+            : String(i + offset),
+      })),
+    }
+    emit()
+  }
+
+  return {
+    getState,
+    subscribe,
+    setState,
+    setNodes,
+    setEdges,
+    addNode,
+    removeNode,
+    addEdge,
+    removeEdge,
+    updateNodePosition,
+    toggleNodeFixed,
+    fixAllNodes,
+    unfixAllNodes,
+    arrangeAsTree,
+    parseFromText,
+    generateText,
+    updateLabelsForIndexMode,
+  }
+}
+
+export const graphStore = createGraphStore()
+
+export function useGraphStore(): GraphState & {
+  actions: ReturnType<typeof createGraphStore>
+} {
+  const state = useSyncExternalStore(
+    graphStore.subscribe,
+    graphStore.getState,
+    graphStore.getState
+  )
+  return { ...state, actions: graphStore }
+}
+
+export function useGraphSelector<T>(selector: (state: GraphState) => T): T {
+  const selectorRef = useRef(selector)
+  selectorRef.current = selector
+
+  const getSnapshot = useCallback(() => {
+    return selectorRef.current(graphStore.getState())
+  }, [])
+
+  return useSyncExternalStore(graphStore.subscribe, getSnapshot, getSnapshot)
+}

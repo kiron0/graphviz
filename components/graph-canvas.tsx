@@ -1,0 +1,419 @@
+"use client"
+
+import { useCallback, useEffect, useRef, useState } from "react"
+
+import { useIsMobile } from "@/hooks/use-mobile"
+import { simulateForces } from "@/lib/force-simulation"
+import { useGraphStore } from "@/lib/graph-store"
+import type { GraphNode } from "@/lib/graph-types"
+
+export function GraphCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+  const animFrameRef = useRef<number>(0)
+  const { nodes, edges, direction, mode, config, actions } = useGraphStore()
+  const isMobile = useIsMobile()
+
+  const [dragging, setDragging] = useState<string | null>(null)
+  const [drawSource, setDrawSource] = useState<string | null>(null)
+  const [editingNode, setEditingNode] = useState<string | null>(null)
+  const [editValue, setEditValue] = useState("")
+  const [editPos, setEditPos] = useState({ x: 0, y: 0 })
+  const [canvasSize, setCanvasSize] = useState({ width: 600, height: 500 })
+  const didDrag = useRef(false)
+  const mouseDownPos = useRef({ x: 0, y: 0 })
+
+  // Larger hit target on mobile for easier touch
+  const hitRadius = isMobile ? config.nodeRadius * 1.5 : config.nodeRadius
+
+  // Resize observer
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect
+        setCanvasSize({ width: Math.floor(width), height: Math.floor(height) })
+      }
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [])
+
+  // Force simulation loop
+  useEffect(() => {
+    if (mode !== "force" && mode !== "config") return
+
+    let running = true
+    const step = () => {
+      if (!running) return
+      const state = actions.getState()
+      if (state.nodes.length > 0) {
+        const cx = canvasSize.width / 2
+        const cy = canvasSize.height / 2
+        const updated = simulateForces(
+          state.nodes,
+          state.edges,
+          cx,
+          cy,
+          state.config.edgeIdealLength
+        )
+        actions.setNodes(updated)
+      }
+      animFrameRef.current = requestAnimationFrame(step)
+    }
+    animFrameRef.current = requestAnimationFrame(step)
+    return () => {
+      running = false
+      cancelAnimationFrame(animFrameRef.current)
+    }
+  }, [mode, actions, canvasSize])
+
+  // Draw
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+
+    const dpr = window.devicePixelRatio || 1
+    canvas.width = canvasSize.width * dpr
+    canvas.height = canvasSize.height * dpr
+    canvas.style.width = `${canvasSize.width}px`
+    canvas.style.height = `${canvasSize.height}px`
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+
+    ctx.clearRect(0, 0, canvasSize.width, canvasSize.height)
+
+    // Draw edges
+    edges.forEach((edge) => {
+      const src = nodes.find((n) => n.id === edge.source)
+      const tgt = nodes.find((n) => n.id === edge.target)
+      if (!src || !tgt) return
+
+      ctx.beginPath()
+      ctx.strokeStyle = config.edgeColor
+      ctx.lineWidth = 1.5
+      ctx.moveTo(src.x, src.y)
+      ctx.lineTo(tgt.x, tgt.y)
+      ctx.stroke()
+
+      // Draw arrow for directed
+      if (direction === "directed") {
+        const angle = Math.atan2(tgt.y - src.y, tgt.x - src.x)
+        const arrowLen = 12
+        const dx = tgt.x - src.x
+        const dy = tgt.y - src.y
+        const dist = Math.sqrt(dx * dx + dy * dy)
+        const r = config.nodeRadius
+        const ratio = (dist - r) / dist
+        const ax = src.x + dx * ratio
+        const ay = src.y + dy * ratio
+
+        ctx.beginPath()
+        ctx.fillStyle = config.edgeColor
+        ctx.moveTo(ax, ay)
+        ctx.lineTo(
+          ax - arrowLen * Math.cos(angle - Math.PI / 7),
+          ay - arrowLen * Math.sin(angle - Math.PI / 7)
+        )
+        ctx.lineTo(
+          ax - arrowLen * Math.cos(angle + Math.PI / 7),
+          ay - arrowLen * Math.sin(angle + Math.PI / 7)
+        )
+        ctx.closePath()
+        ctx.fill()
+      }
+    })
+
+    // Draw nodes
+    nodes.forEach((node) => {
+      ctx.beginPath()
+      ctx.arc(node.x, node.y, config.nodeRadius, 0, Math.PI * 2)
+      ctx.fillStyle = config.nodeBackground
+      ctx.fill()
+      ctx.strokeStyle = config.nodeColor
+      ctx.lineWidth = node.fixed ? 3 : 2
+      ctx.stroke()
+
+      // Draw label
+      ctx.fillStyle = config.nodeColor
+      ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillText(node.label, node.x, node.y)
+    })
+  }, [nodes, edges, direction, config, canvasSize])
+
+  const findNodeAt = useCallback(
+    (x: number, y: number): GraphNode | null => {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i]
+        const dx = n.x - x
+        const dy = n.y - y
+        if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+          return n
+        }
+      }
+      return null
+    },
+    [nodes, hitRadius]
+  )
+
+  const findEdgeAt = useCallback(
+    (x: number, y: number): { source: string; target: string } | null => {
+      const edgeHitDist = isMobile ? 16 : 8
+      for (const edge of edges) {
+        const src = nodes.find((n) => n.id === edge.source)
+        const tgt = nodes.find((n) => n.id === edge.target)
+        if (!src || !tgt) continue
+
+        const dx = tgt.x - src.x
+        const dy = tgt.y - src.y
+        const lenSq = dx * dx + dy * dy
+        if (lenSq === 0) continue
+
+        const t = Math.max(
+          0,
+          Math.min(1, ((x - src.x) * dx + (y - src.y) * dy) / lenSq)
+        )
+        const projX = src.x + t * dx
+        const projY = src.y + t * dy
+        const dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2)
+        if (dist < edgeHitDist) {
+          return { source: edge.source, target: edge.target }
+        }
+      }
+      return null
+    },
+    [edges, nodes, isMobile]
+  )
+
+  // Unified coord extraction for mouse and touch
+  const getCanvasCoords = useCallback(
+    (e: React.MouseEvent | React.TouchEvent | MouseEvent | TouchEvent) => {
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (!rect) return { x: 0, y: 0 }
+
+      let clientX: number, clientY: number
+      if ("touches" in e) {
+        const touch = e.touches[0] || (e as TouchEvent).changedTouches[0]
+        if (!touch) return { x: 0, y: 0 }
+        clientX = touch.clientX
+        clientY = touch.clientY
+      } else {
+        clientX = (e as MouseEvent).clientX
+        clientY = (e as MouseEvent).clientY
+      }
+
+      return { x: clientX - rect.left, y: clientY - rect.top }
+    },
+    []
+  )
+
+  const handlePointerDown = useCallback(
+    (x: number, y: number) => {
+      mouseDownPos.current = { x, y }
+      didDrag.current = false
+      const node = findNodeAt(x, y)
+
+      if (mode === "force" || mode === "config") {
+        if (node) {
+          setDragging(node.id)
+        }
+      } else if (mode === "draw") {
+        if (node) {
+          setDrawSource(node.id)
+        } else {
+          const state = actions.getState()
+          const id = String(state.nodes.length)
+          const offset = state.indexMode === "1-index" ? 1 : 0
+          const label =
+            state.indexMode === "custom"
+              ? state.customLabels[id] || String(state.nodes.length)
+              : String(state.nodes.length + offset)
+          actions.addNode({
+            id,
+            label,
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            fixed: true,
+          })
+        }
+      } else if (mode === "edit") {
+        if (node) {
+          setEditingNode(node.id)
+          setEditValue(node.label)
+          const rect = canvasRef.current?.getBoundingClientRect()
+          if (rect) {
+            setEditPos({
+              x: node.x + rect.left,
+              y: node.y + rect.top - config.nodeRadius - 30,
+            })
+          }
+        }
+      } else if (mode === "delete") {
+        if (node) {
+          actions.removeNode(node.id)
+        } else {
+          const edge = findEdgeAt(x, y)
+          if (edge) {
+            actions.removeEdge(edge.source, edge.target)
+          }
+        }
+      }
+    },
+    [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius]
+  )
+
+  const handlePointerMove = useCallback(
+    (x: number, y: number) => {
+      const dx = x - mouseDownPos.current.x
+      const dy = y - mouseDownPos.current.y
+      if (dx * dx + dy * dy > 9) {
+        didDrag.current = true
+      }
+
+      if (dragging) {
+        actions.updateNodePosition(dragging, x, y)
+      }
+    },
+    [dragging, actions]
+  )
+
+  const handlePointerUp = useCallback(
+    (x: number, y: number) => {
+      if (mode === "force" || mode === "config") {
+        if (dragging) {
+          if (!didDrag.current) {
+            actions.toggleNodeFixed(dragging)
+          }
+          setDragging(null)
+        }
+      } else if (mode === "draw" && drawSource) {
+        const node = findNodeAt(x, y)
+        if (node && node.id !== drawSource) {
+          actions.addEdge({ source: drawSource, target: node.id })
+        }
+        setDrawSource(null)
+      } else {
+        setDragging(null)
+      }
+    },
+    [mode, dragging, drawSource, actions, findNodeAt]
+  )
+
+  // Mouse handlers
+  const handleMouseDown = (e: React.MouseEvent) => {
+    const { x, y } = getCanvasCoords(e)
+    handlePointerDown(x, y)
+  }
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const { x, y } = getCanvasCoords(e)
+    handlePointerMove(x, y)
+  }
+  const handleMouseUp = (e: React.MouseEvent) => {
+    const { x, y } = getCanvasCoords(e)
+    handlePointerUp(x, y)
+  }
+
+  // Touch handlers
+  const handleTouchStart = (e: React.TouchEvent) => {
+    e.preventDefault()
+    const { x, y } = getCanvasCoords(e)
+    handlePointerDown(x, y)
+  }
+  const handleTouchMove = (e: React.TouchEvent) => {
+    e.preventDefault()
+    const { x, y } = getCanvasCoords(e)
+    handlePointerMove(x, y)
+  }
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    e.preventDefault()
+    const { x, y } = getCanvasCoords(e)
+    handlePointerUp(x, y)
+  }
+
+  const handleEditSubmit = () => {
+    if (editingNode !== null) {
+      const state = actions.getState()
+      const newCustomLabels = {
+        ...state.customLabels,
+        [editingNode]: editValue,
+      }
+      actions.setState({ customLabels: newCustomLabels })
+      const newNodes = state.nodes.map((n) =>
+        n.id === editingNode ? { ...n, label: editValue } : n
+      )
+      actions.setNodes(newNodes)
+      setEditingNode(null)
+    }
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative h-full w-full"
+      onContextMenu={(e) => e.preventDefault()}
+    >
+      <canvas
+        ref={canvasRef}
+        className="h-full w-full"
+        style={{
+          touchAction: "none",
+          cursor:
+            mode === "delete"
+              ? "not-allowed"
+              : mode === "draw"
+                ? "crosshair"
+                : mode === "edit"
+                  ? "text"
+                  : "grab",
+        }}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+      />
+      {editingNode !== null && (
+        <div
+          className="fixed z-50 flex flex-col gap-1"
+          style={{ left: editPos.x - 70, top: editPos.y }}
+        >
+          <input
+            type="text"
+            value={editValue}
+            onChange={(e) => setEditValue(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleEditSubmit()
+              if (e.key === "Escape") setEditingNode(null)
+            }}
+            onBlur={handleEditSubmit}
+            className="border-border bg-background text-foreground w-28 rounded-md border px-2 py-1 text-center text-sm shadow-md"
+            autoFocus
+          />
+          {mode === "edit" && nodes.length > 1 && (
+            <div className="border-border bg-background flex flex-wrap gap-1 rounded-md border p-1 shadow-md">
+              {nodes
+                .filter((n) => n.id !== editingNode)
+                .slice(0, 8)
+                .map((node) => (
+                  <button
+                    key={node.id}
+                    onClick={() => setEditValue(node.label)}
+                    className="bg-secondary text-secondary-foreground hover:bg-accent rounded px-2 py-0.5 text-xs font-medium"
+                  >
+                    {node.label}
+                  </button>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  )
+}
