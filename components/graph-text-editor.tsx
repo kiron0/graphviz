@@ -11,7 +11,6 @@ export function GraphTextEditor() {
   const lineNumbersRef = useRef<HTMLDivElement>(null)
   const skipNextSync = useRef(false)
 
-  // Derive the canonical text from state (only structural info, no positions)
   const canonicalText = useMemo(() => {
     if (nodes.length === 0) {
       return "0"
@@ -27,7 +26,6 @@ export function GraphTextEditor() {
     return result
   }, [nodes.length, edges, indexMode])
 
-  // Sync canonical -> local when graph structure changes externally
   useEffect(() => {
     if (skipNextSync.current) {
       skipNextSync.current = false
@@ -46,9 +44,11 @@ export function GraphTextEditor() {
   }
 
   const handleEdgeLinesChange = (value: string) => {
-    const edgeLinesParsed = value.split("\n").map((l) => l.trim()).filter(Boolean)
+    const edgeLinesParsed = value
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
 
-    // Find the max node index referenced in the edges
     let maxIdx = -1
     const offset = indexMode === "1-index" ? 1 : 0
     for (const line of edgeLinesParsed) {
@@ -61,11 +61,12 @@ export function GraphTextEditor() {
       }
     }
 
-    // Node count = at least enough to cover all referenced indices
-    // If no edges, reset to 0
     const neededCount = maxIdx >= 0 ? maxIdx + 1 : 0
     const currentCount = parseInt(localText.split("\n")[0], 10) || 0
-    const nodeCount = Math.max(neededCount, edgeLinesParsed.length > 0 ? neededCount : 0)
+    const nodeCount = Math.max(
+      neededCount,
+      edgeLinesParsed.length > 0 ? neededCount : 0
+    )
 
     const newText = String(nodeCount) + "\n" + value
     setLocalText(newText)
@@ -87,9 +88,7 @@ export function GraphTextEditor() {
   return (
     <div className="flex h-full flex-col overflow-hidden font-mono text-sm">
       <div className="flex-1 overflow-hidden">
-        <div className="mb-1 px-1 text-xs font-semibold">
-          Node Count:
-        </div>
+        <div className="mb-1 px-1 text-xs font-semibold">Node Count:</div>
         <div className="mb-2 flex items-start">
           <div className="text-muted-foreground w-8 shrink-0 pr-1 text-right text-xs leading-6 select-none">
             1
@@ -102,9 +101,7 @@ export function GraphTextEditor() {
           />
         </div>
 
-        <div className="mb-1 px-1 text-xs font-semibold">
-          Graph Data:
-        </div>
+        <div className="mb-1 px-1 text-xs font-semibold">Graph Data:</div>
         <div className="relative flex flex-1 overflow-auto">
           <div
             ref={lineNumbersRef}

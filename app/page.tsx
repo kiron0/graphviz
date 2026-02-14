@@ -1,39 +1,34 @@
-"use client";
+"use client"
 
-import {
-          Code2,
-          Download,
-          Settings,
-          SlidersHorizontal,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
+import { Code2, Download, Settings, SlidersHorizontal } from "lucide-react"
 
-import { GraphActions } from "@/components/graph-actions";
-import { GraphCanvas } from "@/components/graph-canvas";
-import { GraphRightPanel } from "@/components/graph-right-panel";
-import { GraphTextEditor } from "@/components/graph-text-editor";
-import { GraphToolbar } from "@/components/graph-toolbar";
-import { ThemeSwitcher } from "@/components/theme-switcher";
-import { Button } from "@/components/ui/button";
+import { graphStore, useGraphStore } from "@/lib/graph-store"
+import { cn } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
 import {
-          Sheet,
-          SheetContent,
-          SheetDescription,
-          SheetHeader,
-          SheetTitle,
-} from "@/components/ui/sheet";
-import { useIsMobile } from "@/hooks/use-mobile";
-import { graphStore, useGraphStore } from "@/lib/graph-store";
-import { cn } from "@/lib/utils";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet"
+import { GraphActions } from "@/components/graph-actions"
+import { GraphCanvas } from "@/components/graph-canvas"
+import { GraphRightPanel } from "@/components/graph-right-panel"
+import { GraphTextEditor } from "@/components/graph-text-editor"
+import { GraphToolbar } from "@/components/graph-toolbar"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export default function GraphEditorPage() {
-  const isMobile = useIsMobile();
-  const [leftOpen, setLeftOpen] = useState(false);
-  const [rightOpen, setRightOpen] = useState(false);
-  const [actionsOpen, setActionsOpen] = useState(false);
+  const isMobile = useIsMobile()
+  const [leftOpen, setLeftOpen] = useState(false)
+  const [rightOpen, setRightOpen] = useState(false)
+  const [actionsOpen, setActionsOpen] = useState(false)
 
   useEffect(() => {
-    const state = graphStore.getState();
+    const state = graphStore.getState()
     if (state.nodes.length === 0) {
       const nodes = [
         { id: "0", label: "0", x: 250, y: 180, vx: 0, vy: 0, fixed: false },
@@ -42,7 +37,7 @@ export default function GraphEditorPage() {
         { id: "3", label: "3", x: 420, y: 360, vx: 0, vy: 0, fixed: false },
         { id: "4", label: "4", x: 400, y: 200, vx: 0, vy: 0, fixed: false },
         { id: "5", label: "5", x: 330, y: 420, vx: 0, vy: 0, fixed: false },
-      ];
+      ]
       const edges = [
         { source: "0", target: "2" },
         { source: "0", target: "4" },
@@ -52,13 +47,12 @@ export default function GraphEditorPage() {
         { source: "2", target: "3" },
         { source: "2", target: "4" },
         { source: "4", target: "5" },
-      ];
-      graphStore.setState({ nodes, edges });
+      ]
+      graphStore.setState({ nodes, edges })
     }
-  }, []);
+  }, [])
 
-  // Don't render until we know the device type — prevents layout flash
-  if (isMobile === undefined) return null;
+  if (isMobile === undefined) return null
 
   if (isMobile) {
     return (
@@ -70,28 +64,24 @@ export default function GraphEditorPage() {
         actionsOpen={actionsOpen}
         setActionsOpen={setActionsOpen}
       />
-    );
+    )
   }
 
-  // Desktop layout (md and up)
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="bg-background flex h-screen flex-col overflow-hidden">
       <GraphToolbar />
       <div className="flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Panel - Text Editor */}
-        <div className="w-52 shrink-0 overflow-auto border-r border-border p-3 md:w-64 lg:w-[280px]">
+        <div className="border-border w-52 shrink-0 overflow-auto border-r p-3 md:w-64 lg:w-[280px]">
           <GraphTextEditor />
         </div>
 
-        {/* Center Panel - Canvas */}
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="m-2 min-h-0 flex-1 overflow-hidden rounded-lg border border-border">
+          <div className="border-border m-2 min-h-0 flex-1 overflow-hidden rounded-lg border">
             <GraphCanvas />
           </div>
         </div>
 
-        {/* Right Panel - Info / Config */}
-        <div className="flex w-52 shrink-0 flex-col overflow-hidden border-l border-border p-3 md:w-64 lg:w-[280px]">
+        <div className="border-border flex w-52 shrink-0 flex-col overflow-hidden border-l p-3 md:w-64 lg:w-[280px]">
           <div className="min-h-0 flex-1 overflow-auto">
             <GraphRightPanel />
           </div>
@@ -101,12 +91,8 @@ export default function GraphEditorPage() {
         </div>
       </div>
     </div>
-  );
+  )
 }
-
-/* ─────────────────────────────────────────────────────────────────────── */
-/*  Mobile Layout                                                         */
-/* ─────────────────────────────────────────────────────────────────────── */
 
 function MobileLayout({
   leftOpen,
@@ -116,26 +102,23 @@ function MobileLayout({
   actionsOpen,
   setActionsOpen,
 }: {
-  leftOpen: boolean;
-  setLeftOpen: (v: boolean) => void;
-  rightOpen: boolean;
-  setRightOpen: (v: boolean) => void;
-  actionsOpen: boolean;
-  setActionsOpen: (v: boolean) => void;
+  leftOpen: boolean
+  setLeftOpen: (v: boolean) => void
+  rightOpen: boolean
+  setRightOpen: (v: boolean) => void
+  actionsOpen: boolean
+  setActionsOpen: (v: boolean) => void
 }) {
-  const { direction, indexMode, mode, actions } = useGraphStore();
-  const [optionsOpen, setOptionsOpen] = useState(false);
+  const { direction, indexMode, mode, actions } = useGraphStore()
+  const [optionsOpen, setOptionsOpen] = useState(false)
 
   return (
     <div className="bg-background flex h-dvh flex-col">
-
-      {/* ── Middle: Canvas ── */}
       <div className="relative min-h-0 flex-1 overflow-hidden">
         <div className="h-full w-full">
           <GraphCanvas />
         </div>
 
-        {/* Floating bottom action bar */}
         <div className="border-border bg-background/90 absolute bottom-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-xl border p-1.5 shadow-lg backdrop-blur-sm">
           <Button
             variant="ghost"
@@ -177,7 +160,6 @@ function MobileLayout({
         </div>
       </div>
 
-      {/* ── Options Sheet (Direction & Index) ── */}
       <Sheet open={optionsOpen} onOpenChange={setOptionsOpen}>
         <SheetContent side="bottom" className="h-auto">
           <SheetHeader>
@@ -185,7 +167,6 @@ function MobileLayout({
             <SheetDescription>Direction and index settings</SheetDescription>
           </SheetHeader>
           <div className="mt-4 space-y-4 pb-4">
-            {/* Direction */}
             <div className="space-y-2">
               <div className="text-sm font-medium">Direction</div>
               <div className="border-border flex overflow-hidden rounded-lg border">
@@ -214,7 +195,6 @@ function MobileLayout({
               </div>
             </div>
 
-            {/* Index Mode */}
             <div className="space-y-2">
               <div className="text-sm font-medium">Index Mode</div>
               <div className="border-border flex overflow-hidden rounded-lg border">
@@ -228,8 +208,8 @@ function MobileLayout({
                   <button
                     key={value}
                     onClick={() => {
-                      actions.setState({ indexMode: value });
-                      actions.updateLabelsForIndexMode();
+                      actions.setState({ indexMode: value })
+                      actions.updateLabelsForIndexMode()
                     }}
                     className={cn(
                       "flex-1 py-2.5 text-sm font-medium transition-colors",
@@ -248,7 +228,6 @@ function MobileLayout({
         </SheetContent>
       </Sheet>
 
-      {/* ── Text Editor Sheet ── */}
       <Sheet open={leftOpen} onOpenChange={setLeftOpen}>
         <SheetContent side="bottom" className="h-[60dvh] overflow-auto">
           <SheetHeader>
@@ -261,7 +240,6 @@ function MobileLayout({
         </SheetContent>
       </Sheet>
 
-      {/* ── Config Sheet (with mode tabs) ── */}
       <Sheet open={rightOpen} onOpenChange={setRightOpen}>
         <SheetContent side="bottom" className="h-[70dvh] overflow-auto">
           <SheetHeader>
@@ -271,7 +249,6 @@ function MobileLayout({
             </SheetDescription>
           </SheetHeader>
           <div className="mt-4 space-y-4">
-            {/* Mode tabs */}
             <div className="space-y-2">
               <div className="text-sm font-medium">Mode</div>
               <div className="border-border flex overflow-hidden rounded-lg border">
@@ -305,7 +282,6 @@ function MobileLayout({
         </SheetContent>
       </Sheet>
 
-      {/* ── Export Sheet ── */}
       <Sheet open={actionsOpen} onOpenChange={setActionsOpen}>
         <SheetContent side="bottom" className="h-auto">
           <SheetHeader>
@@ -320,5 +296,5 @@ function MobileLayout({
         </SheetContent>
       </Sheet>
     </div>
-  );
+  )
 }

@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react"
 
+import { useGraphStore } from "@/lib/graph-store"
+import type { InteractionMode } from "@/lib/graph-types"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useGraphStore } from "@/lib/graph-store"
-import type { InteractionMode } from "@/lib/graph-types"
 
 const DEBOUNCE_MS = 400
 
@@ -68,11 +68,9 @@ const MODE_INFO: Record<
 function ConfigPanel() {
   const { config, actions } = useGraphStore()
 
-  // -- Debounced local state for Node Radius --
   const [localRadius, setLocalRadius] = useState(config.nodeRadius)
   const radiusTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Sync local state when store changes externally
   useEffect(() => {
     setLocalRadius(config.nodeRadius)
   }, [config.nodeRadius])
@@ -90,7 +88,6 @@ function ConfigPanel() {
     }, DEBOUNCE_MS)
   }
 
-  // -- Debounced local state for Edge Length --
   const [localEdgeLen, setLocalEdgeLen] = useState(config.edgeIdealLength)
   const edgeLenTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -111,7 +108,6 @@ function ConfigPanel() {
     }, DEBOUNCE_MS)
   }
 
-  // Cleanup timers on unmount
   useEffect(() => {
     return () => {
       if (radiusTimer.current) clearTimeout(radiusTimer.current)

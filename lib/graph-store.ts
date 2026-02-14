@@ -182,7 +182,6 @@ function createGraphStore() {
       }
     }
 
-    // Handle disconnected nodes
     state.nodes.forEach((n) => {
       if (!visited.has(n.id)) {
         visited.add(n.id)
@@ -262,7 +261,6 @@ function createGraphStore() {
       }
     }
 
-    // Update labels for existing nodes
     newNodes.forEach((n, i) => {
       n.label =
         state.indexMode === "custom"

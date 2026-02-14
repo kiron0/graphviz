@@ -18,12 +18,9 @@ export function simulateForces(
 
   const updated = nodes.map((n) => ({ ...n }))
 
-  // Scale repulsion with the square of idealLength so nodes spread out
-  // proportionally when edge length increases
   const lengthRatio = idealLength / BASE_IDEAL_LENGTH
   const repulsion = BASE_REPULSION * lengthRatio * lengthRatio
 
-  // Repulsion between all pairs
   for (let i = 0; i < updated.length; i++) {
     for (let j = i + 1; j < updated.length; j++) {
       const dx = updated[j].x - updated[i].x
@@ -44,7 +41,6 @@ export function simulateForces(
     }
   }
 
-  // Attraction along edges — constant strength, independent of idealLength
   edges.forEach((edge) => {
     const src = updated.find((n) => n.id === edge.source)
     const tgt = updated.find((n) => n.id === edge.target)
@@ -68,8 +64,6 @@ export function simulateForces(
     }
   })
 
-  // Center gravity — slightly reduce when edge length is large so nodes
-  // aren't overly compressed toward the center
   const gravity = CENTER_GRAVITY / lengthRatio
   updated.forEach((node) => {
     if (!node.fixed) {
@@ -78,7 +72,6 @@ export function simulateForces(
     }
   })
 
-  // Apply velocities
   updated.forEach((node) => {
     if (!node.fixed) {
       node.vx *= DAMPING
@@ -90,7 +83,6 @@ export function simulateForces(
       node.x += node.vx
       node.y += node.vy
 
-      // Clamp to bounds
       node.x = Math.max(30, Math.min(node.x, centerX * 2 - 30))
       node.y = Math.max(30, Math.min(node.y, centerY * 2 - 30))
     }

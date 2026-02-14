@@ -1,11 +1,11 @@
 "use client"
 
-import { ThemeSwitcher } from "@/components/theme-switcher"
-import { Button } from "@/components/ui/button"
-import { useIsMobile } from "@/hooks/use-mobile"
 import { useGraphStore } from "@/lib/graph-store"
 import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
+import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import { ThemeSwitcher } from "@/components/theme-switcher"
 
 const MODES: { value: InteractionMode; label: string }[] = [
   { value: "force", label: "Force" },
@@ -22,7 +22,6 @@ export function GraphToolbar() {
   const { direction, indexMode, mode, actions } = useGraphStore()
   const isMobile = useIsMobile()
 
-  // ── Mobile: only mode tabs ──
   if (isMobile) {
     return (
       <div className="border-border bg-background flex shrink-0 border-b">
@@ -44,7 +43,6 @@ export function GraphToolbar() {
     )
   }
 
-  // ── Desktop: full toolbar ──
   return (
     <div className="border-border bg-background flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5">
       <div className="border-border flex shrink-0 overflow-hidden rounded-md border">

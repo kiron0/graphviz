@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 
-import { useIsMobile } from "@/hooks/use-mobile"
 import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
 import type { GraphNode } from "@/lib/graph-types"
+import { useIsMobile } from "@/hooks/use-mobile"
 
 export function GraphCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -23,10 +23,8 @@ export function GraphCanvas() {
   const didDrag = useRef(false)
   const mouseDownPos = useRef({ x: 0, y: 0 })
 
-  // Larger hit target on mobile for easier touch
   const hitRadius = isMobile ? config.nodeRadius * 1.5 : config.nodeRadius
 
-  // Resize observer
   useEffect(() => {
     const container = containerRef.current
     if (!container) return
@@ -40,7 +38,6 @@ export function GraphCanvas() {
     return () => observer.disconnect()
   }, [])
 
-  // Force simulation loop
   useEffect(() => {
     if (mode !== "force" && mode !== "config") return
 
@@ -69,7 +66,6 @@ export function GraphCanvas() {
     }
   }, [mode, actions, canvasSize])
 
-  // Draw
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
@@ -85,7 +81,6 @@ export function GraphCanvas() {
 
     ctx.clearRect(0, 0, canvasSize.width, canvasSize.height)
 
-    // Draw edges
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
       const tgt = nodes.find((n) => n.id === edge.target)
@@ -98,7 +93,6 @@ export function GraphCanvas() {
       ctx.lineTo(tgt.x, tgt.y)
       ctx.stroke()
 
-      // Draw arrow for directed
       if (direction === "directed") {
         const angle = Math.atan2(tgt.y - src.y, tgt.x - src.x)
         const arrowLen = 12
@@ -126,7 +120,6 @@ export function GraphCanvas() {
       }
     })
 
-    // Draw nodes
     nodes.forEach((node) => {
       ctx.beginPath()
       ctx.arc(node.x, node.y, config.nodeRadius, 0, Math.PI * 2)
@@ -136,7 +129,6 @@ export function GraphCanvas() {
       ctx.lineWidth = node.fixed ? 3 : 2
       ctx.stroke()
 
-      // Draw label
       ctx.fillStyle = config.nodeColor
       ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
       ctx.textAlign = "center"
@@ -189,7 +181,6 @@ export function GraphCanvas() {
     [edges, nodes, isMobile]
   )
 
-  // Unified coord extraction for mouse and touch
   const getCanvasCoords = useCallback(
     (e: React.MouseEvent | React.TouchEvent | MouseEvent | TouchEvent) => {
       const rect = canvasRef.current?.getBoundingClientRect()
@@ -305,7 +296,6 @@ export function GraphCanvas() {
     [mode, dragging, drawSource, actions, findNodeAt]
   )
 
-  // Mouse handlers
   const handleMouseDown = (e: React.MouseEvent) => {
     const { x, y } = getCanvasCoords(e)
     handlePointerDown(x, y)
@@ -319,8 +309,6 @@ export function GraphCanvas() {
     handlePointerUp(x, y)
   }
 
-  // Touch handlers — attached via useEffect with { passive: false }
-  // so preventDefault() works to block scrolling/zooming on mobile
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
