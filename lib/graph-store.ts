@@ -1,12 +1,12 @@
 import { useCallback, useRef, useSyncExternalStore } from "react"
 
 import type {
-  GraphConfig,
-  GraphDirection,
-  GraphEdge,
-  GraphNode,
-  IndexMode,
-  InteractionMode,
+          GraphConfig,
+          GraphDirection,
+          GraphEdge,
+          GraphNode,
+          IndexMode,
+          InteractionMode,
 } from "./graph-types"
 import { DEFAULT_CONFIG } from "./graph-types"
 
@@ -18,6 +18,7 @@ export interface GraphState {
   mode: InteractionMode
   config: GraphConfig
   customLabels: Record<string, string>
+  canvasSize: { width: number; height: number }
 }
 
 type Listener = () => void
@@ -31,6 +32,7 @@ function createGraphStore() {
     mode: "force",
     config: { ...DEFAULT_CONFIG },
     customLabels: {},
+    canvasSize: { width: 600, height: 500 },
   }
 
   const listeners = new Set<Listener>()
@@ -143,6 +145,11 @@ function createGraphStore() {
     emit()
   }
 
+  function setCanvasSize(width: number, height: number) {
+    state = { ...state, canvasSize: { width, height } }
+    emit()
+  }
+
   function arrangeAsTree() {
     if (state.nodes.length === 0) return
 
@@ -197,12 +204,14 @@ function createGraphStore() {
 
     const maxLevel = Math.max(...Object.values(levels))
     const ySpacing = 80
-    const startY = 80
+    const totalHeight = maxLevel * ySpacing
+    const startY = Math.max(80, (state.canvasSize.height - totalHeight) / 2)
 
     const newNodes = [...state.nodes]
     for (let level = 0; level <= maxLevel; level++) {
       const nodesAtLevel = levelNodes[level] || []
-      const xSpacing = 600 / (nodesAtLevel.length + 1)
+    const width = state.canvasSize.width
+    const xSpacing = width / (nodesAtLevel.length + 1)
       nodesAtLevel.forEach((id, i) => {
         const idx = newNodes.findIndex((n) => n.id === id)
         if (idx >= 0) {
@@ -341,6 +350,7 @@ function createGraphStore() {
     parseFromText,
     generateText,
     updateLabelsForIndexMode,
+    setCanvasSize,
   }
 }
 

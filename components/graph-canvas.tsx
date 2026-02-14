@@ -12,7 +12,7 @@ export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const animFrameRef = React.useRef<number>(0)
-  const { nodes, edges, direction, mode, config, actions } = useGraphStore()
+  const { nodes, edges, direction, mode, config, actions, canvasSize } = useGraphStore()
   const isMobile = useIsMobile()
 
   const [dragging, setDragging] = React.useState<string | null>(null)
@@ -20,10 +20,6 @@ export function GraphCanvas() {
   const [editingNode, setEditingNode] = React.useState<string | null>(null)
   const [editValue, setEditValue] = React.useState("")
   const [editPos, setEditPos] = React.useState({ x: 0, y: 0 })
-  const [canvasSize, setCanvasSize] = React.useState({
-    width: 600,
-    height: 500,
-  })
   const didDrag = React.useRef(false)
   const mouseDownPos = React.useRef({ x: 0, y: 0 })
 
@@ -35,12 +31,12 @@ export function GraphCanvas() {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect
-        setCanvasSize({ width: Math.floor(width), height: Math.floor(height) })
+        actions.setCanvasSize(Math.floor(width), Math.floor(height))
       }
     })
     observer.observe(container)
     return () => observer.disconnect()
-  }, [])
+  }, [actions])
 
   React.useEffect(() => {
     if (mode !== "force" && mode !== "config") return
@@ -91,7 +87,7 @@ export function GraphCanvas() {
         const varName = color.match(/var\(([^)]+)\)/)?.[1]
         if (varName) {
           const val = computedStyle.getPropertyValue(varName).trim()
-          return val || color // Fallback if empty
+          return val || color
         }
       }
       return color
