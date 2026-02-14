@@ -319,22 +319,38 @@ export function GraphCanvas() {
     handlePointerUp(x, y)
   }
 
-  // Touch handlers
-  const handleTouchStart = (e: React.TouchEvent) => {
-    e.preventDefault()
-    const { x, y } = getCanvasCoords(e)
-    handlePointerDown(x, y)
-  }
-  const handleTouchMove = (e: React.TouchEvent) => {
-    e.preventDefault()
-    const { x, y } = getCanvasCoords(e)
-    handlePointerMove(x, y)
-  }
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    e.preventDefault()
-    const { x, y } = getCanvasCoords(e)
-    handlePointerUp(x, y)
-  }
+  // Touch handlers — attached via useEffect with { passive: false }
+  // so preventDefault() works to block scrolling/zooming on mobile
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const onTouchStart = (e: TouchEvent) => {
+      e.preventDefault()
+      const { x, y } = getCanvasCoords(e)
+      handlePointerDown(x, y)
+    }
+    const onTouchMove = (e: TouchEvent) => {
+      e.preventDefault()
+      const { x, y } = getCanvasCoords(e)
+      handlePointerMove(x, y)
+    }
+    const onTouchEnd = (e: TouchEvent) => {
+      e.preventDefault()
+      const { x, y } = getCanvasCoords(e)
+      handlePointerUp(x, y)
+    }
+
+    canvas.addEventListener("touchstart", onTouchStart, { passive: false })
+    canvas.addEventListener("touchmove", onTouchMove, { passive: false })
+    canvas.addEventListener("touchend", onTouchEnd, { passive: false })
+
+    return () => {
+      canvas.removeEventListener("touchstart", onTouchStart)
+      canvas.removeEventListener("touchmove", onTouchMove)
+      canvas.removeEventListener("touchend", onTouchEnd)
+    }
+  }, [getCanvasCoords, handlePointerDown, handlePointerMove, handlePointerUp])
 
   const handleEditSubmit = () => {
     if (editingNode !== null) {
@@ -375,9 +391,6 @@ export function GraphCanvas() {
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
       />
       {editingNode !== null && (
         <div
