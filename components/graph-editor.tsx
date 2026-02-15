@@ -45,22 +45,27 @@ function isPersistedGraphState(value: unknown): value is PersistedGraphState {
 
 function seedDefaultGraph() {
   const nodes = [
-    { id: "0", label: "0", x: 250, y: 180, vx: 0, vy: 0, fixed: false },
-    { id: "1", label: "1", x: 320, y: 250, vx: 0, vy: 0, fixed: false },
-    { id: "2", label: "2", x: 240, y: 340, vx: 0, vy: 0, fixed: false },
-    { id: "3", label: "3", x: 420, y: 360, vx: 0, vy: 0, fixed: false },
-    { id: "4", label: "4", x: 400, y: 200, vx: 0, vy: 0, fixed: false },
-    { id: "5", label: "5", x: 330, y: 420, vx: 0, vy: 0, fixed: false },
+    { id: "0", label: "0", x: 180, y: 140, vx: 0, vy: 0, fixed: false },
+    { id: "1", label: "1", x: 320, y: 120, vx: 0, vy: 0, fixed: false },
+    { id: "2", label: "2", x: 470, y: 170, vx: 0, vy: 0, fixed: false },
+    { id: "3", label: "3", x: 540, y: 300, vx: 0, vy: 0, fixed: false },
+    { id: "4", label: "4", x: 470, y: 430, vx: 0, vy: 0, fixed: false },
+    { id: "5", label: "5", x: 320, y: 480, vx: 0, vy: 0, fixed: false },
+    { id: "6", label: "6", x: 180, y: 430, vx: 0, vy: 0, fixed: false },
+    { id: "7", label: "7", x: 110, y: 300, vx: 0, vy: 0, fixed: false },
   ]
   const edges = [
-    { source: "0", target: "2" },
-    { source: "0", target: "4" },
-    { source: "0", target: "5" },
-    { source: "1", target: "4" },
-    { source: "1", target: "5" },
-    { source: "2", target: "3" },
-    { source: "2", target: "4" },
-    { source: "4", target: "5" },
+    { source: "0", target: "1", weight: 2, label: "a" },
+    { source: "1", target: "2", weight: 3, label: "b" },
+    { source: "2", target: "3", weight: 1, label: "c" },
+    { source: "3", target: "4", weight: 4, label: "d" },
+    { source: "4", target: "5", weight: 2, label: "e" },
+    { source: "5", target: "6", weight: 5, label: "f" },
+    { source: "6", target: "7", weight: 2, label: "g" },
+    { source: "7", target: "0", weight: 3, label: "h" },
+    { source: "0", target: "4", weight: 6, label: "x" },
+    { source: "1", target: "5", weight: 2, label: "y" },
+    { source: "2", target: "6", weight: 4, label: "z" },
   ]
   graphStore.setState({ nodes, edges })
 }
@@ -105,7 +110,11 @@ export function GraphEditor() {
       restored = false
     }
 
-    if (!restored && graphStore.getState().nodes.length === 0) {
+    const hasSavedGraph =
+      graphStore.getState().nodes.length > 0 ||
+      graphStore.getState().edges.length > 0
+
+    if (!hasSavedGraph) {
       seedDefaultGraph()
     }
 

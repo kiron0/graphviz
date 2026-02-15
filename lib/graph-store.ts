@@ -1,4 +1,4 @@
-import { useCallback, useRef, useSyncExternalStore } from "react"
+import * as React from "react"
 
 import type {
   GraphConfig,
@@ -66,6 +66,32 @@ function toEdgeKey(source: number, target: number, direction: GraphDirection) {
     return source < target ? `${source}-${target}` : `${target}-${source}`
   }
   return `${source}->${target}`
+}
+
+function getQuarterLayoutBounds(
+  canvasSize: { width: number; height: number },
+  margin: number
+) {
+  const safeWidth = Math.max(1, canvasSize.width)
+  const safeHeight = Math.max(1, canvasSize.height)
+  const layoutWidth = safeWidth * 0.5
+  const layoutHeight = safeHeight * 0.5
+  const minX = Math.max(margin, (safeWidth - layoutWidth) / 2)
+  const maxX = Math.max(minX, Math.min(safeWidth - margin, minX + layoutWidth))
+  const minY = Math.max(margin, (safeHeight - layoutHeight) / 2)
+  const maxY = Math.max(
+    minY,
+    Math.min(safeHeight - margin, minY + layoutHeight)
+  )
+
+  return {
+    minX,
+    maxX,
+    minY,
+    maxY,
+    width: Math.max(1, maxX - minX),
+    height: Math.max(1, maxY - minY),
+  }
 }
 
 function sameIds(a: string[], b: string[]) {
@@ -336,9 +362,71 @@ function createGraphStore() {
     emit()
   }
 
+  function arrangeCircular() {
+    if (state.nodes.length === 0) return
+
+    const margin = state.config.nodeRadius + 16
+    const bounds = getQuarterLayoutBounds(state.canvasSize, margin)
+    const cx = (bounds.minX + bounds.maxX) / 2
+    const cy = (bounds.minY + bounds.maxY) / 2
+    const radius = Math.max(
+      state.config.nodeRadius * 1.5,
+      Math.min(bounds.width, bounds.height) / 2
+    )
+
+    const newNodes = state.nodes.map((node, i, arr) => {
+      const angle = (2 * Math.PI * i) / arr.length - Math.PI / 2
+      const x = cx + radius * Math.cos(angle)
+      const y = cy + radius * Math.sin(angle)
+      return {
+        ...node,
+        x: Math.max(bounds.minX, Math.min(x, bounds.maxX)),
+        y: Math.max(bounds.minY, Math.min(y, bounds.maxY)),
+        fixed: true,
+        vx: 0,
+        vy: 0,
+      }
+    })
+
+    pushHistory()
+    state = { ...state, nodes: newNodes }
+    emit()
+  }
+
+  function arrangeGrid() {
+    if (state.nodes.length === 0) return
+
+    const n = state.nodes.length
+    const cols = Math.ceil(Math.sqrt(n))
+    const rows = Math.ceil(n / cols)
+    const margin = state.config.nodeRadius + 16
+    const bounds = getQuarterLayoutBounds(state.canvasSize, margin)
+    const stepX = cols > 1 ? bounds.width / (cols - 1) : 0
+    const stepY = rows > 1 ? bounds.height / (rows - 1) : 0
+
+    const newNodes = state.nodes.map((node, i) => {
+      const col = i % cols
+      const row = Math.floor(i / cols)
+      return {
+        ...node,
+        x: bounds.minX + col * stepX,
+        y: bounds.minY + row * stepY,
+        fixed: true,
+        vx: 0,
+        vy: 0,
+      }
+    })
+
+    pushHistory()
+    state = { ...state, nodes: newNodes }
+    emit()
+  }
+
   function arrangeAsTree() {
     if (state.nodes.length === 0) return
 
+    const margin = state.config.nodeRadius + 16
+    const bounds = getQuarterLayoutBounds(state.canvasSize, margin)
     const adj: Record<string, string[]> = {}
     state.nodes.forEach((n) => {
       adj[n.id] = []
@@ -389,21 +477,19 @@ function createGraphStore() {
     })
 
     const maxLevel = Math.max(...Object.values(levels))
-    const ySpacing = 80
-    const totalHeight = maxLevel * ySpacing
-    const startY = Math.max(80, (state.canvasSize.height - totalHeight) / 2)
+    const ySpacing = maxLevel > 0 ? bounds.height / maxLevel : 0
+    const startY = bounds.minY
 
     const newNodes = [...state.nodes]
     for (let level = 0; level <= maxLevel; level++) {
       const nodesAtLevel = levelNodes[level] || []
-      const width = state.canvasSize.width
-      const xSpacing = width / (nodesAtLevel.length + 1)
+      const xSpacing = bounds.width / (nodesAtLevel.length + 1)
       nodesAtLevel.forEach((id, i) => {
         const idx = newNodes.findIndex((n) => n.id === id)
         if (idx >= 0) {
           newNodes[idx] = {
             ...newNodes[idx],
-            x: xSpacing * (i + 1),
+            x: bounds.minX + xSpacing * (i + 1),
             y: startY + level * ySpacing,
             fixed: true,
             vx: 0,
@@ -616,6 +702,8 @@ function createGraphStore() {
     setNodeFixed,
     fixAllNodes,
     unfixAllNodes,
+    arrangeCircular,
+    arrangeGrid,
     arrangeAsTree,
     parseFromText,
     generateText,
@@ -634,7 +722,7 @@ export const graphStore = createGraphStore()
 export function useGraphStore(): GraphState & {
   actions: ReturnType<typeof createGraphStore>
 } {
-  const state = useSyncExternalStore(
+  const state = React.useSyncExternalStore(
     graphStore.subscribe,
     graphStore.getState,
     graphStore.getState
@@ -643,12 +731,16 @@ export function useGraphStore(): GraphState & {
 }
 
 export function useGraphSelector<T>(selector: (state: GraphState) => T): T {
-  const selectorRef = useRef(selector)
+  const selectorRef = React.useRef(selector)
   selectorRef.current = selector
 
-  const getSnapshot = useCallback(() => {
+  const getSnapshot = React.useCallback(() => {
     return selectorRef.current(graphStore.getState())
   }, [])
 
-  return useSyncExternalStore(graphStore.subscribe, getSnapshot, getSnapshot)
+  return React.useSyncExternalStore(
+    graphStore.subscribe,
+    getSnapshot,
+    getSnapshot
+  )
 }

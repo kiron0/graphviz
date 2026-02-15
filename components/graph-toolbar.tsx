@@ -59,7 +59,7 @@ export function GraphToolbar() {
             key={value}
             onClick={() => actions.setState({ mode: value })}
             className={cn(
-              "flex-1 py-2.5 text-xs font-medium transition-colors",
+              "focus-visible:ring-primary flex-1 py-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2",
               mode === value
                 ? "text-foreground border-primary border-b-2"
                 : "text-muted-foreground"

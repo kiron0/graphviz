@@ -124,7 +124,7 @@ export function MobileLayout({
               <button
                 onClick={() => actions.setState({ direction: "undirected" })}
                 className={cn(
-                  "flex-1 py-2.5 text-sm font-medium transition-colors",
+                  "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
                   direction === "undirected"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground"
@@ -135,7 +135,7 @@ export function MobileLayout({
               <button
                 onClick={() => actions.setState({ direction: "directed" })}
                 className={cn(
-                  "border-border flex-1 border-l py-2.5 text-sm font-medium transition-colors",
+                  "border-border focus-visible:ring-primary flex-1 border-l py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
                   direction === "directed"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground"
@@ -162,7 +162,7 @@ export function MobileLayout({
                     actions.updateLabelsForIndexMode()
                   }}
                   className={cn(
-                    "flex-1 py-2.5 text-sm font-medium transition-colors",
+                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
                     i > 0 && "border-border border-l",
                     indexMode === value
                       ? "bg-primary text-primary-foreground"
@@ -256,7 +256,7 @@ export function MobileLayout({
                   key={value}
                   onClick={() => actions.setState({ mode: value })}
                   className={cn(
-                    "flex-1 py-2.5 text-sm font-medium transition-colors",
+                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
                     i > 0 && "border-border border-l",
                     mode === value
                       ? "bg-primary text-primary-foreground"

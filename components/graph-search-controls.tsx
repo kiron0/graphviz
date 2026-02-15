@@ -58,6 +58,7 @@ export function GraphSearchControls({
           placeholder="Search node label"
           className={cn("h-9 pl-8", inputWidthClassName)}
           aria-label="Search by node label"
+          aria-controls="graph-canvas-keyboard-help"
         />
       </div>
       <Button
@@ -80,7 +81,11 @@ export function GraphSearchControls({
       >
         <ChevronDown className="h-4 w-4" />
       </Button>
-      <div className="text-muted-foreground w-12 text-right text-xs tabular-nums">
+      <div
+        className="text-muted-foreground w-12 text-right text-xs tabular-nums"
+        aria-live="polite"
+        aria-atomic="true"
+      >
         {matchCounter}
       </div>
     </div>

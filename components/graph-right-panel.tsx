@@ -62,7 +62,7 @@ const MODE_INFO: Record<
     bullets: [
       "Adjust node radius, edge length, and colors.",
       "Fix or unfix all nodes at once.",
-      "Arrange nodes as a tree layout.",
+      "Arrange nodes as layered, circular, or grid layouts.",
     ],
   },
 }
@@ -215,7 +215,23 @@ function ConfigPanel() {
             className="w-full justify-start"
             onClick={() => actions.arrangeAsTree()}
           >
-            Arrange as tree
+            Arrange layered
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full justify-start"
+            onClick={() => actions.arrangeCircular()}
+          >
+            Arrange circular
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full justify-start"
+            onClick={() => actions.arrangeGrid()}
+          >
+            Arrange grid
           </Button>
         </div>
       </div>

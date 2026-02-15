@@ -81,7 +81,7 @@ export function TabletLayout({
                     key={value}
                     onClick={() => actions.setState({ mode: value })}
                     className={cn(
-                      "flex-1 py-2.5 text-sm font-medium transition-colors",
+                      "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
                       i > 0 && "border-border border-l",
                       mode === value
                         ? "bg-primary text-primary-foreground"

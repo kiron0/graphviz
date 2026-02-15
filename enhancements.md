@@ -9,8 +9,6 @@
 
 ## Should Have
 
-1. Additional layout presets
-   - Circular, layered/hierarchical, and grid layouts.
 2. JSON import/export
    - Structured format for integration with other tools.
 3. Accessibility upgrades

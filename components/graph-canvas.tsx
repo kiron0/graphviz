@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
-import type { GraphNode } from "@/lib/graph-types"
+import type { GraphEdge, GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/graph-empty-state"
@@ -273,7 +273,7 @@ export function GraphCanvas() {
     (
       x: number,
       y: number
-    ): { source: string; target: string; weight?: number; label?: string } | null => {
+    ): GraphEdge | null => {
       const edgeHitDist = isMobile ? 16 : 8
       for (const edge of edges) {
         const src = nodes.find((n) => n.id === edge.source)
@@ -299,6 +299,72 @@ export function GraphCanvas() {
       return null
     },
     [edges, nodes, isMobile]
+  )
+
+  const queueNodeDelete = React.useCallback(
+    (node: GraphNode) => {
+      const connectedEdges = edges.reduce((count, edge) => {
+        if (edge.source === node.id || edge.target === node.id) {
+          return count + 1
+        }
+        return count
+      }, 0)
+      setPendingDelete({
+        type: "node",
+        id: node.id,
+        label: node.label,
+        connectedEdges,
+      })
+      setDeleteConfirmOpen(true)
+    },
+    [edges]
+  )
+
+  const queueEdgeDelete = React.useCallback((edge: GraphEdge) => {
+    setPendingDelete({
+      type: "edge",
+      source: edge.source,
+      target: edge.target,
+    })
+    setDeleteConfirmOpen(true)
+  }, [])
+
+  const openNodeEditor = React.useCallback(
+    (node: GraphNode) => {
+      setEditingEdge(null)
+      setEdgeEditError(null)
+      setEditingNode(node.id)
+      setEditValue(node.label)
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (rect) {
+        setEditPos({
+          x: node.x + rect.left,
+          y: node.y + rect.top - config.nodeRadius - 30,
+        })
+      }
+    },
+    [config.nodeRadius]
+  )
+
+  const openEdgeEditor = React.useCallback(
+    (edge: GraphEdge) => {
+      setEditingNode(null)
+      setEditValue("")
+      setEditingEdge({ source: edge.source, target: edge.target })
+      setEdgeWeightValue(typeof edge.weight === "number" ? String(edge.weight) : "")
+      setEdgeLabelValue(edge.label || "")
+      setEdgeEditError(null)
+      const src = nodes.find((n) => n.id === edge.source)
+      const tgt = nodes.find((n) => n.id === edge.target)
+      const rect = canvasRef.current?.getBoundingClientRect()
+      if (rect && src && tgt) {
+        setEditPos({
+          x: (src.x + tgt.x) / 2 + rect.left,
+          y: (src.y + tgt.y) / 2 + rect.top - 24,
+        })
+      }
+    },
+    [nodes]
   )
 
   const getCanvasCoords = React.useCallback(
@@ -335,6 +401,9 @@ export function GraphCanvas() {
       mouseDownPos.current = { x, y }
       didDrag.current = false
       const node = findNodeAt(x, y)
+      if (node) {
+        actions.setState({ focusedNodeId: node.id })
+      }
 
       if (mode === "force" || mode === "config") {
         if (node) {
@@ -367,68 +436,34 @@ export function GraphCanvas() {
         }
       } else if (mode === "edit") {
         if (node) {
-          setEditingEdge(null)
-          setEdgeEditError(null)
-          setEditingNode(node.id)
-          setEditValue(node.label)
-          const rect = canvasRef.current?.getBoundingClientRect()
-          if (rect) {
-            setEditPos({
-              x: node.x + rect.left,
-              y: node.y + rect.top - config.nodeRadius - 30,
-            })
-          }
+          openNodeEditor(node)
         } else {
           const edge = findEdgeAt(x, y)
           if (edge) {
-            setEditingNode(null)
-            setEditValue("")
-            setEditingEdge({ source: edge.source, target: edge.target })
-            setEdgeWeightValue(
-              typeof edge.weight === "number" ? String(edge.weight) : ""
-            )
-            setEdgeLabelValue(edge.label || "")
-            setEdgeEditError(null)
-            const src = nodes.find((n) => n.id === edge.source)
-            const tgt = nodes.find((n) => n.id === edge.target)
-            const rect = canvasRef.current?.getBoundingClientRect()
-            if (rect && src && tgt) {
-              setEditPos({
-                x: (src.x + tgt.x) / 2 + rect.left,
-                y: (src.y + tgt.y) / 2 + rect.top - 24,
-              })
-            }
+            openEdgeEditor(edge)
           }
         }
       } else if (mode === "delete") {
         if (node) {
-          const connectedEdges = edges.reduce((count, edge) => {
-            if (edge.source === node.id || edge.target === node.id) {
-              return count + 1
-            }
-            return count
-          }, 0)
-          setPendingDelete({
-            type: "node",
-            id: node.id,
-            label: node.label,
-            connectedEdges,
-          })
-          setDeleteConfirmOpen(true)
+          queueNodeDelete(node)
         } else {
           const edge = findEdgeAt(x, y)
           if (edge) {
-            setPendingDelete({
-              type: "edge",
-              source: edge.source,
-              target: edge.target,
-            })
-            setDeleteConfirmOpen(true)
+            queueEdgeDelete(edge)
           }
         }
       }
     },
-    [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius, edges, nodes]
+    [
+      findNodeAt,
+      findEdgeAt,
+      mode,
+      actions,
+      openNodeEditor,
+      openEdgeEditor,
+      queueNodeDelete,
+      queueEdgeDelete,
+    ]
   )
 
   const handlePointerMove = React.useCallback(
@@ -509,6 +544,87 @@ export function GraphCanvas() {
     setDrawSource(null)
   }
 
+  const handleCanvasFocus = () => {
+    if (nodes.length === 0) return
+    if (!focusedNodeId || !nodes.some((n) => n.id === focusedNodeId)) {
+      actions.setState({ focusedNodeId: nodes[0].id })
+    }
+  }
+
+  const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
+    if (nodes.length === 0) return
+
+    const currentIndex =
+      focusedNodeId && nodes.some((n) => n.id === focusedNodeId)
+        ? nodes.findIndex((n) => n.id === focusedNodeId)
+        : 0
+    const currentNode = nodes[Math.max(0, currentIndex)]
+    if (!currentNode) return
+
+    const moveStep = e.shiftKey ? 30 : 10
+
+    if (e.key === "Tab") {
+      e.preventDefault()
+      const delta = e.shiftKey ? -1 : 1
+      const nextIndex = (currentIndex + delta + nodes.length) % nodes.length
+      actions.setState({ focusedNodeId: nodes[nextIndex].id })
+      return
+    }
+
+    if (e.key === "Home") {
+      e.preventDefault()
+      actions.setState({ focusedNodeId: nodes[0].id })
+      return
+    }
+
+    if (e.key === "End") {
+      e.preventDefault()
+      actions.setState({ focusedNodeId: nodes[nodes.length - 1].id })
+      return
+    }
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault()
+      actions.updateNodePosition(currentNode.id, currentNode.x, currentNode.y - moveStep)
+      return
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault()
+      actions.updateNodePosition(currentNode.id, currentNode.x, currentNode.y + moveStep)
+      return
+    }
+
+    if (e.key === "ArrowLeft") {
+      e.preventDefault()
+      actions.updateNodePosition(currentNode.id, currentNode.x - moveStep, currentNode.y)
+      return
+    }
+
+    if (e.key === "ArrowRight") {
+      e.preventDefault()
+      actions.updateNodePosition(currentNode.id, currentNode.x + moveStep, currentNode.y)
+      return
+    }
+
+    if (e.key === " " && (mode === "force" || mode === "config")) {
+      e.preventDefault()
+      actions.toggleNodeFixed(currentNode.id)
+      return
+    }
+
+    if (e.key === "Enter" && mode === "edit") {
+      e.preventDefault()
+      openNodeEditor(currentNode)
+      return
+    }
+
+    if ((e.key === "Delete" || e.key === "Backspace") && mode === "delete") {
+      e.preventDefault()
+      queueNodeDelete(currentNode)
+    }
+  }
+
   const handleEditSubmit = () => {
     if (editingNode !== null) {
       const state = actions.getState()
@@ -586,7 +702,7 @@ export function GraphCanvas() {
     >
       <canvas
         ref={canvasRef}
-        className="h-full w-full"
+        className="focus-visible:ring-primary focus-visible:ring-offset-background h-full w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
         style={{
           touchAction: "none",
           cursor: dragging
@@ -599,11 +715,23 @@ export function GraphCanvas() {
                   ? "text"
                   : "grab",
         }}
+        tabIndex={0}
+        role="region"
+        aria-label="Graph canvas. Use Tab to cycle nodes and arrow keys to move focused node."
+        aria-keyshortcuts="Tab,Shift+Tab,ArrowUp,ArrowDown,ArrowLeft,ArrowRight"
+        aria-describedby="graph-canvas-keyboard-help"
+        onFocus={handleCanvasFocus}
+        onKeyDown={handleCanvasKeyDown}
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={handleCanvasPointerUp}
         onPointerCancel={handleCanvasPointerCancel}
       />
+      <p id="graph-canvas-keyboard-help" className="sr-only">
+        Tab and Shift plus Tab cycle nodes. Arrow keys move focused node. In
+        force or config mode, space toggles fixed state. In edit mode, Enter
+        starts label editing.
+      </p>
       <GraphEmptyState />
       {editingNode !== null && (
         <div
@@ -631,7 +759,7 @@ export function GraphCanvas() {
                   <button
                     key={node.id}
                     onClick={() => setEditValue(node.label)}
-                    className="bg-secondary text-secondary-foreground hover:bg-accent rounded px-2 py-0.5 text-xs font-medium"
+                    className="bg-secondary text-secondary-foreground hover:bg-accent focus-visible:ring-primary rounded px-2 py-0.5 text-xs font-medium outline-none focus-visible:ring-2"
                   >
                     {node.label}
                   </button>

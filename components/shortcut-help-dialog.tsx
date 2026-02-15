@@ -50,6 +50,12 @@ export function ShortcutHelpDialog({
               <Key>V</Key> <Key>D</Key> <Key>E</Key> <Key>X</Key> <Key>C</Key>{" "}
               Switch modes
             </div>
+            <div>
+              Canvas: <Key>Tab</Key>/<Key>Shift + Tab</Key> cycle nodes
+            </div>
+            <div>
+              Canvas: <Key>Arrow Keys</Key> move focused node
+            </div>
           </div>
         </div>
 
