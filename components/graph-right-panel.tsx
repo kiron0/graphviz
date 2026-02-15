@@ -21,7 +21,7 @@ const MODE_INFO: Record<
       "In this mode, there is a gravitation pull that acts on the nodes and keeps them in the center of the drawing area. Also, the nodes exert a force on each other, making the whole graph look and act like real objects in space.",
     bullets: [
       "Nodes support drag and drop.",
-      "Dragged nodes continue with physics simulation.",
+      "Dragging keeps each node's fixed/unfixed state.",
       "You can fix/unfix a node by simple click.",
     ],
   },

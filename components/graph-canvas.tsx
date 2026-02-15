@@ -22,6 +22,7 @@ export function GraphCanvas() {
   const [editValue, setEditValue] = React.useState("")
   const [editPos, setEditPos] = React.useState({ x: 0, y: 0 })
   const didDrag = React.useRef(false)
+  const dragStartFixed = React.useRef<boolean | null>(null)
   const mouseDownPos = React.useRef({ x: 0, y: 0 })
 
   const hitRadius = isMobile ? config.nodeRadius * 1.5 : config.nodeRadius
@@ -142,7 +143,9 @@ export function GraphCanvas() {
       ctx.fillStyle = nodeBackground
       ctx.fill()
       ctx.strokeStyle = nodeColor
-      ctx.lineWidth = node.fixed ? 6 : 2
+      const isTemporarilyPinnedForDrag =
+        dragging === node.id && dragStartFixed.current === false
+      ctx.lineWidth = node.fixed && !isTemporarilyPinnedForDrag ? 6 : 2
       ctx.stroke()
 
       ctx.fillStyle = nodeColor
@@ -151,7 +154,7 @@ export function GraphCanvas() {
       ctx.textBaseline = "middle"
       ctx.fillText(node.label, node.x, node.y)
     })
-  }, [nodes, edges, direction, config, canvasSize])
+  }, [nodes, edges, direction, config, canvasSize, dragging])
 
   const findNodeAt = React.useCallback(
     (x: number, y: number): GraphNode | null => {
@@ -198,7 +201,15 @@ export function GraphCanvas() {
   )
 
   const getCanvasCoords = React.useCallback(
-    (e: React.MouseEvent | React.TouchEvent | MouseEvent | TouchEvent) => {
+    (
+      e:
+        | React.MouseEvent
+        | React.TouchEvent
+        | React.PointerEvent
+        | MouseEvent
+        | TouchEvent
+        | PointerEvent
+    ) => {
       const rect = canvasRef.current?.getBoundingClientRect()
       if (!rect) return { x: 0, y: 0 }
 
@@ -227,6 +238,10 @@ export function GraphCanvas() {
       if (mode === "force" || mode === "config") {
         if (node) {
           setDragging(node.id)
+          dragStartFixed.current = node.fixed
+          if (!node.fixed) {
+            actions.setNodeFixed(node.id, true)
+          }
         }
       } else if (mode === "draw") {
         if (node) {
@@ -294,9 +309,15 @@ export function GraphCanvas() {
     (x: number, y: number) => {
       if (mode === "force" || mode === "config") {
         if (dragging) {
-          if (!didDrag.current) {
-            actions.toggleNodeFixed(dragging)
+          if (didDrag.current) {
+            actions.updateNodePosition(dragging, x, y)
+            const wasFixed = dragStartFixed.current ?? false
+            actions.setNodeFixed(dragging, wasFixed)
+          } else {
+            const wasFixed = dragStartFixed.current ?? false
+            actions.setNodeFixed(dragging, !wasFixed)
           }
+          dragStartFixed.current = null
           setDragging(null)
         }
       } else if (mode === "draw" && drawSource) {
@@ -312,49 +333,34 @@ export function GraphCanvas() {
     [mode, dragging, drawSource, actions, findNodeAt]
   )
 
-  const handleMouseDown = (e: React.MouseEvent) => {
+  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
     const { x, y } = getCanvasCoords(e)
     handlePointerDown(x, y)
+    e.currentTarget.setPointerCapture(e.pointerId)
   }
-  const handleMouseMove = (e: React.MouseEvent) => {
+  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
     const { x, y } = getCanvasCoords(e)
     handlePointerMove(x, y)
   }
-  const handleMouseUp = (e: React.MouseEvent) => {
+  const handleCanvasPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    e.preventDefault()
     const { x, y } = getCanvasCoords(e)
     handlePointerUp(x, y)
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    }
   }
 
-  React.useEffect(() => {
-    const canvas = canvasRef.current
-    if (!canvas) return
-
-    const onTouchStart = (e: TouchEvent) => {
-      e.preventDefault()
-      const { x, y } = getCanvasCoords(e)
-      handlePointerDown(x, y)
+  const handleCanvasPointerCancel = () => {
+    if (dragging && dragStartFixed.current !== null) {
+      actions.setNodeFixed(dragging, dragStartFixed.current)
     }
-    const onTouchMove = (e: TouchEvent) => {
-      e.preventDefault()
-      const { x, y } = getCanvasCoords(e)
-      handlePointerMove(x, y)
-    }
-    const onTouchEnd = (e: TouchEvent) => {
-      e.preventDefault()
-      const { x, y } = getCanvasCoords(e)
-      handlePointerUp(x, y)
-    }
-
-    canvas.addEventListener("touchstart", onTouchStart, { passive: false })
-    canvas.addEventListener("touchmove", onTouchMove, { passive: false })
-    canvas.addEventListener("touchend", onTouchEnd, { passive: false })
-
-    return () => {
-      canvas.removeEventListener("touchstart", onTouchStart)
-      canvas.removeEventListener("touchmove", onTouchMove)
-      canvas.removeEventListener("touchend", onTouchEnd)
-    }
-  }, [getCanvasCoords, handlePointerDown, handlePointerMove, handlePointerUp])
+    dragStartFixed.current = null
+    setDragging(null)
+    setDrawSource(null)
+  }
 
   const handleEditSubmit = () => {
     if (editingNode !== null) {
@@ -384,7 +390,9 @@ export function GraphCanvas() {
         style={{
           touchAction: "none",
           cursor:
-            mode === "delete"
+            dragging
+              ? "grabbing"
+              : mode === "delete"
               ? "not-allowed"
               : mode === "draw"
                 ? "crosshair"
@@ -392,9 +400,10 @@ export function GraphCanvas() {
                   ? "text"
                   : "grab",
         }}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
+        onPointerDown={handleCanvasPointerDown}
+        onPointerMove={handleCanvasPointerMove}
+        onPointerUp={handleCanvasPointerUp}
+        onPointerCancel={handleCanvasPointerCancel}
       />
       <GraphEmptyState />
       {editingNode !== null && (

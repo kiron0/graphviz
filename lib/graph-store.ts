@@ -112,8 +112,13 @@ function createGraphStore() {
   function updateNodePosition(id: string, x: number, y: number) {
     const idx = state.nodes.findIndex((n) => n.id === id)
     if (idx >= 0) {
+      const margin = state.config.nodeRadius
+      const maxX = Math.max(margin, state.canvasSize.width - margin)
+      const maxY = Math.max(margin, state.canvasSize.height - margin)
+      const clampedX = Math.max(margin, Math.min(x, maxX))
+      const clampedY = Math.max(margin, Math.min(y, maxY))
       const newNodes = [...state.nodes]
-      newNodes[idx] = { ...newNodes[idx], x, y, vx: 0, vy: 0 }
+      newNodes[idx] = { ...newNodes[idx], x: clampedX, y: clampedY, vx: 0, vy: 0 }
       state = { ...state, nodes: newNodes }
       emit()
     }
@@ -124,6 +129,16 @@ function createGraphStore() {
     if (idx >= 0) {
       const newNodes = [...state.nodes]
       newNodes[idx] = { ...newNodes[idx], fixed: !newNodes[idx].fixed }
+      state = { ...state, nodes: newNodes }
+      emit()
+    }
+  }
+
+  function setNodeFixed(id: string, fixed: boolean) {
+    const idx = state.nodes.findIndex((n) => n.id === id)
+    if (idx >= 0) {
+      const newNodes = [...state.nodes]
+      newNodes[idx] = { ...newNodes[idx], fixed }
       state = { ...state, nodes: newNodes }
       emit()
     }
@@ -344,6 +359,7 @@ function createGraphStore() {
     removeEdge,
     updateNodePosition,
     toggleNodeFixed,
+    setNodeFixed,
     fixAllNodes,
     unfixAllNodes,
     arrangeAsTree,
