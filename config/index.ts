@@ -27,6 +27,10 @@ const siteConfig = {
     linkedin: "https://linkedin.com/in/toufiq-hasan-kiron",
   },
   ogImage: "/root.png",
+  keys: {
+    installPrompt: `${title.toLowerCase().replace(" ", "-")}-install-prompt`,
+    hideDuration: 3 * 24 * 60 * 60 * 1000, // 3 days
+  },
 }
 
 export const Config = {

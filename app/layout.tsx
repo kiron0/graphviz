@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Space_Grotesk } from "next/font/google"
+import { Raleway } from "next/font/google"
 import { Config } from "@/config"
 import { Providers } from "@/providers"
 
@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 
 import "@/styles/globals.css"
 
-const spaceGrotesk = Space_Grotesk({
+const raleway = Raleway({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
 })
@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: {
       template: `%s | ${Config.title}`,
-      absolute: `${Config.title}`,
+      absolute: `${Config.title} - ${Config.tagLine}`,
     },
     description: Config.description,
     metadataBase: new URL(Config.contact.website),
@@ -81,7 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={cn(spaceGrotesk.className, "antialiased")}>
+      <body className={cn(raleway.className, "antialiased")}>
         <Providers>{children}</Providers>
       </body>
     </html>
