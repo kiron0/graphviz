@@ -22,8 +22,16 @@ const desktopBtnClass =
   "shrink-0 rounded-none text-sm first:rounded-l-md last:rounded-r-md"
 
 export function GraphToolbar() {
-  const { direction, indexMode, mode, nodes, edges, config, customLabels, actions } =
-    useGraphStore()
+  const {
+    direction,
+    indexMode,
+    mode,
+    nodes,
+    edges,
+    config,
+    customLabels,
+    actions,
+  } = useGraphStore()
   const isMobile = useIsMobile()
   const isDesktop = useIsDesktop()
   const canUndo = actions.canUndo()

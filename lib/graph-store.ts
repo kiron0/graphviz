@@ -23,7 +23,10 @@ export interface GraphState {
 
 type Listener = () => void
 type MutationOptions = { recordHistory?: boolean }
-type GraphSnapshot = Pick<GraphState, "nodes" | "edges" | "customLabels" | "config">
+type GraphSnapshot = Pick<
+  GraphState,
+  "nodes" | "edges" | "customLabels" | "config"
+>
 const HISTORY_LIMIT = 200
 
 function createGraphStore() {
@@ -80,7 +83,10 @@ function createGraphStore() {
     return () => listeners.delete(listener)
   }
 
-  function setState(partial: Partial<GraphState>, options: MutationOptions = {}) {
+  function setState(
+    partial: Partial<GraphState>,
+    options: MutationOptions = {}
+  ) {
     if (options.recordHistory) {
       pushHistory()
     }
@@ -170,12 +176,23 @@ function createGraphStore() {
       const clampedY = Math.max(margin, Math.min(y, maxY))
       const newNodes = [...state.nodes]
       const curr = newNodes[idx]
-      if (curr.x === clampedX && curr.y === clampedY && curr.vx === 0 && curr.vy === 0)
+      if (
+        curr.x === clampedX &&
+        curr.y === clampedY &&
+        curr.vx === 0 &&
+        curr.vy === 0
+      )
         return
       if (options.recordHistory !== false) {
         pushHistory()
       }
-      newNodes[idx] = { ...newNodes[idx], x: clampedX, y: clampedY, vx: 0, vy: 0 }
+      newNodes[idx] = {
+        ...newNodes[idx],
+        x: clampedX,
+        y: clampedY,
+        vx: 0,
+        vy: 0,
+      }
       state = { ...state, nodes: newNodes }
       emit()
     }
@@ -194,7 +211,11 @@ function createGraphStore() {
     }
   }
 
-  function setNodeFixed(id: string, fixed: boolean, options: MutationOptions = {}) {
+  function setNodeFixed(
+    id: string,
+    fixed: boolean,
+    options: MutationOptions = {}
+  ) {
     const idx = state.nodes.findIndex((n) => n.id === id)
     if (idx >= 0) {
       if (state.nodes[idx].fixed === fixed) return

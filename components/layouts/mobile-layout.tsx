@@ -37,8 +37,16 @@ export function MobileLayout({
   actionsOpen: boolean
   setActionsOpen: (v: boolean) => void
 }) {
-  const { direction, indexMode, mode, nodes, edges, config, customLabels, actions } =
-    useGraphStore()
+  const {
+    direction,
+    indexMode,
+    mode,
+    nodes,
+    edges,
+    config,
+    customLabels,
+    actions,
+  } = useGraphStore()
   const [optionsOpen, setOptionsOpen] = React.useState(false)
   const canUndo = actions.canUndo()
   const canRedo = actions.canRedo()

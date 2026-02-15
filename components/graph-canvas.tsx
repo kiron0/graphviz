@@ -333,13 +333,17 @@ export function GraphCanvas() {
     [mode, dragging, drawSource, actions, findNodeAt]
   )
 
-  const handleCanvasPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerDown = (
+    e: React.PointerEvent<HTMLCanvasElement>
+  ) => {
     e.preventDefault()
     const { x, y } = getCanvasCoords(e)
     handlePointerDown(x, y)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
-  const handleCanvasPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const handleCanvasPointerMove = (
+    e: React.PointerEvent<HTMLCanvasElement>
+  ) => {
     e.preventDefault()
     const { x, y } = getCanvasCoords(e)
     handlePointerMove(x, y)
@@ -371,7 +375,10 @@ export function GraphCanvas() {
         ...state.customLabels,
         [editingNode]: editValue,
       }
-      actions.setState({ customLabels: newCustomLabels }, { recordHistory: true })
+      actions.setState(
+        { customLabels: newCustomLabels },
+        { recordHistory: true }
+      )
       const newNodes = state.nodes.map((n) =>
         n.id === editingNode ? { ...n, label: editValue } : n
       )
@@ -391,10 +398,9 @@ export function GraphCanvas() {
         className="h-full w-full"
         style={{
           touchAction: "none",
-          cursor:
-            dragging
-              ? "grabbing"
-              : mode === "delete"
+          cursor: dragging
+            ? "grabbing"
+            : mode === "delete"
               ? "not-allowed"
               : mode === "draw"
                 ? "crosshair"
