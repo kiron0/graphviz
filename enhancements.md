@@ -9,15 +9,11 @@
 
 ## Should Have
 
-1. Snap + align tools
-   - Snap-to-grid, align left/center/right, distribute spacing.
-2. Edge metadata
-   - Edge weight and edge label support in UI + export.
-3. Additional layout presets
+1. Additional layout presets
    - Circular, layered/hierarchical, and grid layouts.
-4. JSON import/export
+2. JSON import/export
    - Structured format for integration with other tools.
-5. Accessibility upgrades
+3. Accessibility upgrades
    - Full keyboard navigation, ARIA labels, visible focus states.
 
 ## Nice to Have
@@ -35,4 +31,4 @@
 
 1. Pan/zoom + fit-to-screen
 2. Multi-select + group actions
-3. Snap + align tools
+3. Additional layout presets

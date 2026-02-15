@@ -8,6 +8,8 @@ import type { GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/graph-empty-state"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 type PendingDelete =
   | {
@@ -21,6 +23,11 @@ type PendingDelete =
       source: string
       target: string
     }
+
+type EditingEdge = {
+  source: string
+  target: string
+}
 
 function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   const label = edge.label?.trim()
@@ -51,7 +58,11 @@ export function GraphCanvas() {
   const [dragging, setDragging] = React.useState<string | null>(null)
   const [drawSource, setDrawSource] = React.useState<string | null>(null)
   const [editingNode, setEditingNode] = React.useState<string | null>(null)
+  const [editingEdge, setEditingEdge] = React.useState<EditingEdge | null>(null)
   const [editValue, setEditValue] = React.useState("")
+  const [edgeWeightValue, setEdgeWeightValue] = React.useState("")
+  const [edgeLabelValue, setEdgeLabelValue] = React.useState("")
+  const [edgeEditError, setEdgeEditError] = React.useState<string | null>(null)
   const [editPos, setEditPos] = React.useState({ x: 0, y: 0 })
   const [pendingDelete, setPendingDelete] = React.useState<PendingDelete | null>(
     null
@@ -259,7 +270,10 @@ export function GraphCanvas() {
   )
 
   const findEdgeAt = React.useCallback(
-    (x: number, y: number): { source: string; target: string } | null => {
+    (
+      x: number,
+      y: number
+    ): { source: string; target: string; weight?: number; label?: string } | null => {
       const edgeHitDist = isMobile ? 16 : 8
       for (const edge of edges) {
         const src = nodes.find((n) => n.id === edge.source)
@@ -279,7 +293,7 @@ export function GraphCanvas() {
         const projY = src.y + t * dy
         const dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2)
         if (dist < edgeHitDist) {
-          return { source: edge.source, target: edge.target }
+          return edge
         }
       }
       return null
@@ -353,6 +367,8 @@ export function GraphCanvas() {
         }
       } else if (mode === "edit") {
         if (node) {
+          setEditingEdge(null)
+          setEdgeEditError(null)
           setEditingNode(node.id)
           setEditValue(node.label)
           const rect = canvasRef.current?.getBoundingClientRect()
@@ -361,6 +377,27 @@ export function GraphCanvas() {
               x: node.x + rect.left,
               y: node.y + rect.top - config.nodeRadius - 30,
             })
+          }
+        } else {
+          const edge = findEdgeAt(x, y)
+          if (edge) {
+            setEditingNode(null)
+            setEditValue("")
+            setEditingEdge({ source: edge.source, target: edge.target })
+            setEdgeWeightValue(
+              typeof edge.weight === "number" ? String(edge.weight) : ""
+            )
+            setEdgeLabelValue(edge.label || "")
+            setEdgeEditError(null)
+            const src = nodes.find((n) => n.id === edge.source)
+            const tgt = nodes.find((n) => n.id === edge.target)
+            const rect = canvasRef.current?.getBoundingClientRect()
+            if (rect && src && tgt) {
+              setEditPos({
+                x: (src.x + tgt.x) / 2 + rect.left,
+                y: (src.y + tgt.y) / 2 + rect.top - 24,
+              })
+            }
           }
         }
       } else if (mode === "delete") {
@@ -391,7 +428,7 @@ export function GraphCanvas() {
         }
       }
     },
-    [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius, edges]
+    [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius, edges, nodes]
   )
 
   const handlePointerMove = React.useCallback(
@@ -491,6 +528,45 @@ export function GraphCanvas() {
     }
   }
 
+  const handleEdgeEditSubmit = () => {
+    if (!editingEdge) return
+
+    const trimmedWeight = edgeWeightValue.trim()
+    let nextWeight: number | undefined = undefined
+    if (trimmedWeight !== "") {
+      const parsed = Number(trimmedWeight)
+      if (!Number.isFinite(parsed)) {
+        setEdgeEditError("Weight must be a finite number.")
+        return
+      }
+      nextWeight = parsed
+    }
+
+    const trimmedLabel = edgeLabelValue.trim()
+    const matchEdge = (edge: { source: string; target: string }) =>
+      direction === "directed"
+        ? edge.source === editingEdge.source && edge.target === editingEdge.target
+        : (edge.source === editingEdge.source &&
+            edge.target === editingEdge.target) ||
+          (edge.source === editingEdge.target &&
+            edge.target === editingEdge.source)
+
+    const updatedEdges = edges.map((edge) => {
+      if (!matchEdge(edge)) return edge
+      return {
+        ...edge,
+        ...(typeof nextWeight === "number" ? { weight: nextWeight } : {}),
+        ...(trimmedLabel ? { label: trimmedLabel } : {}),
+        ...(typeof nextWeight !== "number" ? { weight: undefined } : {}),
+        ...(!trimmedLabel ? { label: undefined } : {}),
+      }
+    })
+
+    actions.setEdges(updatedEdges)
+    setEditingEdge(null)
+    setEdgeEditError(null)
+  }
+
   const handleDeleteConfirm = () => {
     if (!pendingDelete) return
     if (pendingDelete.type === "node") {
@@ -562,6 +638,64 @@ export function GraphCanvas() {
                 ))}
             </div>
           )}
+        </div>
+      )}
+      {editingEdge !== null && (
+        <div
+          className="fixed z-50 flex w-56 flex-col gap-2 rounded-md border bg-background p-2 shadow-md"
+          style={{ left: editPos.x - 110, top: editPos.y }}
+        >
+          <div className="text-xs font-medium">Edit Edge Metadata</div>
+          <Input
+            type="text"
+            value={edgeWeightValue}
+            onChange={(e) => {
+              setEdgeWeightValue(e.target.value)
+              if (edgeEditError) setEdgeEditError(null)
+            }}
+            placeholder="Weight (optional)"
+            className="h-8 text-xs"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleEdgeEditSubmit()
+              if (e.key === "Escape") {
+                setEditingEdge(null)
+                setEdgeEditError(null)
+              }
+            }}
+          />
+          <Input
+            type="text"
+            value={edgeLabelValue}
+            onChange={(e) => setEdgeLabelValue(e.target.value)}
+            placeholder="Label (optional)"
+            className="h-8 text-xs"
+            onKeyDown={(e) => {
+              if (e.key === "Enter") handleEdgeEditSubmit()
+              if (e.key === "Escape") {
+                setEditingEdge(null)
+                setEdgeEditError(null)
+              }
+            }}
+          />
+          {edgeEditError && (
+            <div className="text-destructive text-[11px]">{edgeEditError}</div>
+          )}
+          <div className="flex gap-2">
+            <Button size="sm" className="h-8 flex-1" onClick={handleEdgeEditSubmit}>
+              Save
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8 flex-1"
+              onClick={() => {
+                setEditingEdge(null)
+                setEdgeEditError(null)
+              }}
+            >
+              Cancel
+            </Button>
+          </div>
         </div>
       )}
       <AlertDialogHelper

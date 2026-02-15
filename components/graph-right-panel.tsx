@@ -41,6 +41,7 @@ const MODE_INFO: Record<
       "In this mode, you can edit node labels by clicking on them. Changes instantly update the text editor.",
     bullets: [
       "Click on a node to edit its label.",
+      "Click on an edge to edit weight and label.",
       "Press Enter to confirm the new label.",
       "Press Escape to cancel editing.",
     ],

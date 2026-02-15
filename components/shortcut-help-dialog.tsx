@@ -78,6 +78,7 @@ export function ShortcutHelpDialog({
             <div>Force/Config: drag node to reposition</div>
             <div>Draw: click empty space to add node</div>
             <div>Draw: drag from node to node to add edge</div>
+            <div>Edit: click edge to edit weight/label</div>
             <div>Delete: click node/edge, then confirm</div>
           </div>
         </div>
