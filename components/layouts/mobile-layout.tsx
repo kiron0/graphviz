@@ -1,9 +1,18 @@
 "use client"
 
 import * as React from "react"
-import { Code2, Download, Settings, SlidersHorizontal } from "lucide-react"
+import {
+  Code2,
+  Download,
+  Redo2,
+  Settings,
+  SlidersHorizontal,
+  Trash2,
+  Undo2,
+} from "lucide-react"
 
 import { useGraphStore } from "@/lib/graph-store"
+import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DialogHelper } from "@/components/dialog-helper"
@@ -28,8 +37,22 @@ export function MobileLayout({
   actionsOpen: boolean
   setActionsOpen: (v: boolean) => void
 }) {
-  const { direction, indexMode, mode, actions } = useGraphStore()
+  const { direction, indexMode, mode, nodes, edges, config, customLabels, actions } =
+    useGraphStore()
   const [optionsOpen, setOptionsOpen] = React.useState(false)
+  const canUndo = actions.canUndo()
+  const canRedo = actions.canRedo()
+  const isDefaultConfig =
+    config.nodeRadius === DEFAULT_CONFIG.nodeRadius &&
+    config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
+    config.nodeBackground === DEFAULT_CONFIG.nodeBackground &&
+    config.nodeColor === DEFAULT_CONFIG.nodeColor &&
+    config.edgeColor === DEFAULT_CONFIG.edgeColor
+  const isResetDisabled =
+    nodes.length === 0 &&
+    edges.length === 0 &&
+    Object.keys(customLabels).length === 0 &&
+    isDefaultConfig
 
   return (
     <div className="bg-background flex h-dvh flex-col">
@@ -138,6 +161,35 @@ export function MobileLayout({
                   {label}
                 </button>
               ))}
+            </div>
+          </div>
+          <div className="space-y-2">
+            <div className="text-sm font-medium">History</div>
+            <div className="grid grid-cols-3 gap-2">
+              <Button
+                variant="secondary"
+                onClick={() => actions.undo()}
+                disabled={!canUndo}
+              >
+                <Undo2 className="h-4 w-4" />
+                Undo
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => actions.redo()}
+                disabled={!canRedo}
+              >
+                <Redo2 className="h-4 w-4" />
+                Redo
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={() => actions.clearGraph()}
+                disabled={isResetDisabled}
+              >
+                <Trash2 className="h-4 w-4" />
+                Reset
+              </Button>
             </div>
           </div>
         </div>

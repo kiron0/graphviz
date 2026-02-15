@@ -57,7 +57,7 @@ export function GraphCanvas() {
           cy,
           state.config.edgeIdealLength
         )
-        actions.setNodes(updated)
+        actions.setNodes(updated, { recordHistory: false })
       }
       animFrameRef.current = requestAnimationFrame(step)
     }
@@ -240,7 +240,7 @@ export function GraphCanvas() {
           setDragging(node.id)
           dragStartFixed.current = node.fixed
           if (!node.fixed) {
-            actions.setNodeFixed(node.id, true)
+            actions.setNodeFixed(node.id, true, { recordHistory: false })
           }
         }
       } else if (mode === "draw") {
@@ -299,7 +299,7 @@ export function GraphCanvas() {
       }
 
       if (dragging) {
-        actions.updateNodePosition(dragging, x, y)
+        actions.updateNodePosition(dragging, x, y, { recordHistory: false })
       }
     },
     [dragging, actions]
@@ -312,7 +312,7 @@ export function GraphCanvas() {
           if (didDrag.current) {
             actions.updateNodePosition(dragging, x, y)
             const wasFixed = dragStartFixed.current ?? false
-            actions.setNodeFixed(dragging, wasFixed)
+            actions.setNodeFixed(dragging, wasFixed, { recordHistory: false })
           } else {
             const wasFixed = dragStartFixed.current ?? false
             actions.setNodeFixed(dragging, !wasFixed)
@@ -355,7 +355,9 @@ export function GraphCanvas() {
 
   const handleCanvasPointerCancel = () => {
     if (dragging && dragStartFixed.current !== null) {
-      actions.setNodeFixed(dragging, dragStartFixed.current)
+      actions.setNodeFixed(dragging, dragStartFixed.current, {
+        recordHistory: false,
+      })
     }
     dragStartFixed.current = null
     setDragging(null)
@@ -369,11 +371,11 @@ export function GraphCanvas() {
         ...state.customLabels,
         [editingNode]: editValue,
       }
-      actions.setState({ customLabels: newCustomLabels })
+      actions.setState({ customLabels: newCustomLabels }, { recordHistory: true })
       const newNodes = state.nodes.map((n) =>
         n.id === editingNode ? { ...n, label: editValue } : n
       )
-      actions.setNodes(newNodes)
+      actions.setNodes(newNodes, { recordHistory: false })
       setEditingNode(null)
     }
   }

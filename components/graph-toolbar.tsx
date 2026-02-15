@@ -1,6 +1,9 @@
 "use client"
 
+import { Redo2, Trash2, Undo2 } from "lucide-react"
+
 import { useGraphStore } from "@/lib/graph-store"
+import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
@@ -19,9 +22,23 @@ const desktopBtnClass =
   "shrink-0 rounded-none text-sm first:rounded-l-md last:rounded-r-md"
 
 export function GraphToolbar() {
-  const { direction, indexMode, mode, actions } = useGraphStore()
+  const { direction, indexMode, mode, nodes, edges, config, customLabels, actions } =
+    useGraphStore()
   const isMobile = useIsMobile()
   const isDesktop = useIsDesktop()
+  const canUndo = actions.canUndo()
+  const canRedo = actions.canRedo()
+  const isDefaultConfig =
+    config.nodeRadius === DEFAULT_CONFIG.nodeRadius &&
+    config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
+    config.nodeBackground === DEFAULT_CONFIG.nodeBackground &&
+    config.nodeColor === DEFAULT_CONFIG.nodeColor &&
+    config.edgeColor === DEFAULT_CONFIG.edgeColor
+  const isResetDisabled =
+    nodes.length === 0 &&
+    edges.length === 0 &&
+    Object.keys(customLabels).length === 0 &&
+    isDefaultConfig
 
   if (isMobile) {
     return (
@@ -129,7 +146,41 @@ export function GraphToolbar() {
         </div>
       )}
 
-      <ThemeSwitcher />
+      <div className="flex items-center gap-2">
+        <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
+          <Button
+            variant="ghost"
+            size="default"
+            className={cn(desktopBtnClass, "border-border border-r")}
+            onClick={() => actions.undo()}
+            disabled={!canUndo}
+          >
+            <Undo2 className="h-4 w-4" />
+            Undo
+          </Button>
+          <Button
+            variant="ghost"
+            size="default"
+            className={cn(desktopBtnClass, "border-border border-r")}
+            onClick={() => actions.redo()}
+            disabled={!canRedo}
+          >
+            <Redo2 className="h-4 w-4" />
+            Redo
+          </Button>
+          <Button
+            variant="ghost"
+            size="default"
+            className={desktopBtnClass}
+            onClick={() => actions.clearGraph()}
+            disabled={isResetDisabled}
+          >
+            <Trash2 className="h-4 w-4" />
+            Reset
+          </Button>
+        </div>
+        <ThemeSwitcher />
+      </div>
     </div>
   )
 }

@@ -22,6 +22,9 @@ export interface GraphState {
 }
 
 type Listener = () => void
+type MutationOptions = { recordHistory?: boolean }
+type GraphSnapshot = Pick<GraphState, "nodes" | "edges" | "customLabels" | "config">
+const HISTORY_LIMIT = 200
 
 function createGraphStore() {
   let state: GraphState = {
@@ -36,6 +39,8 @@ function createGraphStore() {
   }
 
   const listeners = new Set<Listener>()
+  const past: GraphSnapshot[] = []
+  const future: GraphSnapshot[] = []
 
   function emit() {
     listeners.forEach((l) => l())
@@ -45,32 +50,69 @@ function createGraphStore() {
     return state
   }
 
+  function snapshotFromState(source: GraphState = state): GraphSnapshot {
+    return {
+      nodes: source.nodes.map((n) => ({ ...n })),
+      edges: source.edges.map((e) => ({ ...e })),
+      customLabels: { ...source.customLabels },
+      config: { ...source.config },
+    }
+  }
+
+  function applySnapshot(snapshot: GraphSnapshot) {
+    state = {
+      ...state,
+      nodes: snapshot.nodes.map((n) => ({ ...n })),
+      edges: snapshot.edges.map((e) => ({ ...e })),
+      customLabels: { ...snapshot.customLabels },
+      config: { ...snapshot.config },
+    }
+  }
+
+  function pushHistory() {
+    past.push(snapshotFromState())
+    if (past.length > HISTORY_LIMIT) past.shift()
+    future.length = 0
+  }
+
   function subscribe(listener: Listener) {
     listeners.add(listener)
     return () => listeners.delete(listener)
   }
 
-  function setState(partial: Partial<GraphState>) {
+  function setState(partial: Partial<GraphState>, options: MutationOptions = {}) {
+    if (options.recordHistory) {
+      pushHistory()
+    }
     state = { ...state, ...partial }
     emit()
   }
 
-  function setNodes(nodes: GraphNode[]) {
+  function setNodes(nodes: GraphNode[], options: MutationOptions = {}) {
+    if (options.recordHistory !== false) {
+      pushHistory()
+    }
     state = { ...state, nodes: [...nodes] }
     emit()
   }
 
-  function setEdges(edges: GraphEdge[]) {
+  function setEdges(edges: GraphEdge[], options: MutationOptions = {}) {
+    if (options.recordHistory !== false) {
+      pushHistory()
+    }
     state = { ...state, edges: [...edges] }
     emit()
   }
 
   function addNode(node: GraphNode) {
+    pushHistory()
     state = { ...state, nodes: [...state.nodes, node] }
     emit()
   }
 
   function removeNode(id: string) {
+    if (!state.nodes.some((n) => n.id === id)) return
+    pushHistory()
     state = {
       ...state,
       nodes: state.nodes.filter((n) => n.id !== id),
@@ -88,28 +130,37 @@ function createGraphStore() {
           e.target === edge.source)
     )
     if (!exists && edge.source !== edge.target) {
+      pushHistory()
       state = { ...state, edges: [...state.edges, edge] }
       emit()
     }
   }
 
   function removeEdge(source: string, target: string) {
+    const nextEdges = state.edges.filter((e) => {
+      if (state.direction === "directed") {
+        return !(e.source === source && e.target === target)
+      }
+      return !(
+        (e.source === source && e.target === target) ||
+        (e.source === target && e.target === source)
+      )
+    })
+    if (nextEdges.length === state.edges.length) return
+    pushHistory()
     state = {
       ...state,
-      edges: state.edges.filter((e) => {
-        if (state.direction === "directed") {
-          return !(e.source === source && e.target === target)
-        }
-        return !(
-          (e.source === source && e.target === target) ||
-          (e.source === target && e.target === source)
-        )
-      }),
+      edges: nextEdges,
     }
     emit()
   }
 
-  function updateNodePosition(id: string, x: number, y: number) {
+  function updateNodePosition(
+    id: string,
+    x: number,
+    y: number,
+    options: MutationOptions = {}
+  ) {
     const idx = state.nodes.findIndex((n) => n.id === id)
     if (idx >= 0) {
       const margin = state.config.nodeRadius
@@ -118,15 +169,24 @@ function createGraphStore() {
       const clampedX = Math.max(margin, Math.min(x, maxX))
       const clampedY = Math.max(margin, Math.min(y, maxY))
       const newNodes = [...state.nodes]
+      const curr = newNodes[idx]
+      if (curr.x === clampedX && curr.y === clampedY && curr.vx === 0 && curr.vy === 0)
+        return
+      if (options.recordHistory !== false) {
+        pushHistory()
+      }
       newNodes[idx] = { ...newNodes[idx], x: clampedX, y: clampedY, vx: 0, vy: 0 }
       state = { ...state, nodes: newNodes }
       emit()
     }
   }
 
-  function toggleNodeFixed(id: string) {
+  function toggleNodeFixed(id: string, options: MutationOptions = {}) {
     const idx = state.nodes.findIndex((n) => n.id === id)
     if (idx >= 0) {
+      if (options.recordHistory !== false) {
+        pushHistory()
+      }
       const newNodes = [...state.nodes]
       newNodes[idx] = { ...newNodes[idx], fixed: !newNodes[idx].fixed }
       state = { ...state, nodes: newNodes }
@@ -134,9 +194,13 @@ function createGraphStore() {
     }
   }
 
-  function setNodeFixed(id: string, fixed: boolean) {
+  function setNodeFixed(id: string, fixed: boolean, options: MutationOptions = {}) {
     const idx = state.nodes.findIndex((n) => n.id === id)
     if (idx >= 0) {
+      if (state.nodes[idx].fixed === fixed) return
+      if (options.recordHistory !== false) {
+        pushHistory()
+      }
       const newNodes = [...state.nodes]
       newNodes[idx] = { ...newNodes[idx], fixed }
       state = { ...state, nodes: newNodes }
@@ -145,6 +209,7 @@ function createGraphStore() {
   }
 
   function fixAllNodes() {
+    pushHistory()
     state = {
       ...state,
       nodes: state.nodes.map((n) => ({ ...n, fixed: true })),
@@ -153,6 +218,7 @@ function createGraphStore() {
   }
 
   function unfixAllNodes() {
+    pushHistory()
     state = {
       ...state,
       nodes: state.nodes.map((n) => ({ ...n, fixed: false })),
@@ -242,6 +308,7 @@ function createGraphStore() {
       })
     }
 
+    pushHistory()
     state = { ...state, nodes: newNodes }
     emit()
   }
@@ -252,6 +319,14 @@ function createGraphStore() {
       .map((l) => l.trim())
       .filter(Boolean)
     if (lines.length === 0) {
+      if (
+        state.nodes.length === 0 &&
+        state.edges.length === 0 &&
+        Object.keys(state.customLabels).length === 0
+      ) {
+        return
+      }
+      pushHistory()
       state = { ...state, nodes: [], edges: [] }
       emit()
       return
@@ -317,6 +392,7 @@ function createGraphStore() {
       }
     }
 
+    pushHistory()
     state = { ...state, nodes: newNodes, edges: newEdges }
     emit()
   }
@@ -333,6 +409,7 @@ function createGraphStore() {
   }
 
   function updateLabelsForIndexMode() {
+    pushHistory()
     const offset = state.indexMode === "1-index" ? 1 : 0
     state = {
       ...state,
@@ -344,6 +421,61 @@ function createGraphStore() {
             : String(i + offset),
       })),
     }
+    emit()
+  }
+
+  function clearGraph(options: MutationOptions = {}) {
+    const isConfigDefault =
+      state.config.nodeRadius === DEFAULT_CONFIG.nodeRadius &&
+      state.config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
+      state.config.nodeBackground === DEFAULT_CONFIG.nodeBackground &&
+      state.config.nodeColor === DEFAULT_CONFIG.nodeColor &&
+      state.config.edgeColor === DEFAULT_CONFIG.edgeColor
+
+    if (
+      state.nodes.length === 0 &&
+      state.edges.length === 0 &&
+      Object.keys(state.customLabels).length === 0 &&
+      isConfigDefault
+    ) {
+      return
+    }
+    if (options.recordHistory !== false) {
+      pushHistory()
+    }
+    state = {
+      ...state,
+      nodes: [],
+      edges: [],
+      customLabels: {},
+      config: { ...DEFAULT_CONFIG },
+    }
+    emit()
+  }
+
+  function canUndo() {
+    return past.length > 0
+  }
+
+  function canRedo() {
+    return future.length > 0
+  }
+
+  function undo() {
+    if (past.length === 0) return
+    future.push(snapshotFromState())
+    const previous = past.pop()
+    if (!previous) return
+    applySnapshot(previous)
+    emit()
+  }
+
+  function redo() {
+    if (future.length === 0) return
+    past.push(snapshotFromState())
+    const next = future.pop()
+    if (!next) return
+    applySnapshot(next)
     emit()
   }
 
@@ -367,6 +499,11 @@ function createGraphStore() {
     generateText,
     updateLabelsForIndexMode,
     setCanvasSize,
+    clearGraph,
+    canUndo,
+    canRedo,
+    undo,
+    redo,
   }
 }
 
