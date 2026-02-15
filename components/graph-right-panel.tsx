@@ -68,7 +68,8 @@ const MODE_INFO: Record<
 }
 
 function ConfigPanel() {
-  const { config, actions } = useGraphStore()
+  const { config, actions, nodes } = useGraphStore()
+  const isPerformanceMode = nodes.length >= 500
 
   const [localRadius, setLocalRadius] = React.useState(config.nodeRadius)
   const radiusTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -192,6 +193,11 @@ function ConfigPanel() {
         <div className="text-muted-foreground mb-3 text-xs font-semibold">
           Run Command
         </div>
+        {isPerformanceMode && (
+          <div className="bg-muted text-muted-foreground mb-3 rounded-md px-2 py-1 text-[11px]">
+            Performance mode active for large graph ({nodes.length} nodes)
+          </div>
+        )}
         <div className="flex flex-col gap-2">
           <Button
             variant="secondary"

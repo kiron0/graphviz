@@ -29,6 +29,14 @@ type EditingEdge = {
   target: string
 }
 
+type EdgeSegment = {
+  edge: GraphEdge
+  src: GraphNode
+  tgt: GraphNode
+}
+
+const PERFORMANCE_NODE_THRESHOLD = 500
+
 function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   const label = edge.label?.trim()
   const hasWeight = typeof edge.weight === "number" && Number.isFinite(edge.weight)
@@ -73,6 +81,41 @@ export function GraphCanvas() {
   const mouseDownPos = React.useRef({ x: 0, y: 0 })
 
   const hitRadius = isMobile ? config.nodeRadius * 1.5 : config.nodeRadius
+  const isPerformanceMode = nodes.length >= PERFORMANCE_NODE_THRESHOLD
+
+  const nodeById = React.useMemo(() => {
+    const map = new Map<string, GraphNode>()
+    nodes.forEach((node) => map.set(node.id, node))
+    return map
+  }, [nodes])
+
+  const edgeSegments = React.useMemo(() => {
+    const segments: EdgeSegment[] = []
+    edges.forEach((edge) => {
+      const src = nodeById.get(edge.source)
+      const tgt = nodeById.get(edge.target)
+      if (!src || !tgt) return
+      segments.push({ edge, src, tgt })
+    })
+    return segments
+  }, [edges, nodeById])
+
+  const nodeSpatialIndex = React.useMemo(() => {
+    const cellSize = Math.max(24, hitRadius * 2 + 8)
+    const cells = new Map<string, number[]>()
+    nodes.forEach((node, idx) => {
+      const cellX = Math.floor(node.x / cellSize)
+      const cellY = Math.floor(node.y / cellSize)
+      const key = `${cellX},${cellY}`
+      const bucket = cells.get(key)
+      if (bucket) {
+        bucket.push(idx)
+      } else {
+        cells.set(key, [idx])
+      }
+    })
+    return { cellSize, cells }
+  }, [nodes, hitRadius])
 
   React.useEffect(() => {
     const container = containerRef.current
@@ -91,20 +134,25 @@ export function GraphCanvas() {
     if (mode !== "force" && mode !== "config") return
 
     let running = true
+    let frameCount = 0
+    const updateEveryNFrames = isPerformanceMode ? 2 : 1
     const step = () => {
       if (!running) return
-      const state = actions.getState()
-      if (state.nodes.length > 0) {
-        const cx = canvasSize.width / 2
-        const cy = canvasSize.height / 2
-        const updated = simulateForces(
-          state.nodes,
-          state.edges,
-          cx,
-          cy,
-          state.config.edgeIdealLength
-        )
-        actions.setNodes(updated, { recordHistory: false })
+      frameCount += 1
+      if (frameCount % updateEveryNFrames === 0) {
+        const state = actions.getState()
+        if (state.nodes.length > 0) {
+          const cx = canvasSize.width / 2
+          const cy = canvasSize.height / 2
+          const updated = simulateForces(
+            state.nodes,
+            state.edges,
+            cx,
+            cy,
+            state.config.edgeIdealLength
+          )
+          actions.setNodes(updated, { recordHistory: false })
+        }
       }
       animFrameRef.current = requestAnimationFrame(step)
     }
@@ -113,7 +161,7 @@ export function GraphCanvas() {
       running = false
       cancelAnimationFrame(animFrameRef.current)
     }
-  }, [mode, actions, canvasSize])
+  }, [mode, actions, canvasSize, isPerformanceMode])
 
   React.useEffect(() => {
     const canvas = canvasRef.current
@@ -146,11 +194,10 @@ export function GraphCanvas() {
     const edgeColor = resolveColor(config.edgeColor)
     const focusColor = resolveColor("var(--primary)")
     const highlightedNodeIds = new Set(searchMatches)
+    const shouldRenderEdgeMeta = !isPerformanceMode
+    const shouldRenderAllNodeLabels = !isPerformanceMode
 
-    edges.forEach((edge) => {
-      const src = nodes.find((n) => n.id === edge.source)
-      const tgt = nodes.find((n) => n.id === edge.target)
-      if (!src || !tgt) return
+    edgeSegments.forEach(({ edge, src, tgt }) => {
 
       ctx.beginPath()
       ctx.strokeStyle = edgeColor
@@ -185,7 +232,7 @@ export function GraphCanvas() {
         ctx.fill()
       }
 
-      const metaText = getEdgeMetaText(edge)
+      const metaText = shouldRenderEdgeMeta ? getEdgeMetaText(edge) : ""
       if (metaText) {
         const midX = (src.x + tgt.x) / 2
         const midY = (src.y + tgt.y) / 2
@@ -237,25 +284,55 @@ export function GraphCanvas() {
       ctx.lineWidth = isFocused ? Math.max(4, baseLineWidth) : baseLineWidth
       ctx.stroke()
 
-      ctx.fillStyle = nodeColor
-      ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
-      ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillText(node.label, node.x, node.y)
+      if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
+        ctx.fillStyle = nodeColor
+        ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(node.label, node.x, node.y)
+      }
     })
   }, [
     nodes,
-    edges,
+    edgeSegments,
     direction,
     config,
     canvasSize,
     dragging,
     searchMatches,
     focusedNodeId,
+    isPerformanceMode,
   ])
 
   const findNodeAt = React.useCallback(
     (x: number, y: number): GraphNode | null => {
+      if (isPerformanceMode) {
+        const cellX = Math.floor(x / nodeSpatialIndex.cellSize)
+        const cellY = Math.floor(y / nodeSpatialIndex.cellSize)
+        const candidateIndices: number[] = []
+
+        for (let dx = -1; dx <= 1; dx++) {
+          for (let dy = -1; dy <= 1; dy++) {
+            const key = `${cellX + dx},${cellY + dy}`
+            const bucket = nodeSpatialIndex.cells.get(key)
+            if (!bucket) continue
+            candidateIndices.push(...bucket)
+          }
+        }
+
+        candidateIndices.sort((a, b) => b - a)
+        for (const idx of candidateIndices) {
+          const n = nodes[idx]
+          if (!n) continue
+          const dx = n.x - x
+          const dy = n.y - y
+          if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+            return n
+          }
+        }
+        return null
+      }
+
       for (let i = nodes.length - 1; i >= 0; i--) {
         const n = nodes[i]
         const dx = n.x - x
@@ -266,19 +343,13 @@ export function GraphCanvas() {
       }
       return null
     },
-    [nodes, hitRadius]
+    [nodes, hitRadius, isPerformanceMode, nodeSpatialIndex]
   )
 
   const findEdgeAt = React.useCallback(
-    (
-      x: number,
-      y: number
-    ): GraphEdge | null => {
+    (x: number, y: number): GraphEdge | null => {
       const edgeHitDist = isMobile ? 16 : 8
-      for (const edge of edges) {
-        const src = nodes.find((n) => n.id === edge.source)
-        const tgt = nodes.find((n) => n.id === edge.target)
-        if (!src || !tgt) continue
+      for (const { edge, src, tgt } of edgeSegments) {
 
         const dx = tgt.x - src.x
         const dy = tgt.y - src.y
@@ -298,7 +369,7 @@ export function GraphCanvas() {
       }
       return null
     },
-    [edges, nodes, isMobile]
+    [edgeSegments, isMobile]
   )
 
   const queueNodeDelete = React.useCallback(
@@ -354,8 +425,8 @@ export function GraphCanvas() {
       setEdgeWeightValue(typeof edge.weight === "number" ? String(edge.weight) : "")
       setEdgeLabelValue(edge.label || "")
       setEdgeEditError(null)
-      const src = nodes.find((n) => n.id === edge.source)
-      const tgt = nodes.find((n) => n.id === edge.target)
+      const src = nodeById.get(edge.source)
+      const tgt = nodeById.get(edge.target)
       const rect = canvasRef.current?.getBoundingClientRect()
       if (rect && src && tgt) {
         setEditPos({
@@ -364,7 +435,7 @@ export function GraphCanvas() {
         })
       }
     },
-    [nodes]
+    [nodeById]
   )
 
   const getCanvasCoords = React.useCallback(

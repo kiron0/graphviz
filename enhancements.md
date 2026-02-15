@@ -11,15 +11,11 @@
 
 2. JSON import/export
    - Structured format for integration with other tools.
-3. Accessibility upgrades
-   - Full keyboard navigation, ARIA labels, visible focus states.
 
 ## Nice to Have
 
 1. Minimap
    - Small overview panel with viewport indicator.
-2. Performance mode for large graphs
-   - Spatial indexing + render optimizations for 500+ nodes.
 3. Shareable links
    - Encode graph state in URL or share token.
 4. Action timeline
@@ -29,4 +25,3 @@
 
 1. Pan/zoom + fit-to-screen
 2. Multi-select + group actions
-3. Additional layout presets

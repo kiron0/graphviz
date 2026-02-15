@@ -95,7 +95,7 @@ export function ShortcutHelpDialog({
             <div>Desktop: toolbar search field</div>
             <div>Tablet: right sheet Search section</div>
             <div>Mobile: Graph Options Search section</div>
-            <div>Pan/zoom keyboard or mouse gestures are not available yet.</div>
+            <div>Performance mode auto-enables at 500+ nodes.</div>
           </div>
         </div>
       </div>

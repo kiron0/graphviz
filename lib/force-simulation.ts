@@ -17,6 +17,10 @@ export function simulateForces(
   if (nodes.length === 0) return nodes
 
   const updated = nodes.map((n) => ({ ...n }))
+  const nodeIndexById = new Map<string, number>()
+  updated.forEach((node, idx) => {
+    nodeIndexById.set(node.id, idx)
+  })
 
   const lengthRatio = idealLength / BASE_IDEAL_LENGTH
   const repulsion = BASE_REPULSION * lengthRatio * lengthRatio
@@ -42,8 +46,11 @@ export function simulateForces(
   }
 
   edges.forEach((edge) => {
-    const src = updated.find((n) => n.id === edge.source)
-    const tgt = updated.find((n) => n.id === edge.target)
+    const srcIdx = nodeIndexById.get(edge.source)
+    const tgtIdx = nodeIndexById.get(edge.target)
+    if (srcIdx === undefined || tgtIdx === undefined) return
+    const src = updated[srcIdx]
+    const tgt = updated[tgtIdx]
     if (!src || !tgt) return
 
     const dx = tgt.x - src.x
