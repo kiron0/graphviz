@@ -14,12 +14,14 @@ import {
 import { useGraphStore } from "@/lib/graph-store"
 import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
+import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { Button } from "@/components/ui/button"
 import { DialogHelper } from "@/components/dialog-helper"
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
 import { GraphRightPanel } from "@/components/graph-right-panel"
 import { GraphTextEditor } from "@/components/graph-text-editor"
+import { ShortcutHelpDialog } from "@/components/shortcut-help-dialog"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export function MobileLayout({
@@ -190,15 +192,28 @@ export function MobileLayout({
                 <Redo2 className="h-4 w-4" />
                 Redo
               </Button>
-              <Button
-                variant="secondary"
-                onClick={() => actions.clearGraph()}
+              <AlertDialogHelper
+                title="Reset graph?"
+                description="This will clear nodes, edges, labels, and restore default config."
+                func={() => actions.clearGraph()}
                 disabled={isResetDisabled}
-              >
-                <Trash2 className="h-4 w-4" />
-                Reset
-              </Button>
+                className="w-full"
+                trigger={
+                  <Button
+                    variant="secondary"
+                    className="w-full"
+                    disabled={isResetDisabled}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Reset
+                  </Button>
+                }
+              />
             </div>
+          </div>
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Help</div>
+            <ShortcutHelpDialog />
           </div>
         </div>
       </DialogHelper>

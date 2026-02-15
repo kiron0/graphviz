@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { ReactNode } from "react"
 import { LoaderCircle, X } from "lucide-react"
 
@@ -23,7 +24,7 @@ interface AlertDialogHelperProps {
   description?: string
   trigger?: ReactNode
   children?: ReactNode
-  func?: () => void
+  func?: () => void | Promise<void>
   isConfirmHidden?: boolean
   isDescriptionHidden?: boolean
   open?: boolean
@@ -47,9 +48,33 @@ export function AlertDialogHelper({
   setOpen,
   isLoading,
 }: AlertDialogHelperProps) {
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const isControlled =
+    typeof open === "boolean" && typeof setOpen === "function"
+  const resolvedOpen = isControlled ? open : internalOpen
+
+  const handleOpenChange = React.useCallback(
+    (nextOpen: boolean) => {
+      if (isControlled) {
+        setOpen(nextOpen)
+        return
+      }
+      setInternalOpen(nextOpen)
+    },
+    [isControlled, setOpen]
+  )
+
+  const handleConfirm = React.useCallback(async () => {
+    try {
+      await func?.()
+    } finally {
+      handleOpenChange(false)
+    }
+  }, [func, handleOpenChange])
+
   return (
     <div className={cn("relative", className)}>
-      <AlertDialog open={open} onOpenChange={setOpen}>
+      <AlertDialog open={resolvedOpen} onOpenChange={handleOpenChange}>
         {trigger && (
           <AlertDialogTrigger asChild disabled={disabled}>
             {trigger}
@@ -78,8 +103,8 @@ export function AlertDialogHelper({
             <AlertDialogFooter>
               <AlertDialogCancel disabled={disabled}>Cancel</AlertDialogCancel>
               <Button
-                onClick={func}
-                disabled={disabled}
+                onClick={handleConfirm}
+                disabled={disabled || isLoading}
                 className={cn(disabled ? "flex items-center gap-2" : "")}
               >
                 {isLoading ? "Processing..." : "Continue"}

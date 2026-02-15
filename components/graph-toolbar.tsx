@@ -7,6 +7,8 @@ import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
+import { AlertDialogHelper } from "@/components/alert-dialog-helper"
+import { ShortcutHelpDialog } from "@/components/shortcut-help-dialog"
 import { Button } from "@/components/ui/button"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
@@ -176,17 +178,26 @@ export function GraphToolbar() {
             <Redo2 className="h-4 w-4" />
             Redo
           </Button>
-          <Button
-            variant="ghost"
-            size="default"
-            className={desktopBtnClass}
-            onClick={() => actions.clearGraph()}
+          <AlertDialogHelper
+            title="Reset graph?"
+            description="This will clear nodes, edges, labels, and restore default config."
+            func={() => actions.clearGraph()}
             disabled={isResetDisabled}
-          >
-            <Trash2 className="h-4 w-4" />
-            Reset
-          </Button>
+            className="h-full"
+            trigger={
+              <Button
+                variant="ghost"
+                size="default"
+                className={desktopBtnClass}
+                disabled={isResetDisabled}
+              >
+                <Trash2 className="h-4 w-4" />
+                Reset
+              </Button>
+            }
+          />
         </div>
+        <ShortcutHelpDialog compact />
         <ThemeSwitcher />
       </div>
     </div>

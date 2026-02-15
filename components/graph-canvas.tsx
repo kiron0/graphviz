@@ -6,7 +6,21 @@ import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
 import type { GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/graph-empty-state"
+
+type PendingDelete =
+  | {
+      type: "node"
+      id: string
+      label: string
+      connectedEdges: number
+    }
+  | {
+      type: "edge"
+      source: string
+      target: string
+    }
 
 export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
@@ -21,6 +35,10 @@ export function GraphCanvas() {
   const [editingNode, setEditingNode] = React.useState<string | null>(null)
   const [editValue, setEditValue] = React.useState("")
   const [editPos, setEditPos] = React.useState({ x: 0, y: 0 })
+  const [pendingDelete, setPendingDelete] = React.useState<PendingDelete | null>(
+    null
+  )
+  const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false)
   const didDrag = React.useRef(false)
   const dragStartFixed = React.useRef<boolean | null>(null)
   const mouseDownPos = React.useRef({ x: 0, y: 0 })
@@ -278,16 +296,33 @@ export function GraphCanvas() {
         }
       } else if (mode === "delete") {
         if (node) {
-          actions.removeNode(node.id)
+          const connectedEdges = edges.reduce((count, edge) => {
+            if (edge.source === node.id || edge.target === node.id) {
+              return count + 1
+            }
+            return count
+          }, 0)
+          setPendingDelete({
+            type: "node",
+            id: node.id,
+            label: node.label,
+            connectedEdges,
+          })
+          setDeleteConfirmOpen(true)
         } else {
           const edge = findEdgeAt(x, y)
           if (edge) {
-            actions.removeEdge(edge.source, edge.target)
+            setPendingDelete({
+              type: "edge",
+              source: edge.source,
+              target: edge.target,
+            })
+            setDeleteConfirmOpen(true)
           }
         }
       }
     },
-    [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius]
+    [findNodeAt, findEdgeAt, mode, actions, config.nodeRadius, edges]
   )
 
   const handlePointerMove = React.useCallback(
@@ -387,6 +422,17 @@ export function GraphCanvas() {
     }
   }
 
+  const handleDeleteConfirm = () => {
+    if (!pendingDelete) return
+    if (pendingDelete.type === "node") {
+      actions.removeNode(pendingDelete.id)
+    } else {
+      actions.removeEdge(pendingDelete.source, pendingDelete.target)
+    }
+    setDeleteConfirmOpen(false)
+    setPendingDelete(null)
+  }
+
   return (
     <div
       ref={containerRef}
@@ -449,6 +495,26 @@ export function GraphCanvas() {
           )}
         </div>
       )}
+      <AlertDialogHelper
+        open={deleteConfirmOpen}
+        setOpen={(open) => {
+          setDeleteConfirmOpen(open)
+          if (!open) setPendingDelete(null)
+        }}
+        title={
+          pendingDelete?.type === "node" ? "Delete node?" : "Delete edge?"
+        }
+        description={
+          pendingDelete?.type === "node"
+            ? pendingDelete.connectedEdges > 0
+              ? `Node "${pendingDelete.label}" and ${pendingDelete.connectedEdges} connected edge(s) will be removed.`
+              : `Node "${pendingDelete.label}" will be removed.`
+            : pendingDelete
+              ? `Edge ${pendingDelete.source} -> ${pendingDelete.target} will be removed.`
+              : "This action cannot be undone."
+        }
+        func={handleDeleteConfirm}
+      />
     </div>
   )
 }

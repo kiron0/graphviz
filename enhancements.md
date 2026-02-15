@@ -2,18 +2,10 @@
 
 ## Must Have
 
-1. Keyboard shortcuts
-   - `Ctrl/Cmd+Z` undo, `Shift+Ctrl/Cmd+Z` redo, `Delete` remove selection, mode hotkeys.
-2. Pan, zoom, and fit-to-screen
+1. Pan, zoom, and fit-to-screen
    - Wheel/pinch zoom, drag-to-pan, and one-click "Fit Graph" for large graphs.
-3. Selection and multi-select
+2. Selection and multi-select
    - Box selection + group move/fix/delete.
-4. Autosave and session restore
-   - Persist graph + config in local storage and restore on reopen.
-5. Better destructive-action safety
-   - Confirm before clear/reset and before deleting selected groups.
-6. Input validation feedback
-   - Show parse errors in text editor (invalid node IDs, malformed lines) with line hints.
 
 ## Should Have
 
@@ -43,9 +35,6 @@
 
 ## Recommended Build Order
 
-1. Keyboard shortcuts
-2. Pan/zoom + fit-to-screen
-3. Multi-select + group actions
-4. Autosave + restore
-5. Validation feedback in text editor
-6. Search + focus
+1. Pan/zoom + fit-to-screen
+2. Multi-select + group actions
+3. Search + focus

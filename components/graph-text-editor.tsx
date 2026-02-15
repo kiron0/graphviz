@@ -3,6 +3,77 @@
 import * as React from "react"
 
 import { useGraphStore } from "@/lib/graph-store"
+import type { IndexMode } from "@/lib/graph-types"
+
+type ValidationIssue = { line: number; message: string }
+
+function formatIssueLineLabel(line: number) {
+  if (line === 1) return "Node Count"
+  return `Line ${line - 1}`
+}
+
+function validateGraphText(
+  text: string,
+  indexMode: IndexMode
+): ValidationIssue[] {
+  const issues: ValidationIssue[] = []
+  const lines = text.split("\n")
+  const firstLineRaw = (lines[0] || "").trim()
+  const nodeCount = parseInt(firstLineRaw, 10)
+  const hasValidNodeCount =
+    firstLineRaw !== "" && !isNaN(nodeCount) && nodeCount >= 0
+
+  if (!hasValidNodeCount) {
+    issues.push({
+      line: 1,
+      message: "Node count must be a non-negative integer.",
+    })
+  }
+
+  const offset = indexMode === "1-index" ? 1 : 0
+
+  for (let i = 1; i < lines.length; i++) {
+    const raw = lines[i].trim()
+    if (!raw) continue
+
+    const lineNo = i + 1
+    const parts = raw.split(/\s+/)
+    if (parts.length < 2) {
+      issues.push({
+        line: lineNo,
+        message: "Each edge line needs two node indices.",
+      })
+      continue
+    }
+
+    const a = parseInt(parts[0], 10)
+    const b = parseInt(parts[1], 10)
+    if (isNaN(a) || isNaN(b)) {
+      issues.push({ line: lineNo, message: "Node indices must be integers." })
+      continue
+    }
+
+    const src = a - offset
+    const tgt = b - offset
+
+    if (src === tgt) {
+      issues.push({ line: lineNo, message: "Self-loop edges are not allowed." })
+      continue
+    }
+
+    if (
+      hasValidNodeCount &&
+      (src < 0 || src >= nodeCount || tgt < 0 || tgt >= nodeCount)
+    ) {
+      issues.push({
+        line: lineNo,
+        message: `Index out of range for node count ${nodeCount}.`,
+      })
+    }
+  }
+
+  return issues
+}
 
 export function GraphTextEditor() {
   const { nodes, edges, indexMode, actions } = useGraphStore()
@@ -34,13 +105,20 @@ export function GraphTextEditor() {
     setLocalText(canonicalText)
   }, [canonicalText])
 
+  const validationIssues = React.useMemo(
+    () => validateGraphText(localText, indexMode),
+    [localText, indexMode]
+  )
+
   const handleNodeCountChange = (value: string) => {
     const lines = localText.split("\n")
     lines[0] = value
     const newText = lines.join("\n")
     setLocalText(newText)
     skipNextSync.current = true
-    actions.parseFromText(newText)
+    if (validateGraphText(newText, indexMode).length === 0) {
+      actions.parseFromText(newText)
+    }
   }
 
   const handleEdgeLinesChange = (value: string) => {
@@ -70,7 +148,9 @@ export function GraphTextEditor() {
     const newText = String(nodeCount) + "\n" + value
     setLocalText(newText)
     skipNextSync.current = true
-    actions.parseFromText(newText)
+    if (validateGraphText(newText, indexMode).length === 0) {
+      actions.parseFromText(newText)
+    }
   }
 
   const handleScroll = () => {
@@ -121,6 +201,18 @@ export function GraphTextEditor() {
             spellCheck={false}
           />
         </div>
+        {validationIssues.length > 0 && (
+          <div className="border-destructive/40 bg-destructive/5 text-destructive mt-2 rounded-md border p-2 text-xs">
+            {validationIssues.slice(0, 4).map((issue, i) => (
+              <div key={`${issue.line}-${issue.message}-${i}`}>
+                {formatIssueLineLabel(issue.line)}: {issue.message}
+              </div>
+            ))}
+            {validationIssues.length > 4 && (
+              <div>+{validationIssues.length - 4} more issue(s)</div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   )
