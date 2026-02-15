@@ -22,12 +22,30 @@ type PendingDelete =
       target: string
     }
 
+function getEdgeMetaText(edge: { weight?: number; label?: string }) {
+  const label = edge.label?.trim()
+  const hasWeight = typeof edge.weight === "number" && Number.isFinite(edge.weight)
+  if (label && hasWeight) return `${label}:${edge.weight}`
+  if (label) return label
+  if (hasWeight) return `w:${edge.weight}`
+  return ""
+}
+
 export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const animFrameRef = React.useRef<number>(0)
-  const { nodes, edges, direction, mode, config, actions, canvasSize } =
-    useGraphStore()
+  const {
+    nodes,
+    edges,
+    direction,
+    mode,
+    config,
+    actions,
+    canvasSize,
+    searchMatches,
+    focusedNodeId,
+  } = useGraphStore()
   const isMobile = useIsMobile()
 
   const [dragging, setDragging] = React.useState<string | null>(null)
@@ -115,6 +133,8 @@ export function GraphCanvas() {
     const nodeBackground = resolveColor(config.nodeBackground)
     const nodeColor = resolveColor(config.nodeColor)
     const edgeColor = resolveColor(config.edgeColor)
+    const focusColor = resolveColor("var(--primary)")
+    const highlightedNodeIds = new Set(searchMatches)
 
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
@@ -153,17 +173,57 @@ export function GraphCanvas() {
         ctx.closePath()
         ctx.fill()
       }
+
+      const metaText = getEdgeMetaText(edge)
+      if (metaText) {
+        const midX = (src.x + tgt.x) / 2
+        const midY = (src.y + tgt.y) / 2
+        const dx = tgt.x - src.x
+        const dy = tgt.y - src.y
+        const length = Math.hypot(dx, dy) || 1
+        const normalX = -dy / length
+        const normalY = dx / length
+        const textX = midX + normalX * 10
+        const textY = midY + normalY * 10
+
+        ctx.font = "11px sans-serif"
+        const textWidth = ctx.measureText(metaText).width
+        const padX = 4
+        const padY = 2
+        ctx.fillStyle = nodeBackground
+        ctx.fillRect(
+          textX - textWidth / 2 - padX,
+          textY - 8 - padY,
+          textWidth + padX * 2,
+          12 + padY * 2
+        )
+        ctx.fillStyle = edgeColor
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(metaText, textX, textY)
+      }
     })
 
     nodes.forEach((node) => {
+      const isHighlighted = highlightedNodeIds.has(node.id)
+      const isFocused = focusedNodeId === node.id
+      if (isHighlighted) {
+        ctx.beginPath()
+        ctx.arc(node.x, node.y, config.nodeRadius + 5, 0, Math.PI * 2)
+        ctx.strokeStyle = isFocused ? focusColor : edgeColor
+        ctx.lineWidth = isFocused ? 3 : 2
+        ctx.stroke()
+      }
+
       ctx.beginPath()
       ctx.arc(node.x, node.y, config.nodeRadius, 0, Math.PI * 2)
       ctx.fillStyle = nodeBackground
       ctx.fill()
-      ctx.strokeStyle = nodeColor
+      ctx.strokeStyle = isFocused ? focusColor : nodeColor
       const isTemporarilyPinnedForDrag =
         dragging === node.id && dragStartFixed.current === false
-      ctx.lineWidth = node.fixed && !isTemporarilyPinnedForDrag ? 6 : 2
+      const baseLineWidth = node.fixed && !isTemporarilyPinnedForDrag ? 6 : 2
+      ctx.lineWidth = isFocused ? Math.max(4, baseLineWidth) : baseLineWidth
       ctx.stroke()
 
       ctx.fillStyle = nodeColor
@@ -172,7 +232,16 @@ export function GraphCanvas() {
       ctx.textBaseline = "middle"
       ctx.fillText(node.label, node.x, node.y)
     })
-  }, [nodes, edges, direction, config, canvasSize, dragging])
+  }, [
+    nodes,
+    edges,
+    direction,
+    config,
+    canvasSize,
+    dragging,
+    searchMatches,
+    focusedNodeId,
+  ])
 
   const findNodeAt = React.useCallback(
     (x: number, y: number): GraphNode | null => {

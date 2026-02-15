@@ -3,9 +3,17 @@
 import * as React from "react"
 
 import { useGraphStore } from "@/lib/graph-store"
-import type { IndexMode } from "@/lib/graph-types"
+import type { GraphDirection, IndexMode } from "@/lib/graph-types"
 
 type ValidationIssue = { line: number; message: string }
+const INTEGER_TOKEN_RE = /^-?\d+$/
+const NUMBER_TOKEN_RE = /^-?\d+(\.\d+)?$/
+
+function parseIntegerToken(token: string): number | null {
+  if (!INTEGER_TOKEN_RE.test(token)) return null
+  const value = Number(token)
+  return Number.isInteger(value) ? value : null
+}
 
 function formatIssueLineLabel(line: number) {
   if (line === 1) return "Node Count"
@@ -14,14 +22,15 @@ function formatIssueLineLabel(line: number) {
 
 function validateGraphText(
   text: string,
-  indexMode: IndexMode
+  indexMode: IndexMode,
+  direction: GraphDirection
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = []
   const lines = text.split("\n")
   const firstLineRaw = (lines[0] || "").trim()
-  const nodeCount = parseInt(firstLineRaw, 10)
+  const nodeCount = parseIntegerToken(firstLineRaw)
   const hasValidNodeCount =
-    firstLineRaw !== "" && !isNaN(nodeCount) && nodeCount >= 0
+    firstLineRaw !== "" && nodeCount !== null && nodeCount >= 0
 
   if (!hasValidNodeCount) {
     issues.push({
@@ -31,6 +40,7 @@ function validateGraphText(
   }
 
   const offset = indexMode === "1-index" ? 1 : 0
+  const seenEdges = new Map<string, number>()
 
   for (let i = 1; i < lines.length; i++) {
     const raw = lines[i].trim()
@@ -46,9 +56,9 @@ function validateGraphText(
       continue
     }
 
-    const a = parseInt(parts[0], 10)
-    const b = parseInt(parts[1], 10)
-    if (isNaN(a) || isNaN(b)) {
+    const a = parseIntegerToken(parts[0])
+    const b = parseIntegerToken(parts[1])
+    if (a === null || b === null) {
       issues.push({ line: lineNo, message: "Node indices must be integers." })
       continue
     }
@@ -63,20 +73,57 @@ function validateGraphText(
 
     if (
       hasValidNodeCount &&
-      (src < 0 || src >= nodeCount || tgt < 0 || tgt >= nodeCount)
+      (src < 0 || src >= nodeCount! || tgt < 0 || tgt >= nodeCount!)
     ) {
       issues.push({
         line: lineNo,
         message: `Index out of range for node count ${nodeCount}.`,
       })
+      continue
     }
+
+    if (parts.length >= 3) {
+      const third = parts[2]
+      const thirdAsNumber = Number(third)
+      const looksLikeWeightPrefix =
+        third.startsWith("w:") || third.startsWith("weight=")
+
+      if (looksLikeWeightPrefix) {
+        issues.push({
+          line: lineNo,
+          message:
+            "Weight must be plain number after target (e.g. `0 1 2.5 label`).",
+        })
+      } else if (NUMBER_TOKEN_RE.test(third) && !Number.isFinite(thirdAsNumber)) {
+        issues.push({
+          line: lineNo,
+          message: "Edge weight must be a finite number.",
+        })
+      }
+    }
+
+    const edgeKey =
+      direction === "undirected"
+        ? src < tgt
+          ? `${src}-${tgt}`
+          : `${tgt}-${src}`
+        : `${src}->${tgt}`
+    const previousLine = seenEdges.get(edgeKey)
+    if (previousLine) {
+      issues.push({
+        line: lineNo,
+        message: `Duplicate edge (already defined on line ${previousLine - 1}).`,
+      })
+      continue
+    }
+    seenEdges.set(edgeKey, lineNo)
   }
 
   return issues
 }
 
 export function GraphTextEditor() {
-  const { nodes, edges, indexMode, actions } = useGraphStore()
+  const { nodes, edges, indexMode, direction, actions } = useGraphStore()
   const [localText, setLocalText] = React.useState("")
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const lineNumbersRef = React.useRef<HTMLDivElement>(null)
@@ -92,7 +139,14 @@ export function GraphTextEditor() {
     edges.forEach((e) => {
       const src = parseInt(e.source, 10) + offset
       const tgt = parseInt(e.target, 10) + offset
-      result += `\n${src} ${tgt}`
+      let line = `${src} ${tgt}`
+      if (typeof e.weight === "number" && Number.isFinite(e.weight)) {
+        line += ` ${e.weight}`
+      }
+      if (e.label?.trim()) {
+        line += ` ${e.label.trim()}`
+      }
+      result += `\n${line}`
     })
     return result
   }, [nodes.length, edges, indexMode])
@@ -106,8 +160,8 @@ export function GraphTextEditor() {
   }, [canonicalText])
 
   const validationIssues = React.useMemo(
-    () => validateGraphText(localText, indexMode),
-    [localText, indexMode]
+    () => validateGraphText(localText, indexMode, direction),
+    [localText, indexMode, direction]
   )
 
   const handleNodeCountChange = (value: string) => {
@@ -116,7 +170,7 @@ export function GraphTextEditor() {
     const newText = lines.join("\n")
     setLocalText(newText)
     skipNextSync.current = true
-    if (validateGraphText(newText, indexMode).length === 0) {
+    if (validateGraphText(newText, indexMode, direction).length === 0) {
       actions.parseFromText(newText)
     }
   }
@@ -132,10 +186,10 @@ export function GraphTextEditor() {
     for (const line of edgeLinesParsed) {
       const parts = line.split(/\s+/)
       if (parts.length >= 2) {
-        const a = parseInt(parts[0], 10)
-        const b = parseInt(parts[1], 10)
-        if (!isNaN(a)) maxIdx = Math.max(maxIdx, a - offset)
-        if (!isNaN(b)) maxIdx = Math.max(maxIdx, b - offset)
+        const a = parseIntegerToken(parts[0])
+        const b = parseIntegerToken(parts[1])
+        if (a !== null) maxIdx = Math.max(maxIdx, a - offset)
+        if (b !== null) maxIdx = Math.max(maxIdx, b - offset)
       }
     }
 
@@ -148,7 +202,7 @@ export function GraphTextEditor() {
     const newText = String(nodeCount) + "\n" + value
     setLocalText(newText)
     skipNextSync.current = true
-    if (validateGraphText(newText, indexMode).length === 0) {
+    if (validateGraphText(newText, indexMode, direction).length === 0) {
       actions.parseFromText(newText)
     }
   }
@@ -181,6 +235,9 @@ export function GraphTextEditor() {
         </div>
 
         <div className="mb-1 px-1 text-xs font-semibold">Graph Data:</div>
+        <div className="text-muted-foreground mb-1 px-1 text-[11px]">
+          Format: <code>source target [weight] [label...]</code>
+        </div>
         <div className="relative flex flex-1 overflow-auto">
           <div
             ref={lineNumbersRef}
@@ -203,13 +260,13 @@ export function GraphTextEditor() {
         </div>
         {validationIssues.length > 0 && (
           <div className="border-destructive/40 bg-destructive/5 text-destructive mt-2 rounded-md border p-2 text-xs">
-            {validationIssues.slice(0, 4).map((issue, i) => (
+            {validationIssues.slice(0, 8).map((issue, i) => (
               <div key={`${issue.line}-${issue.message}-${i}`}>
                 {formatIssueLineLabel(issue.line)}: {issue.message}
               </div>
             ))}
-            {validationIssues.length > 4 && (
-              <div>+{validationIssues.length - 4} more issue(s)</div>
+            {validationIssues.length > 8 && (
+              <div>+{validationIssues.length - 8} more issue(s)</div>
             )}
           </div>
         )}

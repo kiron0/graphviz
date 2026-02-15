@@ -8,6 +8,7 @@ import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
+import { GraphSearchControls } from "@/components/graph-search-controls"
 import { ShortcutHelpDialog } from "@/components/shortcut-help-dialog"
 import { Button } from "@/components/ui/button"
 import { ThemeSwitcher } from "@/components/theme-switcher"
@@ -155,6 +156,8 @@ export function GraphToolbar() {
           ))}
         </div>
       )}
+
+      {isDesktop && <GraphSearchControls className="shrink-0" />}
 
       <div className="flex items-center gap-2">
         <div className="border-border flex shrink-0 overflow-hidden rounded-md border">

@@ -19,6 +19,9 @@ export interface GraphState {
   config: GraphConfig
   customLabels: Record<string, string>
   canvasSize: { width: number; height: number }
+  searchQuery: string
+  searchMatches: string[]
+  focusedNodeId: string | null
 }
 
 type Listener = () => void
@@ -28,6 +31,83 @@ type GraphSnapshot = Pick<
   "nodes" | "edges" | "customLabels" | "config"
 >
 const HISTORY_LIMIT = 200
+const INTEGER_TOKEN_RE = /^-?\d+$/
+const NUMBER_TOKEN_RE = /^-?\d+(\.\d+)?$/
+
+function parseIntegerToken(token: string): number | null {
+  if (!INTEGER_TOKEN_RE.test(token)) return null
+  const value = Number(token)
+  return Number.isInteger(value) ? value : null
+}
+
+function parseEdgeMetadata(parts: string[]) {
+  let weight: number | undefined
+  let labelStart = 2
+  const token = parts[2]
+
+  if (token && NUMBER_TOKEN_RE.test(token)) {
+    const parsed = Number(token)
+    if (Number.isFinite(parsed)) {
+      weight = parsed
+      labelStart = 3
+    }
+  }
+
+  const label = parts.slice(labelStart).join(" ").trim()
+
+  return {
+    weight,
+    label: label || undefined,
+  }
+}
+
+function toEdgeKey(source: number, target: number, direction: GraphDirection) {
+  if (direction === "undirected") {
+    return source < target ? `${source}-${target}` : `${target}-${source}`
+  }
+  return `${source}->${target}`
+}
+
+function sameIds(a: string[], b: string[]) {
+  if (a.length !== b.length) return false
+  return a.every((id, i) => id === b[i])
+}
+
+function syncSearchState(source: GraphState): GraphState {
+  const query = source.searchQuery.trim().toLowerCase()
+  if (!query) {
+    if (source.searchMatches.length === 0 && source.focusedNodeId === null) {
+      return source
+    }
+    return {
+      ...source,
+      searchMatches: [],
+      focusedNodeId: null,
+    }
+  }
+
+  const searchMatches = source.nodes
+    .filter((node) => node.label.toLowerCase().includes(query))
+    .map((node) => node.id)
+
+  const focusedNodeId =
+    source.focusedNodeId && searchMatches.includes(source.focusedNodeId)
+      ? source.focusedNodeId
+      : searchMatches[0] || null
+
+  if (
+    sameIds(searchMatches, source.searchMatches) &&
+    focusedNodeId === source.focusedNodeId
+  ) {
+    return source
+  }
+
+  return {
+    ...source,
+    searchMatches,
+    focusedNodeId,
+  }
+}
 
 function createGraphStore() {
   let state: GraphState = {
@@ -39,6 +119,9 @@ function createGraphStore() {
     config: { ...DEFAULT_CONFIG },
     customLabels: {},
     canvasSize: { width: 600, height: 500 },
+    searchQuery: "",
+    searchMatches: [],
+    focusedNodeId: null,
   }
 
   const listeners = new Set<Listener>()
@@ -46,6 +129,7 @@ function createGraphStore() {
   const future: GraphSnapshot[] = []
 
   function emit() {
+    state = syncSearchState(state)
     listeners.forEach((l) => l())
   }
 
@@ -353,8 +437,8 @@ function createGraphStore() {
       return
     }
 
-    const nodeCount = parseInt(lines[0], 10)
-    if (isNaN(nodeCount) || nodeCount < 0) return
+    const nodeCount = parseIntegerToken(lines[0])
+    if (nodeCount === null || nodeCount < 0) return
 
     const offset = state.indexMode === "1-index" ? 1 : 0
     const existingNodes = state.nodes
@@ -389,11 +473,13 @@ function createGraphStore() {
     })
 
     const newEdges: GraphEdge[] = []
+    const seenEdges = new Set<string>()
     for (let i = 1; i < lines.length; i++) {
       const parts = lines[i].split(/\s+/)
       if (parts.length >= 2) {
-        let sourceIdx = parseInt(parts[0], 10)
-        let targetIdx = parseInt(parts[1], 10)
+        let sourceIdx = parseIntegerToken(parts[0])
+        let targetIdx = parseIntegerToken(parts[1])
+        if (sourceIdx === null || targetIdx === null) continue
         if (state.indexMode === "1-index") {
           sourceIdx -= 1
           targetIdx -= 1
@@ -405,9 +491,17 @@ function createGraphStore() {
           targetIdx < nodeCount &&
           sourceIdx !== targetIdx
         ) {
+          const edgeKey = toEdgeKey(sourceIdx, targetIdx, state.direction)
+          if (seenEdges.has(edgeKey)) continue
+          seenEdges.add(edgeKey)
+          const metadata = parseEdgeMetadata(parts)
           newEdges.push({
             source: String(sourceIdx),
             target: String(targetIdx),
+            ...(typeof metadata.weight === "number"
+              ? { weight: metadata.weight }
+              : {}),
+            ...(metadata.label ? { label: metadata.label } : {}),
           })
         }
       }
@@ -424,7 +518,14 @@ function createGraphStore() {
     state.edges.forEach((e) => {
       const src = parseInt(e.source, 10) + offset
       const tgt = parseInt(e.target, 10) + offset
-      text += `${src} ${tgt}\n`
+      let line = `${src} ${tgt}`
+      if (typeof e.weight === "number" && Number.isFinite(e.weight)) {
+        line += ` ${e.weight}`
+      }
+      if (e.label?.trim()) {
+        line += ` ${e.label.trim()}`
+      }
+      text += `${line}\n`
     })
     return text
   }

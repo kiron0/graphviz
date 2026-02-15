@@ -9,17 +9,15 @@
 
 ## Should Have
 
-1. Search and focus
-   - Search by node label and jump/highlight results.
-2. Snap + align tools
+1. Snap + align tools
    - Snap-to-grid, align left/center/right, distribute spacing.
-3. Edge metadata
+2. Edge metadata
    - Edge weight and edge label support in UI + export.
-4. Additional layout presets
+3. Additional layout presets
    - Circular, layered/hierarchical, and grid layouts.
-5. JSON import/export
+4. JSON import/export
    - Structured format for integration with other tools.
-6. Accessibility upgrades
+5. Accessibility upgrades
    - Full keyboard navigation, ARIA labels, visible focus states.
 
 ## Nice to Have
@@ -37,4 +35,4 @@
 
 1. Pan/zoom + fit-to-screen
 2. Multi-select + group actions
-3. Search + focus
+3. Snap + align tools

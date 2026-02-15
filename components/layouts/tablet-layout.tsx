@@ -15,6 +15,7 @@ import {
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
 import { GraphRightPanel } from "@/components/graph-right-panel"
+import { GraphSearchControls } from "@/components/graph-search-controls"
 import { GraphTextEditor } from "@/components/graph-text-editor"
 import { GraphToolbar } from "@/components/graph-toolbar"
 
@@ -57,6 +58,13 @@ export function TabletLayout({
             </SheetDescription>
           </SheetHeader>
           <div className="flex flex-col gap-4 px-4 pb-4">
+            <div className="space-y-2">
+              <div className="text-sm font-medium">Search</div>
+              <GraphSearchControls
+                className="w-full flex-wrap gap-2"
+                inputWidthClassName="w-full"
+              />
+            </div>
             <div className="space-y-2">
               <div className="text-sm font-medium">Mode</div>
               <div className="border-border flex overflow-hidden rounded-lg border">

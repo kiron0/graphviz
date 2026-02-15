@@ -11,6 +11,8 @@ export interface GraphNode {
 export interface GraphEdge {
   source: string
   target: string
+  weight?: number
+  label?: string
 }
 
 export type GraphDirection = "undirected" | "directed"

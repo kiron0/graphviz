@@ -20,6 +20,7 @@ import { DialogHelper } from "@/components/dialog-helper"
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
 import { GraphRightPanel } from "@/components/graph-right-panel"
+import { GraphSearchControls } from "@/components/graph-search-controls"
 import { GraphTextEditor } from "@/components/graph-text-editor"
 import { ShortcutHelpDialog } from "@/components/shortcut-help-dialog"
 import { ThemeSwitcher } from "@/components/theme-switcher"
@@ -172,6 +173,13 @@ export function MobileLayout({
                 </button>
               ))}
             </div>
+          </div>
+          <div className="space-y-2">
+            <div className="text-sm font-medium">Search</div>
+            <GraphSearchControls
+              className="w-full flex-wrap gap-2"
+              inputWidthClassName="w-full"
+            />
           </div>
           <div className="space-y-2">
             <div className="text-sm font-medium">History</div>

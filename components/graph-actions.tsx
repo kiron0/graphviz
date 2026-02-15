@@ -25,6 +25,24 @@ function computeBounds(nodes: { x: number; y: number }[], padding: number) {
   return { minX, minY, w: maxX - minX, h: maxY - minY }
 }
 
+function getEdgeMetaText(edge: { weight?: number; label?: string }) {
+  const label = edge.label?.trim()
+  const hasWeight = typeof edge.weight === "number" && Number.isFinite(edge.weight)
+  if (label && hasWeight) return `${label}:${edge.weight}`
+  if (label) return label
+  if (hasWeight) return `w:${edge.weight}`
+  return ""
+}
+
+function escapeXml(input: string) {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/\"/g, "&quot;")
+    .replace(/'/g, "&apos;")
+}
+
 export function GraphActions() {
   const { nodes, edges, direction, config } = useGraphStore()
 
@@ -59,13 +77,15 @@ export function GraphActions() {
 
     ctx.translate(-minX, -minY)
 
+    const edgeColor = resolveColor(config.edgeColor)
+    const backgroundColor = resolveColor("var(--background)")
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
       const tgt = nodes.find((n) => n.id === edge.target)
       if (!src || !tgt) return
 
       ctx.beginPath()
-      ctx.strokeStyle = resolveColor(config.edgeColor)
+      ctx.strokeStyle = edgeColor
       ctx.lineWidth = 1.5
       ctx.moveTo(src.x, src.y)
       ctx.lineTo(tgt.x, tgt.y)
@@ -83,7 +103,7 @@ export function GraphActions() {
         const arrowLen = 12
 
         ctx.beginPath()
-        ctx.fillStyle = resolveColor(config.edgeColor)
+        ctx.fillStyle = edgeColor
         ctx.moveTo(ax, ay)
         ctx.lineTo(
           ax - arrowLen * Math.cos(angle - Math.PI / 7),
@@ -95,6 +115,35 @@ export function GraphActions() {
         )
         ctx.closePath()
         ctx.fill()
+      }
+
+      const metaText = getEdgeMetaText(edge)
+      if (metaText) {
+        const midX = (src.x + tgt.x) / 2
+        const midY = (src.y + tgt.y) / 2
+        const dx = tgt.x - src.x
+        const dy = tgt.y - src.y
+        const length = Math.hypot(dx, dy) || 1
+        const normalX = -dy / length
+        const normalY = dx / length
+        const textX = midX + normalX * 10
+        const textY = midY + normalY * 10
+
+        ctx.font = "11px sans-serif"
+        const textWidth = ctx.measureText(metaText).width
+        const padX = 4
+        const padY = 2
+        ctx.fillStyle = backgroundColor
+        ctx.fillRect(
+          textX - textWidth / 2 - padX,
+          textY - 8 - padY,
+          textWidth + padX * 2,
+          12 + padY * 2
+        )
+        ctx.fillStyle = edgeColor
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(metaText, textX, textY)
       }
     })
 
@@ -134,6 +183,7 @@ export function GraphActions() {
       `<rect x="${minX}" y="${minY}" width="${w}" height="${h}" fill="${resolveColor("var(--background)")}"/>`
     )
 
+    const edgeColor = resolveColor(config.edgeColor)
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
       const tgt = nodes.find((n) => n.id === edge.target)
@@ -151,14 +201,31 @@ export function GraphActions() {
         const arrowLen = 12
 
         svgParts.push(
-          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${resolveColor(config.edgeColor)}" stroke-width="1.5"/>`
+          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${edgeColor}" stroke-width="1.5"/>`
         )
         svgParts.push(
-          `<polygon points="${ax},${ay} ${ax - arrowLen * Math.cos(angle - Math.PI / 7)},${ay - arrowLen * Math.sin(angle - Math.PI / 7)} ${ax - arrowLen * Math.cos(angle + Math.PI / 7)},${ay - arrowLen * Math.sin(angle + Math.PI / 7)}" fill="${resolveColor(config.edgeColor)}"/>`
+          `<polygon points="${ax},${ay} ${ax - arrowLen * Math.cos(angle - Math.PI / 7)},${ay - arrowLen * Math.sin(angle - Math.PI / 7)} ${ax - arrowLen * Math.cos(angle + Math.PI / 7)},${ay - arrowLen * Math.sin(angle + Math.PI / 7)}" fill="${edgeColor}"/>`
         )
       } else {
         svgParts.push(
-          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${resolveColor(config.edgeColor)}" stroke-width="1.5"/>`
+          `<line x1="${src.x}" y1="${src.y}" x2="${tgt.x}" y2="${tgt.y}" stroke="${edgeColor}" stroke-width="1.5"/>`
+        )
+      }
+
+      const metaText = getEdgeMetaText(edge)
+      if (metaText) {
+        const midX = (src.x + tgt.x) / 2
+        const midY = (src.y + tgt.y) / 2
+        const dx = tgt.x - src.x
+        const dy = tgt.y - src.y
+        const length = Math.hypot(dx, dy) || 1
+        const normalX = -dy / length
+        const normalY = dx / length
+        const textX = midX + normalX * 10
+        const textY = midY + normalY * 10
+
+        svgParts.push(
+          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${edgeColor}" font-size="11" font-family="sans-serif">${escapeXml(metaText)}</text>`
         )
       }
     })

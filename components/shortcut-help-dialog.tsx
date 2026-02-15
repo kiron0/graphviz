@@ -21,7 +21,7 @@ export function ShortcutHelpDialog({
   return (
     <DialogHelper
       title="Shortcuts & Interactions"
-      description="Available keyboard shortcuts and interaction tips."
+      description="Keyboard shortcuts, search navigation, and canvas interactions."
       trigger={
         compact ? (
           <Button variant="ghost" size="icon" aria-label="Show shortcuts help">
@@ -38,7 +38,7 @@ export function ShortcutHelpDialog({
     >
       <div className="grid gap-4 text-sm sm:grid-cols-2">
         <div className="space-y-2">
-          <div className="font-medium">Keyboard</div>
+          <div className="font-medium">Global Keyboard</div>
           <div className="space-y-1">
             <div>
               <Key>Ctrl/Cmd + Z</Key> Undo
@@ -47,31 +47,26 @@ export function ShortcutHelpDialog({
               <Key>Shift + Ctrl/Cmd + Z</Key> Redo
             </div>
             <div>
-              <Key>Enter</Key> Confirm label edit
-            </div>
-            <div>
-              <Key>Esc</Key> Cancel label edit
+              <Key>V</Key> <Key>D</Key> <Key>E</Key> <Key>X</Key> <Key>C</Key>{" "}
+              Switch modes
             </div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="font-medium">Modes</div>
+          <div className="font-medium">Search & Edit</div>
           <div className="space-y-1">
             <div>
-              <Key>V</Key> Force
+              <Key>Enter</Key> Confirm label edit
             </div>
             <div>
-              <Key>D</Key> Draw
+              <Key>Esc</Key> Cancel label edit
             </div>
             <div>
-              <Key>E</Key> Edit
+              Search box: <Key>Enter</Key> next match
             </div>
             <div>
-              <Key>X</Key> Delete
-            </div>
-            <div>
-              <Key>C</Key> Config
+              Search box: <Key>Shift + Enter</Key> previous match
             </div>
           </div>
         </div>
@@ -83,15 +78,17 @@ export function ShortcutHelpDialog({
             <div>Force/Config: drag node to reposition</div>
             <div>Draw: click empty space to add node</div>
             <div>Draw: drag from node to node to add edge</div>
-            <div>Delete: click node or edge to remove</div>
+            <div>Delete: click node/edge, then confirm</div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <div className="font-medium">Notes</div>
+          <div className="font-medium">Where To Find Search</div>
           <div className="space-y-1">
+            <div>Desktop: toolbar search field</div>
+            <div>Tablet: right sheet Search section</div>
+            <div>Mobile: Graph Options Search section</div>
             <div>Pan/zoom keyboard or mouse gestures are not available yet.</div>
-            <div>Use mode buttons or V/D/E/X/C hotkeys to switch tools.</div>
           </div>
         </div>
       </div>
