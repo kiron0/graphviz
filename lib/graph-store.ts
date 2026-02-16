@@ -19,6 +19,7 @@ export interface GraphState {
   config: GraphConfig
   customLabels: Record<string, string>
   canvasSize: { width: number; height: number }
+  showMinimap: boolean
   searchQuery: string
   searchMatches: string[]
   focusedNodeId: string | null
@@ -145,6 +146,7 @@ function createGraphStore() {
     config: { ...DEFAULT_CONFIG },
     customLabels: {},
     canvasSize: { width: 600, height: 500 },
+    showMinimap: true,
     searchQuery: "",
     searchMatches: [],
     focusedNodeId: null,
@@ -638,7 +640,8 @@ function createGraphStore() {
       state.config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
       state.config.nodeBackground === DEFAULT_CONFIG.nodeBackground &&
       state.config.nodeColor === DEFAULT_CONFIG.nodeColor &&
-      state.config.edgeColor === DEFAULT_CONFIG.edgeColor
+      state.config.edgeColor === DEFAULT_CONFIG.edgeColor &&
+      state.config.labelColor === DEFAULT_CONFIG.labelColor
 
     if (
       state.nodes.length === 0 &&
@@ -657,6 +660,7 @@ function createGraphStore() {
       edges: [],
       customLabels: {},
       config: { ...DEFAULT_CONFIG },
+      showMinimap: true,
     }
     emit()
   }

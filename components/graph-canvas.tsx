@@ -8,6 +8,7 @@ import type { GraphEdge, GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/graph-empty-state"
+import { GraphMinimap } from "@/components/graph-minimap"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 
@@ -192,6 +193,7 @@ export function GraphCanvas() {
     const nodeBackground = resolveColor(config.nodeBackground)
     const nodeColor = resolveColor(config.nodeColor)
     const edgeColor = resolveColor(config.edgeColor)
+    const labelColor = resolveColor(config.labelColor)
     const focusColor = resolveColor("var(--primary)")
     const highlightedNodeIds = new Set(searchMatches)
     const shouldRenderEdgeMeta = !isPerformanceMode
@@ -255,7 +257,7 @@ export function GraphCanvas() {
           textWidth + padX * 2,
           12 + padY * 2
         )
-        ctx.fillStyle = edgeColor
+        ctx.fillStyle = labelColor
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
         ctx.fillText(metaText, textX, textY)
@@ -285,7 +287,7 @@ export function GraphCanvas() {
       ctx.stroke()
 
       if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
-        ctx.fillStyle = nodeColor
+        ctx.fillStyle = labelColor
         ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
@@ -803,6 +805,7 @@ export function GraphCanvas() {
         force or config mode, space toggles fixed state. In edit mode, Enter
         starts label editing.
       </p>
+      <GraphMinimap compact={!!isMobile} className="top-3 right-3 bottom-auto" />
       <GraphEmptyState />
       {editingNode !== null && (
         <div

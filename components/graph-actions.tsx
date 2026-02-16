@@ -1,8 +1,13 @@
 "use client"
 
 import * as React from "react"
-import { Code2, Download } from "lucide-react"
+import { Check, Code2, Copy, Download } from "lucide-react"
 
+import {
+  buildShareUrl,
+  encodeGraphStateForShare,
+  type ShareableGraphState,
+} from "@/lib/graph-share"
 import { useGraphStore } from "@/lib/graph-store"
 import { Button } from "@/components/ui/button"
 
@@ -27,7 +32,8 @@ function computeBounds(nodes: { x: number; y: number }[], padding: number) {
 
 function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   const label = edge.label?.trim()
-  const hasWeight = typeof edge.weight === "number" && Number.isFinite(edge.weight)
+  const hasWeight =
+    typeof edge.weight === "number" && Number.isFinite(edge.weight)
   if (label && hasWeight) return `${label}:${edge.weight}`
   if (label) return label
   if (hasWeight) return `w:${edge.weight}`
@@ -44,7 +50,18 @@ function escapeXml(input: string) {
 }
 
 export function GraphActions() {
-  const { nodes, edges, direction, config } = useGraphStore()
+  const {
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    showMinimap,
+  } = useGraphStore()
+  const [shareStatus, setShareStatus] = React.useState<
+    "idle" | "copied" | "error"
+  >("idle")
 
   const resolveColor = React.useCallback((color: string) => {
     if (typeof window === "undefined") return color
@@ -78,6 +95,7 @@ export function GraphActions() {
     ctx.translate(-minX, -minY)
 
     const edgeColor = resolveColor(config.edgeColor)
+    const labelColor = resolveColor(config.labelColor)
     const backgroundColor = resolveColor("var(--background)")
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
@@ -140,7 +158,7 @@ export function GraphActions() {
           textWidth + padX * 2,
           12 + padY * 2
         )
-        ctx.fillStyle = edgeColor
+        ctx.fillStyle = labelColor
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
         ctx.fillText(metaText, textX, textY)
@@ -156,7 +174,7 @@ export function GraphActions() {
       ctx.lineWidth = node.fixed ? 6 : 2
       ctx.stroke()
 
-      ctx.fillStyle = resolveColor(config.nodeColor)
+      ctx.fillStyle = labelColor
       ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
@@ -184,6 +202,7 @@ export function GraphActions() {
     )
 
     const edgeColor = resolveColor(config.edgeColor)
+    const labelColor = resolveColor(config.labelColor)
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
       const tgt = nodes.find((n) => n.id === edge.target)
@@ -225,7 +244,7 @@ export function GraphActions() {
         const textY = midY + normalY * 10
 
         svgParts.push(
-          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${edgeColor}" font-size="11" font-family="sans-serif">${escapeXml(metaText)}</text>`
+          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="11" font-family="sans-serif">${escapeXml(metaText)}</text>`
         )
       }
     })
@@ -235,7 +254,7 @@ export function GraphActions() {
         `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="${node.fixed ? 6 : 2}"/>`
       )
       svgParts.push(
-        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${resolveColor(config.nodeColor)}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif">${node.label}</text>`
+        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif">${node.label}</text>`
       )
     })
 
@@ -251,10 +270,79 @@ export function GraphActions() {
     URL.revokeObjectURL(url)
   }, [nodes, edges, direction, config, resolveColor])
 
+  const copyText = React.useCallback(async (text: string) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text)
+      return
+    }
+
+    const input = document.createElement("textarea")
+    input.value = text
+    input.setAttribute("readonly", "")
+    input.style.position = "absolute"
+    input.style.left = "-9999px"
+    document.body.appendChild(input)
+    input.select()
+    const ok = document.execCommand("copy")
+    document.body.removeChild(input)
+    if (!ok) throw new Error("Copy failed")
+  }, [])
+
+  const handleCopyShareLink = React.useCallback(async () => {
+    try {
+      const payload: ShareableGraphState = {
+        nodes,
+        edges,
+        direction,
+        indexMode,
+        config,
+        customLabels,
+        showMinimap,
+      }
+      const encoded = encodeGraphStateForShare(payload)
+      const shareUrl = buildShareUrl(window.location.href, encoded)
+      await copyText(shareUrl)
+      setShareStatus("copied")
+    } catch {
+      setShareStatus("error")
+    }
+  }, [
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    showMinimap,
+    copyText,
+  ])
+
+  React.useEffect(() => {
+    if (shareStatus === "idle") return
+    const timer = setTimeout(() => setShareStatus("idle"), 2000)
+    return () => clearTimeout(timer)
+  }, [shareStatus])
+
   const isEmpty = nodes.length === 0
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <Button
+        variant="secondary"
+        className="flex-1 sm:col-span-2"
+        onClick={handleCopyShareLink}
+      >
+        {shareStatus === "copied" ? (
+          <Check className="h-4 w-4" />
+        ) : (
+          <Copy className="h-4 w-4" />
+        )}
+        {shareStatus === "copied"
+          ? "Copied"
+          : shareStatus === "error"
+            ? "Copy failed"
+            : "Share Link"}
+      </Button>
       <Button
         variant="secondary"
         className="flex-1 gap-2"
@@ -273,6 +361,13 @@ export function GraphActions() {
         <Code2 className="h-4 w-4" />
         SVG
       </Button>
+      <span className="sr-only" aria-live="polite">
+        {shareStatus === "copied"
+          ? "Share link copied"
+          : shareStatus === "error"
+            ? "Share link copy failed"
+            : ""}
+      </span>
     </div>
   )
 }

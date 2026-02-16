@@ -58,7 +58,8 @@ export function MobileLayout({
     config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
     config.nodeBackground === DEFAULT_CONFIG.nodeBackground &&
     config.nodeColor === DEFAULT_CONFIG.nodeColor &&
-    config.edgeColor === DEFAULT_CONFIG.edgeColor
+    config.edgeColor === DEFAULT_CONFIG.edgeColor &&
+    config.labelColor === DEFAULT_CONFIG.labelColor
   const isResetDisabled =
     nodes.length === 0 &&
     edges.length === 0 &&

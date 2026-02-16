@@ -9,16 +9,12 @@
 
 ## Should Have
 
-2. JSON import/export
+1. JSON import/export
    - Structured format for integration with other tools.
 
 ## Nice to Have
 
-1. Minimap
-   - Small overview panel with viewport indicator.
-3. Shareable links
-   - Encode graph state in URL or share token.
-4. Action timeline
+1. Action timeline
    - Human-readable history list (e.g., "Moved 3 nodes", "Changed color").
 
 ## Recommended Build Order

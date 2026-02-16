@@ -3,19 +3,21 @@
 import * as React from "react"
 import { Config } from "@/config"
 
-import type { GraphState } from "@/lib/graph-store"
 import { graphStore } from "@/lib/graph-store"
+import {
+  buildShareUrl,
+  encodeGraphStateForShare,
+  getSharedGraphFromUrl,
+  isShareableGraphState,
+  type ShareableGraphState,
+} from "@/lib/graph-share"
+import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { DesktopLayout } from "@/components/layouts/desktop-layout"
 import { MobileLayout } from "@/components/layouts/mobile-layout"
 import { TabletLayout } from "@/components/layouts/tablet-layout"
 
 const STORAGE_KEY = Config.keys.storageKey
-
-type PersistedGraphState = Pick<
-  GraphState,
-  "nodes" | "edges" | "direction" | "indexMode" | "config" | "customLabels"
->
 
 function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
@@ -25,21 +27,6 @@ function isEditableTarget(target: EventTarget | null) {
     tag === "INPUT" ||
     tag === "TEXTAREA" ||
     tag === "SELECT"
-  )
-}
-
-function isPersistedGraphState(value: unknown): value is PersistedGraphState {
-  if (!value || typeof value !== "object") return false
-  const candidate = value as Record<string, unknown>
-  return (
-    Array.isArray(candidate.nodes) &&
-    Array.isArray(candidate.edges) &&
-    typeof candidate.direction === "string" &&
-    typeof candidate.indexMode === "string" &&
-    !!candidate.config &&
-    typeof candidate.config === "object" &&
-    !!candidate.customLabels &&
-    typeof candidate.customLabels === "object"
   )
 }
 
@@ -76,18 +63,48 @@ export function GraphEditor() {
   const [leftOpen, setLeftOpen] = React.useState(false)
   const [rightOpen, setRightOpen] = React.useState(false)
   const [actionsOpen, setActionsOpen] = React.useState(false)
+  const copyShareLink = React.useCallback(async () => {
+    const state = graphStore.getState()
+    const payload: ShareableGraphState = {
+      nodes: state.nodes,
+      edges: state.edges,
+      direction: state.direction,
+      indexMode: state.indexMode,
+      config: state.config,
+      customLabels: state.customLabels,
+      showMinimap: state.showMinimap,
+    }
+    const encoded = encodeGraphStateForShare(payload)
+    const shareUrl = buildShareUrl(window.location.href, encoded)
+
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl)
+      return
+    }
+
+    const input = document.createElement("textarea")
+    input.value = shareUrl
+    input.setAttribute("readonly", "")
+    input.style.position = "absolute"
+    input.style.left = "-9999px"
+    document.body.appendChild(input)
+    input.select()
+    document.execCommand("copy")
+    document.body.removeChild(input)
+  }, [])
 
   React.useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null
     const persistNow = () => {
       const state = graphStore.getState()
-      const payload: PersistedGraphState = {
+      const payload: ShareableGraphState = {
         nodes: state.nodes,
         edges: state.edges,
         direction: state.direction,
         indexMode: state.indexMode,
         config: state.config,
         customLabels: state.customLabels,
+        showMinimap: state.showMinimap,
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
     }
@@ -98,12 +115,28 @@ export function GraphEditor() {
 
     let restored = false
     try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw) as unknown
-        if (isPersistedGraphState(parsed)) {
-          graphStore.setState({ ...parsed, mode: "force" })
-          restored = true
+      const shared = getSharedGraphFromUrl(window.location.href)
+      if (shared) {
+        graphStore.setState({
+          ...shared,
+          config: { ...DEFAULT_CONFIG, ...shared.config },
+          showMinimap: shared.showMinimap ?? true,
+          mode: "force",
+        })
+        restored = true
+      } else {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw) as unknown
+          if (isShareableGraphState(parsed)) {
+            graphStore.setState({
+              ...parsed,
+              config: { ...DEFAULT_CONFIG, ...parsed.config },
+              showMinimap: parsed.showMinimap ?? true,
+              mode: "force",
+            })
+            restored = true
+          }
         }
       }
     } catch {
@@ -149,6 +182,19 @@ export function GraphEditor() {
         return
       }
 
+      if (hasMeta && e.shiftKey && key === "s") {
+        e.preventDefault()
+        void copyShareLink()
+        return
+      }
+
+      if (!hasMeta && !e.altKey && key === "m") {
+        e.preventDefault()
+        const state = graphStore.getState()
+        graphStore.setState({ showMinimap: !state.showMinimap })
+        return
+      }
+
       if (hasMeta || e.altKey || e.shiftKey) return
 
       if (key === "v") {
@@ -166,7 +212,7 @@ export function GraphEditor() {
 
     window.addEventListener("keydown", onKeyDown)
     return () => window.removeEventListener("keydown", onKeyDown)
-  }, [])
+  }, [copyShareLink])
 
   if (isMobile === undefined || isDesktop === undefined) return null
 

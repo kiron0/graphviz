@@ -68,7 +68,7 @@ const MODE_INFO: Record<
 }
 
 function ConfigPanel() {
-  const { config, actions, nodes } = useGraphStore()
+  const { config, actions, nodes, showMinimap } = useGraphStore()
   const isPerformanceMode = nodes.length >= 500
 
   const [localRadius, setLocalRadius] = React.useState(config.nodeRadius)
@@ -188,10 +188,35 @@ function ConfigPanel() {
           className="justify-self-end"
         />
       </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Label Color
+        </Label>
+        <ColorPicker
+          value={config.labelColor}
+          onChange={(nextColor) =>
+            actions.setState({
+              config: { ...config, labelColor: nextColor },
+            })
+          }
+          className="justify-self-end"
+        />
+      </div>
 
       <div className="border-border mt-2 border-t pt-3">
         <div className="text-muted-foreground mb-3 text-xs font-semibold">
           Run Command
+        </div>
+        <div className="mb-3 flex items-center justify-between rounded-md border px-2 py-1.5">
+          <span className="text-muted-foreground text-xs">Show minimap</span>
+          <Button
+            variant={showMinimap ? "default" : "secondary"}
+            size="sm"
+            className="h-7 px-2 text-xs"
+            onClick={() => actions.setState({ showMinimap: !showMinimap })}
+          >
+            {showMinimap ? "On" : "Off"}
+          </Button>
         </div>
         {isPerformanceMode && (
           <div className="bg-muted text-muted-foreground mb-3 rounded-md px-2 py-1 text-[11px]">

@@ -13,11 +13,7 @@ function Key({ children }: { children: string }) {
   )
 }
 
-export function ShortcutHelpDialog({
-  compact = false,
-}: {
-  compact?: boolean
-}) {
+export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
   return (
     <DialogHelper
       title="Shortcuts & Interactions"
@@ -34,7 +30,7 @@ export function ShortcutHelpDialog({
           </Button>
         )
       }
-      className="max-w-2xl"
+      className="max-w-4xl"
     >
       <div className="grid gap-4 text-sm sm:grid-cols-2">
         <div className="space-y-2">
@@ -45,6 +41,12 @@ export function ShortcutHelpDialog({
             </div>
             <div>
               <Key>Shift + Ctrl/Cmd + Z</Key> Redo
+            </div>
+            <div>
+              <Key>M</Key> Toggle minimap
+            </div>
+            <div>
+              <Key>Shift + Ctrl/Cmd + S</Key> Copy share link
             </div>
             <div>
               <Key>V</Key> <Key>D</Key> <Key>E</Key> <Key>X</Key> <Key>C</Key>{" "}
@@ -90,11 +92,13 @@ export function ShortcutHelpDialog({
         </div>
 
         <div className="space-y-2">
-          <div className="font-medium">Where To Find Search</div>
+          <div className="font-medium">Where To Find Tools</div>
           <div className="space-y-1">
             <div>Desktop: toolbar search field</div>
             <div>Tablet: right sheet Search section</div>
             <div>Mobile: Graph Options Search section</div>
+            <div>Config mode: you can also toggle minimap via button.</div>
+            <div>Export panel: Share Link button copies URL too.</div>
             <div>Performance mode auto-enables at 500+ nodes.</div>
           </div>
         </div>

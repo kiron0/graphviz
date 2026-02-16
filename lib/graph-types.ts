@@ -25,6 +25,7 @@ export interface GraphConfig {
   nodeBackground: string
   nodeColor: string
   edgeColor: string
+  labelColor: string
 }
 
 export const DEFAULT_CONFIG: GraphConfig = {
@@ -33,4 +34,5 @@ export const DEFAULT_CONFIG: GraphConfig = {
   nodeBackground: "var(--background)",
   nodeColor: "var(--foreground)",
   edgeColor: "var(--foreground)",
+  labelColor: "var(--foreground)",
 }
