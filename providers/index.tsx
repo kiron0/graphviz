@@ -1,5 +1,3 @@
-"use client"
-
 import { ThemeProvider } from "@/providers/theme-provider"
 import { Analytics } from "@vercel/analytics/next"
 
