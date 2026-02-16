@@ -59,7 +59,7 @@ export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
           </Button>
         )
       }
-      className="max-w-4xl"
+      className="max-w-6xl"
     >
       <div className="grid gap-4 text-sm sm:grid-cols-2">
         <div className="space-y-2">
@@ -89,6 +89,10 @@ export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
             </div>
             <div>
               Canvas: <Key>Arrow Keys</Key> move focused node
+            </div>
+            <div>
+              Delete mode: <Key>Delete</Key>/<Key>Backspace</Key> delete focused
+              node
             </div>
           </div>
         </div>

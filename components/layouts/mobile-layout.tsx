@@ -14,8 +14,8 @@ import {
 import { useGraphStore } from "@/lib/graph-store"
 import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
-import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { Button } from "@/components/ui/button"
+import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { DialogHelper } from "@/components/dialog-helper"
 import { GraphActions } from "@/components/graph-actions"
 import { GraphCanvas } from "@/components/graph-canvas"
@@ -125,7 +125,7 @@ export function MobileLayout({
               <button
                 onClick={() => actions.setState({ direction: "undirected" })}
                 className={cn(
-                  "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
+                  "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
                   direction === "undirected"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground"
@@ -136,7 +136,7 @@ export function MobileLayout({
               <button
                 onClick={() => actions.setState({ direction: "directed" })}
                 className={cn(
-                  "border-border focus-visible:ring-primary flex-1 border-l py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
+                  "border-border focus-visible:ring-primary flex-1 border-l py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
                   direction === "directed"
                     ? "bg-primary text-primary-foreground"
                     : "text-muted-foreground"
@@ -163,7 +163,7 @@ export function MobileLayout({
                     actions.updateLabelsForIndexMode()
                   }}
                   className={cn(
-                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
+                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
                     i > 0 && "border-border border-l",
                     indexMode === value
                       ? "bg-primary text-primary-foreground"
@@ -257,7 +257,7 @@ export function MobileLayout({
                   key={value}
                   onClick={() => actions.setState({ mode: value })}
                   className={cn(
-                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
+                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
                     i > 0 && "border-border border-l",
                     mode === value
                       ? "bg-primary text-primary-foreground"

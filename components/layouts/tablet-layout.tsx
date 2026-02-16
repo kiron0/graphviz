@@ -50,7 +50,7 @@ export function TabletLayout({
         </div>
       </div>
       <Sheet open={rightOpen} onOpenChange={setRightOpen}>
-        <SheetContent side="right">
+        <SheetContent side="right" className="overflow-y-auto">
           <SheetHeader>
             <SheetTitle>Config & Export</SheetTitle>
             <SheetDescription>
@@ -81,7 +81,7 @@ export function TabletLayout({
                     key={value}
                     onClick={() => actions.setState({ mode: value })}
                     className={cn(
-                      "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-2",
+                      "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
                       i > 0 && "border-border border-l",
                       mode === value
                         ? "bg-primary text-primary-foreground"

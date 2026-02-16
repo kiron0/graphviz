@@ -7,10 +7,10 @@ import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import type { InteractionMode } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphSearchControls } from "@/components/graph-search-controls"
 import { ShortcutHelpDialog } from "@/components/shortcut-help-dialog"
-import { Button } from "@/components/ui/button"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 const MODES: { value: InteractionMode; label: string }[] = [
@@ -60,7 +60,7 @@ export function GraphToolbar() {
             key={value}
             onClick={() => actions.setState({ mode: value })}
             className={cn(
-              "focus-visible:ring-primary flex-1 py-2.5 text-xs font-medium outline-none transition-colors focus-visible:ring-2",
+              "focus-visible:ring-primary flex-1 py-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2",
               mode === value
                 ? "text-foreground border-primary border-b-2"
                 : "text-muted-foreground"

@@ -6,11 +6,11 @@ import { simulateForces } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
 import type { GraphEdge, GraphNode } from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/graph-empty-state"
 import { GraphMinimap } from "@/components/graph-minimap"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 
 type PendingDelete =
   | {
@@ -40,7 +40,8 @@ const PERFORMANCE_NODE_THRESHOLD = 500
 
 function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   const label = edge.label?.trim()
-  const hasWeight = typeof edge.weight === "number" && Number.isFinite(edge.weight)
+  const hasWeight =
+    typeof edge.weight === "number" && Number.isFinite(edge.weight)
   if (label && hasWeight) return `${label}:${edge.weight}`
   if (label) return label
   if (hasWeight) return `w:${edge.weight}`
@@ -73,9 +74,8 @@ export function GraphCanvas() {
   const [edgeLabelValue, setEdgeLabelValue] = React.useState("")
   const [edgeEditError, setEdgeEditError] = React.useState<string | null>(null)
   const [editPos, setEditPos] = React.useState({ x: 0, y: 0 })
-  const [pendingDelete, setPendingDelete] = React.useState<PendingDelete | null>(
-    null
-  )
+  const [pendingDelete, setPendingDelete] =
+    React.useState<PendingDelete | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = React.useState(false)
   const didDrag = React.useRef(false)
   const dragStartFixed = React.useRef<boolean | null>(null)
@@ -200,7 +200,6 @@ export function GraphCanvas() {
     const shouldRenderAllNodeLabels = !isPerformanceMode
 
     edgeSegments.forEach(({ edge, src, tgt }) => {
-
       ctx.beginPath()
       ctx.strokeStyle = edgeColor
       ctx.lineWidth = 1.5
@@ -352,7 +351,6 @@ export function GraphCanvas() {
     (x: number, y: number): GraphEdge | null => {
       const edgeHitDist = isMobile ? 16 : 8
       for (const { edge, src, tgt } of edgeSegments) {
-
         const dx = tgt.x - src.x
         const dy = tgt.y - src.y
         const lenSq = dx * dx + dy * dy
@@ -424,7 +422,9 @@ export function GraphCanvas() {
       setEditingNode(null)
       setEditValue("")
       setEditingEdge({ source: edge.source, target: edge.target })
-      setEdgeWeightValue(typeof edge.weight === "number" ? String(edge.weight) : "")
+      setEdgeWeightValue(
+        typeof edge.weight === "number" ? String(edge.weight) : ""
+      )
       setEdgeLabelValue(edge.label || "")
       setEdgeEditError(null)
       const src = nodeById.get(edge.source)
@@ -658,25 +658,41 @@ export function GraphCanvas() {
 
     if (e.key === "ArrowUp") {
       e.preventDefault()
-      actions.updateNodePosition(currentNode.id, currentNode.x, currentNode.y - moveStep)
+      actions.updateNodePosition(
+        currentNode.id,
+        currentNode.x,
+        currentNode.y - moveStep
+      )
       return
     }
 
     if (e.key === "ArrowDown") {
       e.preventDefault()
-      actions.updateNodePosition(currentNode.id, currentNode.x, currentNode.y + moveStep)
+      actions.updateNodePosition(
+        currentNode.id,
+        currentNode.x,
+        currentNode.y + moveStep
+      )
       return
     }
 
     if (e.key === "ArrowLeft") {
       e.preventDefault()
-      actions.updateNodePosition(currentNode.id, currentNode.x - moveStep, currentNode.y)
+      actions.updateNodePosition(
+        currentNode.id,
+        currentNode.x - moveStep,
+        currentNode.y
+      )
       return
     }
 
     if (e.key === "ArrowRight") {
       e.preventDefault()
-      actions.updateNodePosition(currentNode.id, currentNode.x + moveStep, currentNode.y)
+      actions.updateNodePosition(
+        currentNode.id,
+        currentNode.x + moveStep,
+        currentNode.y
+      )
       return
     }
 
@@ -734,7 +750,8 @@ export function GraphCanvas() {
     const trimmedLabel = edgeLabelValue.trim()
     const matchEdge = (edge: { source: string; target: string }) =>
       direction === "directed"
-        ? edge.source === editingEdge.source && edge.target === editingEdge.target
+        ? edge.source === editingEdge.source &&
+          edge.target === editingEdge.target
         : (edge.source === editingEdge.source &&
             edge.target === editingEdge.target) ||
           (edge.source === editingEdge.target &&
@@ -805,7 +822,10 @@ export function GraphCanvas() {
         force or config mode, space toggles fixed state. In edit mode, Enter
         starts label editing.
       </p>
-      <GraphMinimap compact={!!isMobile} className="top-3 right-3 bottom-auto" />
+      <GraphMinimap
+        compact={!!isMobile}
+        className="top-3 right-3 bottom-auto"
+      />
       <GraphEmptyState />
       {editingNode !== null && (
         <div
@@ -844,7 +864,7 @@ export function GraphCanvas() {
       )}
       {editingEdge !== null && (
         <div
-          className="fixed z-50 flex w-56 flex-col gap-2 rounded-md border bg-background p-2 shadow-md"
+          className="bg-background fixed z-50 flex w-56 flex-col gap-2 rounded-md border p-2 shadow-md"
           style={{ left: editPos.x - 110, top: editPos.y }}
         >
           <div className="text-xs font-medium">Edit Edge Metadata</div>
@@ -883,7 +903,11 @@ export function GraphCanvas() {
             <div className="text-destructive text-[11px]">{edgeEditError}</div>
           )}
           <div className="flex gap-2">
-            <Button size="sm" className="h-8 flex-1" onClick={handleEdgeEditSubmit}>
+            <Button
+              size="sm"
+              className="h-8 flex-1"
+              onClick={handleEdgeEditSubmit}
+            >
               Save
             </Button>
             <Button
@@ -906,9 +930,7 @@ export function GraphCanvas() {
           setDeleteConfirmOpen(open)
           if (!open) setPendingDelete(null)
         }}
-        title={
-          pendingDelete?.type === "node" ? "Delete node?" : "Delete edge?"
-        }
+        title={pendingDelete?.type === "node" ? "Delete node?" : "Delete edge?"}
         description={
           pendingDelete?.type === "node"
             ? pendingDelete.connectedEdges > 0

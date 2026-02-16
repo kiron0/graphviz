@@ -67,9 +67,53 @@ const MODE_INFO: Record<
   },
 }
 
+interface CommandItem {
+  name: string
+  description: string
+  command: () => void
+  valueLabel?: string
+}
+
 function ConfigPanel() {
   const { config, actions, nodes, showMinimap } = useGraphStore()
   const isPerformanceMode = nodes.length >= 500
+
+  const commands: CommandItem[] = React.useMemo(
+    () => [
+      {
+        name: "Show minimap",
+        description: "Show the minimap in the graph.",
+        command: () => actions.setState({ showMinimap: !showMinimap }),
+        valueLabel: showMinimap ? "On" : "Off",
+      },
+      {
+        name: "Fix all nodes",
+        description: "Fix all nodes in the graph.",
+        command: () => actions.fixAllNodes(),
+      },
+      {
+        name: "Unfix all nodes",
+        description: "Unfix all nodes in the graph.",
+        command: () => actions.unfixAllNodes(),
+      },
+      {
+        name: "Arrange layered",
+        description: "Arrange nodes as layered in the graph.",
+        command: () => actions.arrangeAsTree(),
+      },
+      {
+        name: "Arrange circular",
+        description: "Arrange nodes as circular in the graph.",
+        command: () => actions.arrangeCircular(),
+      },
+      {
+        name: "Arrange grid",
+        description: "Arrange nodes as grid in the graph.",
+        command: () => actions.arrangeGrid(),
+      },
+    ],
+    [actions, showMinimap]
+  )
 
   const [localRadius, setLocalRadius] = React.useState(config.nodeRadius)
   const radiusTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -207,63 +251,31 @@ function ConfigPanel() {
         <div className="text-muted-foreground mb-3 text-xs font-semibold">
           Run Command
         </div>
-        <div className="mb-3 flex items-center justify-between rounded-md border px-2 py-1.5">
-          <span className="text-muted-foreground text-xs">Show minimap</span>
-          <Button
-            variant={showMinimap ? "default" : "secondary"}
-            size="sm"
-            className="h-7 px-2 text-xs"
-            onClick={() => actions.setState({ showMinimap: !showMinimap })}
-          >
-            {showMinimap ? "On" : "Off"}
-          </Button>
-        </div>
         {isPerformanceMode && (
           <div className="bg-muted text-muted-foreground mb-3 rounded-md px-2 py-1 text-[11px]">
             Performance mode active for large graph ({nodes.length} nodes)
           </div>
         )}
         <div className="flex flex-col gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => actions.fixAllNodes()}
-          >
-            Fix all nodes
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => actions.unfixAllNodes()}
-          >
-            Unfix all nodes
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => actions.arrangeAsTree()}
-          >
-            Arrange layered
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => actions.arrangeCircular()}
-          >
-            Arrange circular
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            className="w-full justify-start"
-            onClick={() => actions.arrangeGrid()}
-          >
-            Arrange grid
-          </Button>
+          {commands.map((item) => (
+            <div
+              key={item.name}
+              className="flex items-center justify-between rounded-md border px-2 py-1.5"
+              title={item.description}
+            >
+              <div className="min-w-0">
+                <div className="text-muted-foreground text-xs">{item.name}</div>
+              </div>
+              <Button
+                variant={item.valueLabel === "On" ? "default" : "secondary"}
+                size="sm"
+                className="h-7 px-2 text-xs"
+                onClick={item.command}
+              >
+                {item.valueLabel ?? "Run"}
+              </Button>
+            </div>
+          ))}
         </div>
       </div>
     </div>

@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Config } from "@/config"
 
-import { graphStore } from "@/lib/graph-store"
 import {
   buildShareUrl,
   encodeGraphStateForShare,
@@ -11,6 +10,7 @@ import {
   isShareableGraphState,
   type ShareableGraphState,
 } from "@/lib/graph-share"
+import { graphStore } from "@/lib/graph-store"
 import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { DesktopLayout } from "@/components/layouts/desktop-layout"

@@ -23,8 +23,7 @@ export function GraphSearchControls({
 
       const current = focusedNodeId ? searchMatches.indexOf(focusedNodeId) : -1
       const start = current === -1 ? (delta === 1 ? -1 : 0) : current
-      const next =
-        (start + delta + searchMatches.length) % searchMatches.length
+      const next = (start + delta + searchMatches.length) % searchMatches.length
 
       actions.setState({ focusedNodeId: searchMatches[next] })
     },

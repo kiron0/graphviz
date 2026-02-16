@@ -94,7 +94,10 @@ function validateGraphText(
           message:
             "Weight must be plain number after target (e.g. `0 1 2.5 label`).",
         })
-      } else if (NUMBER_TOKEN_RE.test(third) && !Number.isFinite(thirdAsNumber)) {
+      } else if (
+        NUMBER_TOKEN_RE.test(third) &&
+        !Number.isFinite(thirdAsNumber)
+      ) {
         issues.push({
           line: lineNo,
           message: "Edge weight must be a finite number.",

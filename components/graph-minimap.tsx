@@ -101,7 +101,7 @@ export function GraphMinimap({
   return (
     <div
       className={cn(
-        "border-border bg-background/90 pointer-events-none absolute right-3 bottom-3 z-30 rounded-lg border shadow-sm",
+        "border-border bg-background/90 pointer-events-none absolute right-3 bottom-3 z-30 rounded-lg border",
         className
       )}
       aria-hidden="true"

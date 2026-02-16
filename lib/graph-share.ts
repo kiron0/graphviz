@@ -2,12 +2,7 @@ import type { GraphState } from "./graph-store"
 
 export type ShareableGraphState = Pick<
   GraphState,
-  | "nodes"
-  | "edges"
-  | "direction"
-  | "indexMode"
-  | "config"
-  | "customLabels"
+  "nodes" | "edges" | "direction" | "indexMode" | "config" | "customLabels"
 > & {
   showMinimap?: boolean
 }
