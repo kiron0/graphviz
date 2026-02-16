@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check, Code2, Copy, Download } from "lucide-react"
+import { Check, Code2, Download, Share2 } from "lucide-react"
 
 import {
   buildShareUrl,
@@ -335,7 +335,7 @@ export function GraphActions() {
         {shareStatus === "copied" ? (
           <Check className="h-4 w-4" />
         ) : (
-          <Copy className="h-4 w-4" />
+          <Share2 className="h-4 w-4" />
         )}
         {shareStatus === "copied"
           ? "Copied"

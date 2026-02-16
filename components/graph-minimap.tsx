@@ -9,6 +9,7 @@ const MAP_WIDTH = 170
 const MAP_HEIGHT = 120
 const COMPACT_MAP_WIDTH = 120
 const COMPACT_MAP_HEIGHT = 86
+const MINIMAP_RADIUS = 10
 
 export function GraphMinimap({
   className,
@@ -17,6 +18,7 @@ export function GraphMinimap({
   className?: string
   compact?: boolean
 }) {
+  const clipId = React.useId()
   const { nodes, edges, canvasSize, focusedNodeId, showMinimap } =
     useGraphStore()
   const mapWidth = compact ? COMPACT_MAP_WIDTH : MAP_WIDTH
@@ -99,58 +101,86 @@ export function GraphMinimap({
   return (
     <div
       className={cn(
-        "bg-background border-border pointer-events-none absolute right-3 bottom-3 z-30 border",
+        "border-border bg-background/90 pointer-events-none absolute right-3 bottom-3 z-30 rounded-lg border shadow-sm",
         className
       )}
       aria-hidden="true"
     >
       <svg
+        className="block"
         width={mapWidth}
         height={mapHeight}
         viewBox={`0 0 ${mapWidth} ${mapHeight}`}
       >
-        <rect
-          x={0}
-          y={0}
-          width={mapWidth}
-          height={mapHeight}
-          fill="currentColor"
-          className="text-background"
-        />
-        {model.drawEdges &&
-          model.edges.map((edge) => (
-            <line
-              key={edge.key}
-              x1={edge.x1}
-              y1={edge.y1}
-              x2={edge.x2}
-              y2={edge.y2}
-              stroke="currentColor"
-              className="text-foreground/35"
-              strokeWidth={0.8}
+        <defs>
+          <clipPath id={clipId}>
+            <rect
+              x={1}
+              y={1}
+              width={mapWidth - 2}
+              height={mapHeight - 2}
+              rx={MINIMAP_RADIUS}
+            />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#${clipId})`}>
+          <rect
+            x={1}
+            y={1}
+            width={mapWidth - 2}
+            height={mapHeight - 2}
+            rx={MINIMAP_RADIUS}
+            fill="currentColor"
+            className="text-background"
+          />
+          {model.drawEdges &&
+            model.edges.map((edge) => (
+              <line
+                key={edge.key}
+                x1={edge.x1}
+                y1={edge.y1}
+                x2={edge.x2}
+                y2={edge.y2}
+                stroke="currentColor"
+                className="text-foreground/35"
+                strokeWidth={0.8}
+              />
+            ))}
+          {model.nodes.map((node) => (
+            <circle
+              key={node.id}
+              cx={node.x}
+              cy={node.y}
+              r={focusedNodeId === node.id ? 2.4 : 1.7}
+              fill="currentColor"
+              className={
+                focusedNodeId === node.id
+                  ? "text-primary"
+                  : "text-foreground/80"
+              }
             />
           ))}
-        {model.nodes.map((node) => (
-          <circle
-            key={node.id}
-            cx={node.x}
-            cy={node.y}
-            r={focusedNodeId === node.id ? 2.4 : 1.7}
-            fill="currentColor"
-            className={
-              focusedNodeId === node.id ? "text-primary" : "text-foreground/80"
-            }
+          <rect
+            x={model.viewX}
+            y={model.viewY}
+            width={model.viewW}
+            height={model.viewH}
+            fill="none"
+            stroke="currentColor"
+            className="text-foreground"
+            strokeWidth={1.1}
           />
-        ))}
+        </g>
         <rect
-          x={model.viewX}
-          y={model.viewY}
-          width={model.viewW}
-          height={model.viewH}
+          x={0.5}
+          y={0.5}
+          width={mapWidth - 1}
+          height={mapHeight - 1}
+          rx={MINIMAP_RADIUS}
           fill="none"
           stroke="currentColor"
-          className="text-foreground"
-          strokeWidth={1.1}
+          className="text-border"
+          strokeWidth={1}
         />
       </svg>
     </div>
