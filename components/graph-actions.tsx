@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Check, Code2, Download, Share2 } from "lucide-react"
+import { Check, Code2, Download, FileJson, Share2, Upload } from "lucide-react"
 
 import {
   buildShareUrl,
@@ -9,7 +9,20 @@ import {
   type ShareableGraphState,
 } from "@/lib/graph-share"
 import { useGraphStore } from "@/lib/graph-store"
+import {
+  type GraphConfig,
+  type GraphDirection,
+  type GraphEdge,
+  type GraphNode,
+  type IndexMode,
+} from "@/lib/graph-types"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
+import { DialogHelper } from "@/components/dialog-helper"
+
+import { AlertDialogHelper } from "./alert-dialog-helper"
 
 function computeBounds(nodes: { x: number; y: number }[], padding: number) {
   if (nodes.length === 0) return { minX: 0, minY: 0, w: 600, h: 500 }
@@ -49,6 +62,201 @@ function escapeXml(input: string) {
     .replace(/'/g, "&apos;")
 }
 
+const HEX_COLOR_RE = /^#[\da-fA-F]{6}$/
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value)
+}
+
+function validateImportedState(
+  value: unknown
+): { ok: true; data: ShareableGraphState } | { ok: false; error: string } {
+  if (!isPlainObject(value)) {
+    return { ok: false, error: "Root JSON must be an object." }
+  }
+
+  const {
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    showMinimap,
+  } = value
+
+  if (!Array.isArray(nodes)) {
+    return { ok: false, error: "`nodes` must be an array." }
+  }
+  if (!Array.isArray(edges)) {
+    return { ok: false, error: "`edges` must be an array." }
+  }
+  if (direction !== "directed" && direction !== "undirected") {
+    return {
+      ok: false,
+      error: "`direction` must be `directed` or `undirected`.",
+    }
+  }
+  if (
+    indexMode !== "0-index" &&
+    indexMode !== "1-index" &&
+    indexMode !== "custom"
+  ) {
+    return {
+      ok: false,
+      error: "`indexMode` must be `0-index`, `1-index`, or `custom`.",
+    }
+  }
+  if (!isPlainObject(config)) {
+    return { ok: false, error: "`config` must be an object." }
+  }
+  if (!isPlainObject(customLabels)) {
+    return { ok: false, error: "`customLabels` must be an object." }
+  }
+  if (showMinimap !== undefined && typeof showMinimap !== "boolean") {
+    return { ok: false, error: "`showMinimap` must be boolean if provided." }
+  }
+
+  const parsedNodes: GraphNode[] = []
+  const idSet = new Set<string>()
+  for (let i = 0; i < nodes.length; i++) {
+    const n = nodes[i]
+    if (!isPlainObject(n)) {
+      return { ok: false, error: `nodes[${i}] must be an object.` }
+    }
+    const { id, label, x, y, vx, vy, fixed } = n
+    if (typeof id !== "string" || !id.trim()) {
+      return { ok: false, error: `nodes[${i}].id must be a non-empty string.` }
+    }
+    if (idSet.has(id)) {
+      return { ok: false, error: `Duplicate node id: ${id}` }
+    }
+    if (typeof label !== "string") {
+      return { ok: false, error: `nodes[${i}].label must be a string.` }
+    }
+    if (
+      ![x, y, vx, vy].every(
+        (num) => typeof num === "number" && Number.isFinite(num)
+      )
+    ) {
+      return { ok: false, error: `nodes[${i}] has invalid numeric fields.` }
+    }
+    if (typeof fixed !== "boolean") {
+      return { ok: false, error: `nodes[${i}].fixed must be boolean.` }
+    }
+    idSet.add(id)
+    parsedNodes.push({
+      id,
+      label,
+      x: Number(x),
+      y: Number(y),
+      vx: Number(vx),
+      vy: Number(vy),
+      fixed,
+    })
+  }
+
+  const parsedEdges: GraphEdge[] = []
+  for (let i = 0; i < edges.length; i++) {
+    const e = edges[i]
+    if (!isPlainObject(e)) {
+      return { ok: false, error: `edges[${i}] must be an object.` }
+    }
+    const { source, target, weight, label } = e
+    if (typeof source !== "string" || typeof target !== "string") {
+      return { ok: false, error: `edges[${i}] source/target must be strings.` }
+    }
+    if (!idSet.has(source) || !idSet.has(target)) {
+      return {
+        ok: false,
+        error: `edges[${i}] references unknown node id(s): ${source}, ${target}.`,
+      }
+    }
+    if (
+      weight !== undefined &&
+      (typeof weight !== "number" || !Number.isFinite(weight))
+    ) {
+      return { ok: false, error: `edges[${i}].weight must be a finite number.` }
+    }
+    if (label !== undefined && typeof label !== "string") {
+      return {
+        ok: false,
+        error: `edges[${i}].label must be a string if provided.`,
+      }
+    }
+    parsedEdges.push({
+      source,
+      target,
+      ...(weight !== undefined ? { weight } : {}),
+      ...(label !== undefined ? { label } : {}),
+    })
+  }
+
+  for (const [key, val] of Object.entries(customLabels)) {
+    if (typeof val !== "string") {
+      return { ok: false, error: `customLabels.${key} must be a string.` }
+    }
+  }
+
+  const cfg = config as Record<string, unknown>
+  const radius = cfg.nodeRadius
+  const edgeLen = cfg.edgeIdealLength
+  const nodeBackground = cfg.nodeBackground
+  const nodeColor = cfg.nodeColor
+  const edgeColor = cfg.edgeColor
+  const labelColor = cfg.labelColor
+
+  if (
+    typeof radius !== "number" ||
+    !Number.isFinite(radius) ||
+    typeof edgeLen !== "number" ||
+    !Number.isFinite(edgeLen)
+  ) {
+    return {
+      ok: false,
+      error:
+        "`config.nodeRadius` and `config.edgeIdealLength` must be finite numbers.",
+    }
+  }
+
+  const colors = {
+    nodeBackground,
+    nodeColor,
+    edgeColor,
+    labelColor,
+  }
+  for (const [name, val] of Object.entries(colors)) {
+    if (typeof val !== "string" || !HEX_COLOR_RE.test(val)) {
+      return {
+        ok: false,
+        error: `config.${name} must be HEX color like #1a2b3c.`,
+      }
+    }
+  }
+
+  const parsedConfig: GraphConfig = {
+    nodeRadius: Math.min(60, Math.max(10, Math.round(radius))),
+    edgeIdealLength: Math.min(300, Math.max(30, Math.round(edgeLen))),
+    nodeBackground: String(nodeBackground),
+    nodeColor: String(nodeColor),
+    edgeColor: String(edgeColor),
+    labelColor: String(labelColor),
+  }
+
+  return {
+    ok: true,
+    data: {
+      nodes: parsedNodes,
+      edges: parsedEdges,
+      direction: direction as GraphDirection,
+      indexMode: indexMode as IndexMode,
+      config: parsedConfig,
+      customLabels: customLabels as Record<string, string>,
+      showMinimap: showMinimap as boolean | undefined,
+    },
+  }
+}
+
 export function GraphActions() {
   const {
     nodes,
@@ -58,10 +266,16 @@ export function GraphActions() {
     config,
     customLabels,
     showMinimap,
+    actions,
   } = useGraphStore()
   const [shareStatus, setShareStatus] = React.useState<
     "idle" | "copied" | "error"
   >("idle")
+  const [importOpen, setImportOpen] = React.useState(false)
+  const [importText, setImportText] = React.useState("")
+  const [importError, setImportError] = React.useState<string | null>(null)
+  const [isDragOverImport, setIsDragOverImport] = React.useState(false)
+  const importFileInputRef = React.useRef<HTMLInputElement | null>(null)
 
   const resolveColor = React.useCallback((color: string) => {
     if (typeof window === "undefined") return color
@@ -74,6 +288,24 @@ export function GraphActions() {
     }
     return color
   }, [])
+
+  const normalizeToHex = React.useCallback(
+    (inputColor: string) => {
+      const resolved = resolveColor(inputColor)
+      const canvas = document.createElement("canvas")
+      canvas.width = 1
+      canvas.height = 1
+      const ctx = canvas.getContext("2d", { willReadFrequently: true })
+      if (!ctx) return resolved
+      ctx.fillStyle = "#000000"
+      ctx.fillStyle = resolved
+      ctx.fillRect(0, 0, 1, 1)
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+      const toHex = (n: number) => n.toString(16).padStart(2, "0")
+      return `#${toHex(r)}${toHex(g)}${toHex(b)}`
+    },
+    [resolveColor]
+  )
 
   const handleDownloadPNG = React.useCallback(() => {
     if (nodes.length === 0) return
@@ -289,6 +521,7 @@ export function GraphActions() {
   }, [])
 
   const handleCopyShareLink = React.useCallback(async () => {
+    if (isEmpty) return
     try {
       const payload: ShareableGraphState = {
         nodes,
@@ -317,6 +550,132 @@ export function GraphActions() {
     copyText,
   ])
 
+  const handleExportJSON = React.useCallback(() => {
+    if (isEmpty) return
+    const payload: ShareableGraphState = {
+      nodes,
+      edges,
+      direction,
+      indexMode,
+      config: {
+        ...config,
+        nodeBackground: normalizeToHex(config.nodeBackground),
+        nodeColor: normalizeToHex(config.nodeColor),
+        edgeColor: normalizeToHex(config.edgeColor),
+        labelColor: normalizeToHex(config.labelColor),
+      },
+      customLabels,
+      showMinimap,
+    }
+    const json = JSON.stringify(payload, null, 2)
+    const blob = new Blob([json], { type: "application/json" })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement("a")
+    link.href = url
+    link.download = "graph.json"
+    link.click()
+    URL.revokeObjectURL(url)
+  }, [
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    showMinimap,
+    normalizeToHex,
+  ])
+
+  const loadImportFile = React.useCallback(async (file: File) => {
+    const looksLikeJson =
+      file.type === "application/json" ||
+      file.name.toLowerCase().endsWith(".json")
+    if (!looksLikeJson) {
+      setImportError("Please drop/select a valid .json file.")
+      return
+    }
+    try {
+      const text = await file.text()
+      setImportText(text)
+      setImportError(null)
+    } catch {
+      setImportError("Failed to read JSON file.")
+    }
+  }, [])
+
+  const handleImportFile = React.useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (!file) return
+      await loadImportFile(file)
+      e.target.value = ""
+    },
+    [loadImportFile]
+  )
+
+  const handleImportDragOver = React.useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      e.stopPropagation()
+      if (!isDragOverImport) setIsDragOverImport(true)
+    },
+    [isDragOverImport]
+  )
+
+  const handleImportDragLeave = React.useCallback(
+    (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setIsDragOverImport(false)
+    },
+    []
+  )
+
+  const handleImportDrop = React.useCallback(
+    async (e: React.DragEvent<HTMLDivElement>) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setIsDragOverImport(false)
+      const file = e.dataTransfer.files?.[0]
+      if (!file) return
+      await loadImportFile(file)
+    },
+    [loadImportFile]
+  )
+
+  const handleImportJSON = React.useCallback(() => {
+    setImportError(null)
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(importText)
+    } catch {
+      setImportError("Invalid JSON format.")
+      return
+    }
+
+    const validated = validateImportedState(parsed)
+    if (!validated.ok) {
+      setImportError(validated.error)
+      return
+    }
+
+    const data = validated.data
+    actions.setState(
+      {
+        nodes: data.nodes,
+        edges: data.edges,
+        direction: data.direction,
+        indexMode: data.indexMode,
+        config: data.config,
+        customLabels: data.customLabels,
+        showMinimap: data.showMinimap ?? true,
+      },
+      { recordHistory: true }
+    )
+    setImportOpen(false)
+    setImportText("")
+  }, [importText, actions])
+
   React.useEffect(() => {
     if (shareStatus === "idle") return
     const timer = setTimeout(() => setShareStatus("idle"), 2000)
@@ -331,6 +690,7 @@ export function GraphActions() {
         variant="secondary"
         className="flex-1 sm:col-span-2"
         onClick={handleCopyShareLink}
+        disabled={isEmpty}
       >
         {shareStatus === "copied" ? (
           <Check className="h-4 w-4" />
@@ -361,6 +721,96 @@ export function GraphActions() {
         <Code2 className="h-4 w-4" />
         SVG
       </Button>
+      <AlertDialogHelper
+        title="Export JSON"
+        description="Export graph as JSON. This will download a file to your computer."
+        func={handleExportJSON}
+        disabled={isEmpty}
+        trigger={
+          <Button variant="secondary" disabled={isEmpty} className="w-full">
+            <FileJson className="h-4 w-4" />
+            Export
+          </Button>
+        }
+      />
+      <DialogHelper
+        title="Import JSON"
+        description="Paste graph JSON or upload a .json file. Config colors must be HEX format (#RRGGBB). This will import the graph into the current session."
+        open={importOpen}
+        setOpen={(open) => {
+          setImportOpen(open)
+          if (!open) {
+            setImportError(null)
+            setIsDragOverImport(false)
+          }
+        }}
+        className="max-w-4xl"
+        trigger={
+          <Button variant="secondary" onClick={() => setImportOpen(true)}>
+            <Upload className="h-4 w-4" />
+            Import
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          <div
+            onDragOver={handleImportDragOver}
+            onDragEnter={handleImportDragOver}
+            onDragLeave={handleImportDragLeave}
+            onDrop={handleImportDrop}
+            onClick={() => importFileInputRef.current?.click()}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault()
+                importFileInputRef.current?.click()
+              }
+            }}
+            tabIndex={0}
+            role="button"
+            className={cn(
+              "focus-visible:ring-primary flex h-32 cursor-pointer items-center justify-center rounded-md border border-dashed px-3 py-2 text-xs outline-none focus-visible:ring-2",
+              isDragOverImport
+                ? "border-primary bg-primary/10"
+                : "border-border bg-muted/40"
+            )}
+          >
+            Drag and drop a `.json` file here, or click to browse
+          </div>
+          <Input
+            ref={importFileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportFile}
+            className="hidden"
+          />
+          <Textarea
+            value={importText}
+            onChange={(e) => {
+              setImportText(e.target.value)
+              if (importError) setImportError(null)
+            }}
+            placeholder="Paste JSON here..."
+            className="h-56 resize-none"
+          />
+          {importError && (
+            <div className="text-destructive text-xs">{importError}</div>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setImportOpen(false)
+                setImportError(null)
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleImportJSON} disabled={!importText.trim()}>
+              Import
+            </Button>
+          </div>
+        </div>
+      </DialogHelper>
       <span className="sr-only" aria-live="polite">
         {shareStatus === "copied"
           ? "Share link copied"

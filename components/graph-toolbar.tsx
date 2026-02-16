@@ -3,8 +3,8 @@
 import { Redo2, Trash2, Undo2 } from "lucide-react"
 
 import { useGraphStore } from "@/lib/graph-store"
-import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import type { InteractionMode } from "@/lib/graph-types"
+import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"

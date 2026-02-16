@@ -3,6 +3,7 @@
 import * as React from "react"
 import { CircleHelp } from "lucide-react"
 
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DialogHelper } from "@/components/dialog-helper"
 
@@ -25,7 +26,13 @@ function isEditableTarget(target: EventTarget | null) {
   )
 }
 
-export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
+export function ShortcutHelpDialog({
+  compact = false,
+  className,
+}: {
+  compact?: boolean
+  className?: string
+}) {
   const [open, setOpen] = React.useState(false)
 
   React.useEffect(() => {
@@ -49,11 +56,20 @@ export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
       setOpen={setOpen}
       trigger={
         compact ? (
-          <Button variant="ghost" size="icon" aria-label="Show shortcuts help">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Show shortcuts help"
+            className={className}
+          >
             <CircleHelp className="h-5 w-5" />
           </Button>
         ) : (
-          <Button variant="secondary" size="default" className="gap-2">
+          <Button
+            variant="secondary"
+            size="default"
+            className={cn("gap-2", className)}
+          >
             <CircleHelp className="h-4 w-4" />
             Help
           </Button>

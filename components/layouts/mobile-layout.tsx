@@ -222,7 +222,7 @@ export function MobileLayout({
           </div>
           <div className="space-y-2">
             <div className="text-sm font-medium">Help</div>
-            <ShortcutHelpDialog />
+            <ShortcutHelpDialog className="w-full" />
           </div>
         </div>
       </DialogHelper>
