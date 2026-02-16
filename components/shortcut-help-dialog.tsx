@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { CircleHelp } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -13,11 +14,39 @@ function Key({ children }: { children: string }) {
   )
 }
 
+function isEditableTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) return false
+  const tag = target.tagName
+  return (
+    target.isContentEditable ||
+    tag === "INPUT" ||
+    tag === "TEXTAREA" ||
+    tag === "SELECT"
+  )
+}
+
 export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
+  const [open, setOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (isEditableTarget(e.target)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      const isQuestionMark = e.key === "?" || (e.key === "/" && e.shiftKey)
+      if (!isQuestionMark) return
+      e.preventDefault()
+      setOpen(true)
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [])
+
   return (
     <DialogHelper
       title="Shortcuts & Interactions"
       description="Keyboard shortcuts, search navigation, and canvas interactions."
+      open={open}
+      setOpen={setOpen}
       trigger={
         compact ? (
           <Button variant="ghost" size="icon" aria-label="Show shortcuts help">
@@ -47,6 +76,9 @@ export function ShortcutHelpDialog({ compact = false }: { compact?: boolean }) {
             </div>
             <div>
               <Key>Shift + Ctrl/Cmd + S</Key> Copy share link
+            </div>
+            <div>
+              <Key>Shift + /</Key> Open shortcuts dialog
             </div>
             <div>
               <Key>V</Key> <Key>D</Key> <Key>E</Key> <Key>X</Key> <Key>C</Key>{" "}
