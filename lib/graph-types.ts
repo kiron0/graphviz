@@ -29,8 +29,8 @@ export interface GraphConfig {
 }
 
 export const DEFAULT_CONFIG: GraphConfig = {
-  nodeRadius: 25,
-  edgeIdealLength: 100,
+  nodeRadius: 19,
+  edgeIdealLength: 140,
   nodeBackground: "var(--background)",
   nodeColor: "var(--foreground)",
   edgeColor: "var(--foreground)",

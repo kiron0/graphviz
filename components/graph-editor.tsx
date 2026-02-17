@@ -42,17 +42,17 @@ function seedDefaultGraph() {
     { id: "7", label: "7", x: 110, y: 300, vx: 0, vy: 0, fixed: false },
   ]
   const edges = [
-    { source: "0", target: "1", weight: 2, label: "a" },
-    { source: "1", target: "2", weight: 3, label: "b" },
-    { source: "2", target: "3", weight: 1, label: "c" },
-    { source: "3", target: "4", weight: 4, label: "d" },
-    { source: "4", target: "5", weight: 2, label: "e" },
-    { source: "5", target: "6", weight: 5, label: "f" },
-    { source: "6", target: "7", weight: 2, label: "g" },
-    { source: "7", target: "0", weight: 3, label: "h" },
-    { source: "0", target: "4", weight: 6, label: "x" },
-    { source: "1", target: "5", weight: 2, label: "y" },
-    { source: "2", target: "6", weight: 4, label: "z" },
+    { source: "0", target: "1" },
+    { source: "1", target: "2" },
+    { source: "2", target: "3" },
+    { source: "3", target: "4" },
+    { source: "4", target: "5" },
+    { source: "5", target: "6" },
+    { source: "6", target: "7" },
+    { source: "7", target: "0" },
+    { source: "0", target: "4" },
+    { source: "1", target: "5" },
+    { source: "2", target: "6" },
   ]
   graphStore.setState({ nodes, edges })
 }
