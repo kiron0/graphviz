@@ -5,11 +5,9 @@ import * as React from "react"
 import { useGraphStore } from "@/lib/graph-store"
 import type { InteractionMode } from "@/lib/graph-types"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ColorPicker } from "@/components/color-picker"
-
-const DEBOUNCE_MS = 400
+import { NumberCounter } from "@/components/number-counter"
 
 const MODE_INFO: Record<
   InteractionMode,
@@ -109,52 +107,17 @@ function ConfigPanel() {
     [actions]
   )
 
-  const [localRadius, setLocalRadius] = React.useState(config.nodeRadius)
-  const radiusTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  React.useEffect(() => {
-    setLocalRadius(config.nodeRadius)
-  }, [config.nodeRadius])
-
-  const handleRadiusChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value
-    const num = parseInt(raw, 10)
-    const clamped =
-      raw === "" || isNaN(num) ? 25 : Math.min(60, Math.max(10, num))
-    setLocalRadius(clamped)
-
-    if (radiusTimer.current) clearTimeout(radiusTimer.current)
-    radiusTimer.current = setTimeout(() => {
-      actions.setState({ config: { ...config, nodeRadius: clamped } })
-    }, DEBOUNCE_MS)
+  const handleRadiusChange = (nextValue: number) => {
+    const clamped = Math.min(60, Math.max(10, nextValue))
+    if (clamped === config.nodeRadius) return
+    actions.setState({ config: { ...config, nodeRadius: clamped } })
   }
 
-  const [localEdgeLen, setLocalEdgeLen] = React.useState(config.edgeIdealLength)
-  const edgeLenTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  React.useEffect(() => {
-    setLocalEdgeLen(config.edgeIdealLength)
-  }, [config.edgeIdealLength])
-
-  const handleEdgeLenChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const raw = e.target.value
-    const num = parseInt(raw, 10)
-    const clamped =
-      raw === "" || isNaN(num) ? 100 : Math.min(300, Math.max(30, num))
-    setLocalEdgeLen(clamped)
-
-    if (edgeLenTimer.current) clearTimeout(edgeLenTimer.current)
-    edgeLenTimer.current = setTimeout(() => {
-      actions.setState({ config: { ...config, edgeIdealLength: clamped } })
-    }, DEBOUNCE_MS)
+  const handleEdgeLenChange = (nextValue: number) => {
+    const clamped = Math.min(300, Math.max(30, nextValue))
+    if (clamped === config.edgeIdealLength) return
+    actions.setState({ config: { ...config, edgeIdealLength: clamped } })
   }
-
-  React.useEffect(() => {
-    return () => {
-      if (radiusTimer.current) clearTimeout(radiusTimer.current)
-      if (edgeLenTimer.current) clearTimeout(edgeLenTimer.current)
-    }
-  }, [])
 
   return (
     <div className="flex flex-col gap-4">
@@ -162,26 +125,26 @@ function ConfigPanel() {
         <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
           Node Radius
         </Label>
-        <Input
-          type="number"
-          min={10}
-          max={60}
-          value={localRadius}
+        <NumberCounter
+          value={config.nodeRadius}
           onChange={handleRadiusChange}
-          className="h-9 w-20 min-w-20 text-xs"
+          min={10}
+          max={50}
+          step={1}
+          className="justify-self-end"
         />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
         <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
           Edge Length
         </Label>
-        <Input
-          type="number"
+        <NumberCounter
+          value={config.edgeIdealLength}
+          onChange={handleEdgeLenChange}
           min={30}
           max={300}
-          value={localEdgeLen}
-          onChange={handleEdgeLenChange}
-          className="h-9 w-20 min-w-20 text-xs"
+          step={5}
+          className="justify-self-end"
         />
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
