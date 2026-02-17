@@ -72,7 +72,6 @@ export function GraphEditor() {
       indexMode: state.indexMode,
       config: state.config,
       customLabels: state.customLabels,
-      showMinimap: state.showMinimap,
     }
     const encoded = encodeGraphStateForShare(payload)
     const shareUrl = buildShareUrl(window.location.href, encoded)
@@ -104,7 +103,6 @@ export function GraphEditor() {
         indexMode: state.indexMode,
         config: state.config,
         customLabels: state.customLabels,
-        showMinimap: state.showMinimap,
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
     }
@@ -120,7 +118,6 @@ export function GraphEditor() {
         graphStore.setState({
           ...shared,
           config: { ...DEFAULT_CONFIG, ...shared.config },
-          showMinimap: shared.showMinimap ?? true,
           mode: "force",
         })
         restored = true
@@ -132,7 +129,6 @@ export function GraphEditor() {
             graphStore.setState({
               ...parsed,
               config: { ...DEFAULT_CONFIG, ...parsed.config },
-              showMinimap: parsed.showMinimap ?? true,
               mode: "force",
             })
             restored = true
@@ -185,13 +181,6 @@ export function GraphEditor() {
       if (hasMeta && e.shiftKey && key === "s") {
         e.preventDefault()
         void copyShareLink()
-        return
-      }
-
-      if (!hasMeta && !e.altKey && key === "m") {
-        e.preventDefault()
-        const state = graphStore.getState()
-        graphStore.setState({ showMinimap: !state.showMinimap })
         return
       }
 

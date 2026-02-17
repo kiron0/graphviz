@@ -19,7 +19,6 @@ export interface GraphState {
   config: GraphConfig
   customLabels: Record<string, string>
   canvasSize: { width: number; height: number }
-  showMinimap: boolean
   searchQuery: string
   searchMatches: string[]
   focusedNodeId: string | null
@@ -146,7 +145,6 @@ function createGraphStore() {
     config: { ...DEFAULT_CONFIG },
     customLabels: {},
     canvasSize: { width: 600, height: 500 },
-    showMinimap: true,
     searchQuery: "",
     searchMatches: [],
     focusedNodeId: null,
@@ -660,7 +658,6 @@ function createGraphStore() {
       edges: [],
       customLabels: {},
       config: { ...DEFAULT_CONFIG },
-      showMinimap: true,
     }
     emit()
   }

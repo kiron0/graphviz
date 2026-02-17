@@ -82,7 +82,6 @@ function validateImportedState(
     indexMode,
     config,
     customLabels,
-    showMinimap,
   } = value
 
   if (!Array.isArray(nodes)) {
@@ -113,10 +112,6 @@ function validateImportedState(
   if (!isPlainObject(customLabels)) {
     return { ok: false, error: "`customLabels` must be an object." }
   }
-  if (showMinimap !== undefined && typeof showMinimap !== "boolean") {
-    return { ok: false, error: "`showMinimap` must be boolean if provided." }
-  }
-
   const parsedNodes: GraphNode[] = []
   const idSet = new Set<string>()
   for (let i = 0; i < nodes.length; i++) {
@@ -252,7 +247,6 @@ function validateImportedState(
       indexMode: indexMode as IndexMode,
       config: parsedConfig,
       customLabels: customLabels as Record<string, string>,
-      showMinimap: showMinimap as boolean | undefined,
     },
   }
 }
@@ -265,7 +259,6 @@ export function GraphActions() {
     indexMode,
     config,
     customLabels,
-    showMinimap,
     actions,
   } = useGraphStore()
   const [shareStatus, setShareStatus] = React.useState<
@@ -530,7 +523,6 @@ export function GraphActions() {
         indexMode,
         config,
         customLabels,
-        showMinimap,
       }
       const encoded = encodeGraphStateForShare(payload)
       const shareUrl = buildShareUrl(window.location.href, encoded)
@@ -546,7 +538,6 @@ export function GraphActions() {
     indexMode,
     config,
     customLabels,
-    showMinimap,
     copyText,
   ])
 
@@ -565,7 +556,6 @@ export function GraphActions() {
         labelColor: normalizeToHex(config.labelColor),
       },
       customLabels,
-      showMinimap,
     }
     const json = JSON.stringify(payload, null, 2)
     const blob = new Blob([json], { type: "application/json" })
@@ -582,7 +572,6 @@ export function GraphActions() {
     indexMode,
     config,
     customLabels,
-    showMinimap,
     normalizeToHex,
   ])
 
@@ -668,7 +657,6 @@ export function GraphActions() {
         indexMode: data.indexMode,
         config: data.config,
         customLabels: data.customLabels,
-        showMinimap: data.showMinimap ?? true,
       },
       { recordHistory: true }
     )

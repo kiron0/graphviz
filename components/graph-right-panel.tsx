@@ -75,17 +75,11 @@ interface CommandItem {
 }
 
 function ConfigPanel() {
-  const { config, actions, nodes, showMinimap } = useGraphStore()
+  const { config, actions, nodes } = useGraphStore()
   const isPerformanceMode = nodes.length >= 500
 
   const commands: CommandItem[] = React.useMemo(
     () => [
-      {
-        name: "Show minimap",
-        description: "Show the minimap in the graph.",
-        command: () => actions.setState({ showMinimap: !showMinimap }),
-        valueLabel: showMinimap ? "On" : "Off",
-      },
       {
         name: "Fix all nodes",
         description: "Fix all nodes in the graph.",
@@ -112,7 +106,7 @@ function ConfigPanel() {
         command: () => actions.arrangeGrid(),
       },
     ],
-    [actions, showMinimap]
+    [actions]
   )
 
   const [localRadius, setLocalRadius] = React.useState(config.nodeRadius)

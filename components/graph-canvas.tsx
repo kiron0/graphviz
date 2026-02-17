@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/graph-empty-state"
-import { GraphMinimap } from "@/components/graph-minimap"
 
 type PendingDelete =
   | {
@@ -835,10 +834,6 @@ export function GraphCanvas() {
         force or config mode, space toggles fixed state. In edit mode, Enter
         starts label editing.
       </p>
-      <GraphMinimap
-        compact={!!isMobile}
-        className="top-3 right-3 bottom-auto"
-      />
       <GraphEmptyState />
       {editingNode !== null && (
         <div

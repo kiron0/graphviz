@@ -88,9 +88,6 @@ export function ShortcutHelpDialog({
               <Key>Shift + Ctrl/Cmd + Z</Key> Redo
             </div>
             <div>
-              <Key>M</Key> Toggle minimap
-            </div>
-            <div>
               <Key>Shift + Ctrl/Cmd + S</Key> Copy share link
             </div>
             <div>
@@ -149,7 +146,6 @@ export function ShortcutHelpDialog({
             <div>Desktop: toolbar search field</div>
             <div>Tablet: right sheet Search section</div>
             <div>Mobile: Graph Options Search section</div>
-            <div>Config mode: you can also toggle minimap via button.</div>
             <div>Export panel: Share Link button copies URL too.</div>
             <div>Performance mode auto-enables at 500+ nodes.</div>
           </div>

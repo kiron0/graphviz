@@ -3,9 +3,7 @@ import type { GraphState } from "./graph-store"
 export type ShareableGraphState = Pick<
   GraphState,
   "nodes" | "edges" | "direction" | "indexMode" | "config" | "customLabels"
-> & {
-  showMinimap?: boolean
-}
+>
 
 const SHARE_PARAM = "graph"
 
@@ -55,9 +53,7 @@ export function isShareableGraphState(
     !!candidate.config &&
     typeof candidate.config === "object" &&
     !!candidate.customLabels &&
-    typeof candidate.customLabels === "object" &&
-    (candidate.showMinimap === undefined ||
-      typeof candidate.showMinimap === "boolean")
+    typeof candidate.customLabels === "object"
   )
 }
 
