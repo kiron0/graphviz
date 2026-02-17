@@ -279,7 +279,7 @@ function createGraphStore() {
   ) {
     const idx = state.nodes.findIndex((n) => n.id === id)
     if (idx >= 0) {
-      const margin = state.config.nodeRadius
+      const margin = state.config.nodeRadius + 10
       const maxX = Math.max(margin, state.canvasSize.width - margin)
       const maxY = Math.max(margin, state.canvasSize.height - margin)
       const clampedX = Math.max(margin, Math.min(x, maxX))

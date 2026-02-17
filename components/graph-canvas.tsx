@@ -41,6 +41,110 @@ type EdgeSegment = {
 }
 
 const PERFORMANCE_NODE_THRESHOLD = 500
+const CANVAS_PADDING = 20
+const CURVE_OFFSET = 50
+
+function edgePairKey(source: string, target: string): string {
+  return source < target ? `${source}:${target}` : `${target}:${source}`
+}
+
+function buildParallelPairs(edges: GraphEdge[]): Set<string> {
+  const counts = new Map<string, number>()
+  for (const e of edges) {
+    const key = edgePairKey(e.source, e.target)
+    counts.set(key, (counts.get(key) || 0) + 1)
+  }
+  const result = new Set<string>()
+  for (const [key, count] of counts) {
+    if (count > 1) result.add(key)
+  }
+  return result
+}
+
+/**
+ * Compute perpendicular offset for an edge caused by nearby non-endpoint nodes.
+ * Uses a smooth parabolic influence: peaks at threshold/2, zero at the edge
+ * line itself (so the edge snaps straight when a node crosses through).
+ */
+function computeProximityBend(
+  sx: number,
+  sy: number,
+  edx: number,
+  edy: number,
+  dist: number,
+  perpX: number,
+  perpY: number,
+  sim: ForceSimulation,
+  sourceId: string,
+  targetId: string,
+  nodeRadius: number
+): number {
+  const threshold = nodeRadius * 3.5
+  const maxBend = nodeRadius * 2
+  let offset = 0
+
+  for (let ni = 0; ni < sim.count; ni++) {
+    const nid = sim.nodeIds[ni]
+    if (nid === sourceId || nid === targetId) continue
+
+    const dnx = sim.x[ni] - sx
+    const dny = sim.y[ni] - sy
+
+    // Projection parameter along edge direction
+    const t = (dnx * edx + dny * edy) / (dist * dist)
+    if (t < 0.05 || t > 0.95) continue
+
+    // Signed perpendicular distance (positive = left of edge direction)
+    const signedDist = perpX * dnx + perpY * dny
+    const absDist = Math.abs(signedDist)
+
+    if (absDist < threshold) {
+      const ratio = absDist / threshold
+      const influence = 4 * ratio * (1 - ratio) // smooth parabola: 0 at edge, peak at mid
+      const pushDir = signedDist > 0 ? -1 : 1 // push away from node
+      offset += pushDir * influence * maxBend
+    }
+  }
+
+  return offset
+}
+
+function pointToBezierDist(
+  px: number,
+  py: number,
+  x0: number,
+  y0: number,
+  cpx: number,
+  cpy: number,
+  x1: number,
+  y1: number
+): number {
+  let minDist = Infinity
+  let prevX = x0,
+    prevY = y0
+  for (let i = 1; i <= 8; i++) {
+    const t = i / 8
+    const u = 1 - t
+    const bx = u * u * x0 + 2 * u * t * cpx + t * t * x1
+    const by = u * u * y0 + 2 * u * t * cpy + t * t * y1
+    const dx = bx - prevX,
+      dy = by - prevY
+    const lenSq = dx * dx + dy * dy
+    if (lenSq > 0) {
+      const proj = Math.max(
+        0,
+        Math.min(1, ((px - prevX) * dx + (py - prevY) * dy) / lenSq)
+      )
+      const cx = prevX + proj * dx,
+        cy = prevY + proj * dy
+      const d = Math.sqrt((px - cx) ** 2 + (py - cy) ** 2)
+      if (d < minDist) minDist = d
+    }
+    prevX = bx
+    prevY = by
+  }
+  return minDist
+}
 
 function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   const label = edge.label?.trim()
@@ -119,6 +223,10 @@ function drawGraphToCanvas(
   const shouldRenderAllNodeLabels = !isPerf
 
   // ── Edges ──
+  const parallelPairs = buildParallelPairs(edges)
+
+  const useProximityBend = !isPerf && n > 2
+
   for (const edge of edges) {
     const si = sim.indexOfId(edge.source)
     const ti = sim.indexOfId(edge.target)
@@ -128,24 +236,71 @@ function drawGraphToCanvas(
       sy = sim.y[si],
       tx = sim.x[ti],
       ty = sim.y[ti]
+    const edx = tx - sx,
+      edy = ty - sy
+    const dist = Math.sqrt(edx * edx + edy * edy) || 1
+
+    const isParallel = parallelPairs.has(edgePairKey(edge.source, edge.target))
+    const parallelAmt = isParallel
+      ? Math.min(CURVE_OFFSET, Math.max(15, dist * 0.3))
+      : 0
+
+    const perpX = -edy / dist
+    const perpY = edx / dist
+
+    const proximityAmt = useProximityBend
+      ? computeProximityBend(
+          sx,
+          sy,
+          edx,
+          edy,
+          dist,
+          perpX,
+          perpY,
+          sim,
+          edge.source,
+          edge.target,
+          config.nodeRadius
+        )
+      : 0
+
+    const totalOffset = parallelAmt + proximityAmt
+    const midX = (sx + tx) / 2
+    const midY = (sy + ty) / 2
+    const cpx = midX + perpX * totalOffset
+    const cpy = midY + perpY * totalOffset
+    const isCurved = Math.abs(totalOffset) > 0.5
 
     ctx.beginPath()
     ctx.strokeStyle = colors.edgeColor
     ctx.lineWidth = 1.5
     ctx.moveTo(sx, sy)
-    ctx.lineTo(tx, ty)
+    if (!isCurved) {
+      ctx.lineTo(tx, ty)
+    } else {
+      ctx.quadraticCurveTo(cpx, cpy, tx, ty)
+    }
     ctx.stroke()
 
     if (direction === "directed") {
-      const angle = Math.atan2(ty - sy, tx - sx)
       const arrowLen = 12
-      const edx = tx - sx,
-        edy = ty - sy
-      const dist = Math.sqrt(edx * edx + edy * edy)
       const r = config.nodeRadius
-      const ratio = dist > 0 ? (dist - r) / dist : 0
-      const ax = sx + edx * ratio,
+      let angle: number, ax: number, ay: number
+
+      if (!isCurved) {
+        angle = Math.atan2(edy, edx)
+        const ratio = dist > 0 ? (dist - r) / dist : 0
+        ax = sx + edx * ratio
         ay = sy + edy * ratio
+      } else {
+        const tangentX = tx - cpx
+        const tangentY = ty - cpy
+        const tangentDist =
+          Math.sqrt(tangentX * tangentX + tangentY * tangentY) || 1
+        angle = Math.atan2(tangentY, tangentX)
+        ax = tx - (tangentX / tangentDist) * r
+        ay = ty - (tangentY / tangentDist) * r
+      }
 
       ctx.beginPath()
       ctx.fillStyle = colors.edgeColor
@@ -165,15 +320,14 @@ function drawGraphToCanvas(
     if (shouldRenderEdgeMeta) {
       const metaText = getEdgeMetaText(edge)
       if (metaText) {
-        const midX = (sx + tx) / 2,
-          midY = (sy + ty) / 2
-        const edx = tx - sx,
-          edy = ty - sy
-        const len = Math.hypot(edx, edy) || 1
-        const nx = -edy / len,
-          ny = edx / len
-        const textX = midX + nx * 10,
-          textY = midY + ny * 10
+        let textX: number, textY: number
+        if (!isCurved) {
+          textX = midX + perpX * 10
+          textY = midY + perpY * 10
+        } else {
+          textX = (sx + 2 * cpx + tx) / 4
+          textY = (sy + 2 * cpy + ty) / 4
+        }
 
         ctx.font = "11px sans-serif"
         const tw = ctx.measureText(metaText).width
@@ -341,7 +495,7 @@ export function GraphCanvas() {
     sim.syncEdges(initState.edges)
     sim.setCenter(canvasSize.width / 2, canvasSize.height / 2)
     sim.setIdealLength(initState.config.edgeIdealLength)
-    sim.boundaryMargin = initState.config.nodeRadius
+    sim.boundaryMargin = initState.config.nodeRadius + CANVAS_PADDING
     sim.reheat(1.0)
 
     let running = true
@@ -375,7 +529,7 @@ export function GraphCanvas() {
 
       sim.setCenter(current.canvasSize.width / 2, current.canvasSize.height / 2)
       sim.setIdealLength(current.config.edgeIdealLength)
-      sim.boundaryMargin = current.config.nodeRadius
+      sim.boundaryMargin = current.config.nodeRadius + CANVAS_PADDING
 
       const active = sim.tick()
 
@@ -533,48 +687,79 @@ export function GraphCanvas() {
     (x: number, y: number): GraphEdge | null => {
       const edgeHitDist = isMobile ? 16 : 8
 
-      if (physicsRunningRef.current) {
-        const sim = simRef.current
-        const currentEdges = actions.getState().edges
-        for (const edge of currentEdges) {
-          const si = sim.indexOfId(edge.source)
-          const ti = sim.indexOfId(edge.target)
-          if (si < 0 || ti < 0) continue
-          const sx = sim.x[si], sy = sim.y[si]
-          const tx = sim.x[ti], ty = sim.y[ti]
-          const dx = tx - sx
-          const dy = ty - sy
+      const sim = simRef.current
+      const currentEdges = physicsRunningRef.current
+        ? actions.getState().edges
+        : edges
+      const pp = buildParallelPairs(currentEdges)
+      const useProx = sim.count > 2
+
+      for (const edge of currentEdges) {
+        const si = sim.indexOfId(edge.source)
+        const ti = sim.indexOfId(edge.target)
+        if (si < 0 || ti < 0) continue
+        const sx = sim.x[si],
+          sy = sim.y[si]
+        const tx = sim.x[ti],
+          ty = sim.y[ti]
+        const dx = tx - sx,
+          dy = ty - sy
+        const eDist = Math.sqrt(dx * dx + dy * dy) || 1
+        const perpX = -dy / eDist,
+          perpY = dx / eDist
+
+        const isP = pp.has(edgePairKey(edge.source, edge.target))
+        const parallelAmt = isP
+          ? Math.min(CURVE_OFFSET, Math.max(15, eDist * 0.3))
+          : 0
+        const proxAmt = useProx
+          ? computeProximityBend(
+              sx,
+              sy,
+              dx,
+              dy,
+              eDist,
+              perpX,
+              perpY,
+              sim,
+              edge.source,
+              edge.target,
+              config.nodeRadius
+            )
+          : 0
+        const totalOffset = parallelAmt + proxAmt
+        const isCurved = Math.abs(totalOffset) > 0.5
+
+        let dist: number
+        if (!isCurved) {
           const lenSq = dx * dx + dy * dy
           if (lenSq === 0) continue
-          const t = Math.max(0, Math.min(1, ((x - sx) * dx + (y - sy) * dy) / lenSq))
-          const projX = sx + t * dx
-          const projY = sy + t * dy
-          const dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2)
-          if (dist < edgeHitDist) return edge
+          const t = Math.max(
+            0,
+            Math.min(1, ((x - sx) * dx + (y - sy) * dy) / lenSq)
+          )
+          const projX = sx + t * dx,
+            projY = sy + t * dy
+          dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2)
+        } else {
+          const mx = (sx + tx) / 2,
+            my = (sy + ty) / 2
+          dist = pointToBezierDist(
+            x,
+            y,
+            sx,
+            sy,
+            mx + perpX * totalOffset,
+            my + perpY * totalOffset,
+            tx,
+            ty
+          )
         }
-        return null
-      }
-
-      for (const { edge, src, tgt } of edgeSegments) {
-        const dx = tgt.x - src.x
-        const dy = tgt.y - src.y
-        const lenSq = dx * dx + dy * dy
-        if (lenSq === 0) continue
-
-        const t = Math.max(
-          0,
-          Math.min(1, ((x - src.x) * dx + (y - src.y) * dy) / lenSq)
-        )
-        const projX = src.x + t * dx
-        const projY = src.y + t * dy
-        const dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2)
-        if (dist < edgeHitDist) {
-          return edge
-        }
+        if (dist < edgeHitDist) return edge
       }
       return null
     },
-    [edgeSegments, isMobile, actions]
+    [edgeSegments, edges, isMobile, actions, config.nodeRadius]
   )
 
   const queueNodeDelete = React.useCallback(
@@ -765,7 +950,7 @@ export function GraphCanvas() {
           const sim = simRef.current
           const idx = sim.indexOfId(dragging)
           if (idx >= 0) {
-            const margin = config.nodeRadius
+            const margin = config.nodeRadius + CANVAS_PADDING
             const state = actions.getState()
             const maxX = Math.max(margin, state.canvasSize.width - margin)
             const maxY = Math.max(margin, state.canvasSize.height - margin)
@@ -793,7 +978,7 @@ export function GraphCanvas() {
             const idx = sim.indexOfId(dragging)
             if (idx >= 0) {
               if (didDrag.current) {
-                const margin = config.nodeRadius
+                const margin = config.nodeRadius + CANVAS_PADDING
                 const state = actions.getState()
                 const maxX = Math.max(margin, state.canvasSize.width - margin)
                 const maxY = Math.max(margin, state.canvasSize.height - margin)
