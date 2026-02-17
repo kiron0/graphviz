@@ -2,9 +2,14 @@
 
 import * as React from "react"
 
-import { simulateForces } from "@/lib/force-simulation"
+import { ForceSimulation } from "@/lib/force-simulation"
 import { useGraphStore } from "@/lib/graph-store"
-import type { GraphEdge, GraphNode } from "@/lib/graph-types"
+import type {
+  GraphConfig,
+  GraphDirection,
+  GraphEdge,
+  GraphNode,
+} from "@/lib/graph-types"
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -47,10 +52,192 @@ function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   return ""
 }
 
+interface ResolvedColors {
+  nodeBackground: string
+  nodeColor: string
+  edgeColor: string
+  labelColor: string
+  focusColor: string
+}
+
+function resolveCanvasColors(
+  canvas: HTMLCanvasElement,
+  config: GraphConfig
+): ResolvedColors {
+  const cs = getComputedStyle(canvas)
+  const resolve = (color: string): string => {
+    if (color.startsWith("var(")) {
+      const varName = color.match(/var\(([^)]+)\)/)?.[1]
+      if (varName) {
+        const val = cs.getPropertyValue(varName).trim()
+        return val || color
+      }
+    }
+    return color
+  }
+  return {
+    nodeBackground: resolve(config.nodeBackground),
+    nodeColor: resolve(config.nodeColor),
+    edgeColor: resolve(config.edgeColor),
+    labelColor: resolve(config.labelColor),
+    focusColor: resolve("var(--primary)"),
+  }
+}
+
+function drawGraphToCanvas(
+  canvas: HTMLCanvasElement,
+  sim: ForceSimulation,
+  edges: GraphEdge[],
+  direction: GraphDirection,
+  config: GraphConfig,
+  colors: ResolvedColors,
+  highlightedIds: Set<string>,
+  focusedNodeId: string | null,
+  draggingId: string | null,
+  dragStartFixedVal: boolean | null,
+  width: number,
+  height: number
+): void {
+  const ctx = canvas.getContext("2d")
+  if (!ctx) return
+
+  const dpr = window.devicePixelRatio || 1
+  const targetW = Math.round(width * dpr)
+  const targetH = Math.round(height * dpr)
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW
+    canvas.height = targetH
+    canvas.style.width = `${width}px`
+    canvas.style.height = `${height}px`
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, width, height)
+
+  const n = sim.count
+  const isPerf = n >= PERFORMANCE_NODE_THRESHOLD
+  const shouldRenderEdgeMeta = !isPerf
+  const shouldRenderAllNodeLabels = !isPerf
+
+  // ── Edges ──
+  for (const edge of edges) {
+    const si = sim.indexOfId(edge.source)
+    const ti = sim.indexOfId(edge.target)
+    if (si < 0 || ti < 0) continue
+
+    const sx = sim.x[si],
+      sy = sim.y[si],
+      tx = sim.x[ti],
+      ty = sim.y[ti]
+
+    ctx.beginPath()
+    ctx.strokeStyle = colors.edgeColor
+    ctx.lineWidth = 1.5
+    ctx.moveTo(sx, sy)
+    ctx.lineTo(tx, ty)
+    ctx.stroke()
+
+    if (direction === "directed") {
+      const angle = Math.atan2(ty - sy, tx - sx)
+      const arrowLen = 12
+      const edx = tx - sx,
+        edy = ty - sy
+      const dist = Math.sqrt(edx * edx + edy * edy)
+      const r = config.nodeRadius
+      const ratio = dist > 0 ? (dist - r) / dist : 0
+      const ax = sx + edx * ratio,
+        ay = sy + edy * ratio
+
+      ctx.beginPath()
+      ctx.fillStyle = colors.edgeColor
+      ctx.moveTo(ax, ay)
+      ctx.lineTo(
+        ax - arrowLen * Math.cos(angle - Math.PI / 7),
+        ay - arrowLen * Math.sin(angle - Math.PI / 7)
+      )
+      ctx.lineTo(
+        ax - arrowLen * Math.cos(angle + Math.PI / 7),
+        ay - arrowLen * Math.sin(angle + Math.PI / 7)
+      )
+      ctx.closePath()
+      ctx.fill()
+    }
+
+    if (shouldRenderEdgeMeta) {
+      const metaText = getEdgeMetaText(edge)
+      if (metaText) {
+        const midX = (sx + tx) / 2,
+          midY = (sy + ty) / 2
+        const edx = tx - sx,
+          edy = ty - sy
+        const len = Math.hypot(edx, edy) || 1
+        const nx = -edy / len,
+          ny = edx / len
+        const textX = midX + nx * 10,
+          textY = midY + ny * 10
+
+        ctx.font = "11px sans-serif"
+        const tw = ctx.measureText(metaText).width
+        const padX = 4,
+          padY = 2
+        ctx.fillStyle = colors.nodeBackground
+        ctx.fillRect(
+          textX - tw / 2 - padX,
+          textY - 8 - padY,
+          tw + padX * 2,
+          12 + padY * 2
+        )
+        ctx.fillStyle = colors.labelColor
+        ctx.textAlign = "center"
+        ctx.textBaseline = "middle"
+        ctx.fillText(metaText, textX, textY)
+      }
+    }
+  }
+
+  // ── Nodes ──
+  for (let i = 0; i < n; i++) {
+    const id = sim.nodeIds[i]
+    const px = sim.x[i],
+      py = sim.y[i]
+    const isHighlighted = highlightedIds.has(id)
+    const isFocused = focusedNodeId === id
+
+    if (isHighlighted) {
+      ctx.beginPath()
+      ctx.arc(px, py, config.nodeRadius + 5, 0, Math.PI * 2)
+      ctx.strokeStyle = isFocused ? colors.focusColor : colors.edgeColor
+      ctx.lineWidth = isFocused ? 3 : 2
+      ctx.stroke()
+    }
+
+    ctx.beginPath()
+    ctx.arc(px, py, config.nodeRadius, 0, Math.PI * 2)
+    ctx.fillStyle = colors.nodeBackground
+    ctx.fill()
+    ctx.strokeStyle = isFocused ? colors.focusColor : colors.nodeColor
+    const isFixed = sim.fixed[i] === 1
+    const isTempPinned = draggingId === id && dragStartFixedVal === false
+    const baseLineWidth = isFixed && !isTempPinned ? 6 : 2
+    ctx.lineWidth = isFocused ? Math.max(4, baseLineWidth) : baseLineWidth
+    ctx.stroke()
+
+    if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
+      ctx.fillStyle = colors.labelColor
+      ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+      ctx.textAlign = "center"
+      ctx.textBaseline = "middle"
+      ctx.fillText(sim.nodeLabels[i], px, py)
+    }
+  }
+}
+
 export function GraphCanvas() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const animFrameRef = React.useRef<number>(0)
+  const simRef = React.useRef(new ForceSimulation())
+  const physicsRunningRef = React.useRef(false)
+  const draggingIdRef = React.useRef<string | null>(null)
   const {
     nodes,
     edges,
@@ -145,169 +332,132 @@ export function GraphCanvas() {
     if (mode !== "force" && mode !== "config") return
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return
 
+    const canvas = canvasRef.current
+    if (!canvas) return
+
+    const sim = simRef.current
+    const initState = actions.getState()
+    sim.syncNodes(initState.nodes)
+    sim.syncEdges(initState.edges)
+    sim.setCenter(canvasSize.width / 2, canvasSize.height / 2)
+    sim.setIdealLength(initState.config.edgeIdealLength)
+    sim.boundaryMargin = initState.config.nodeRadius
+    sim.reheat(1.0)
+
     let running = true
-    let frameCount = 0
-    const updateEveryNFrames = isPerformanceMode ? 2 : 1
+    let lastNodesRef = initState.nodes
+    let lastEdgesRef = initState.edges
+    let didSyncBack = false
+    let cachedColors: ResolvedColors | null = null
+    let cachedColorKey = ""
+    let colorCheckCounter = 0
+
+    physicsRunningRef.current = true
+
     const step = () => {
       if (!running) return
-      frameCount += 1
-      if (frameCount % updateEveryNFrames === 0) {
-        const state = actions.getState()
-        if (state.nodes.length > 0) {
-          const cx = canvasSize.width / 2
-          const cy = canvasSize.height / 2
-          const updated = simulateForces(
-            state.nodes,
-            state.edges,
-            cx,
-            cy,
-            state.config.edgeIdealLength
+
+      const current = actions.getState()
+
+      // Detect structural changes from store and merge into simulation
+      if (current.nodes !== lastNodesRef) {
+        sim.mergeSyncNodes(current.nodes)
+        lastNodesRef = current.nodes
+        if (sim.alpha < 0.1) sim.reheat(0.5)
+        didSyncBack = false
+      }
+      if (current.edges !== lastEdgesRef) {
+        sim.syncEdges(current.edges)
+        lastEdgesRef = current.edges
+        if (sim.alpha < 0.1) sim.reheat(0.3)
+        didSyncBack = false
+      }
+
+      sim.setCenter(current.canvasSize.width / 2, current.canvasSize.height / 2)
+      sim.setIdealLength(current.config.edgeIdealLength)
+      sim.boundaryMargin = current.config.nodeRadius
+
+      const active = sim.tick()
+
+      // Resolve colors (cached – only recompute when config or theme changes)
+      colorCheckCounter++
+      const ck = `${current.config.nodeBackground}|${current.config.nodeColor}|${current.config.edgeColor}|${current.config.labelColor}`
+      if (ck !== cachedColorKey || colorCheckCounter % 60 === 0) {
+        cachedColors = resolveCanvasColors(canvas, current.config)
+        cachedColorKey = ck
+      }
+
+      if (active || !didSyncBack) {
+        if (cachedColors) {
+          drawGraphToCanvas(
+            canvas,
+            sim,
+            current.edges,
+            current.direction,
+            current.config,
+            cachedColors,
+            new Set(current.searchMatches),
+            current.focusedNodeId,
+            draggingIdRef.current,
+            dragStartFixed.current,
+            current.canvasSize.width,
+            current.canvasSize.height
           )
+        }
+
+        if (!active && !didSyncBack) {
+          const updated = sim.writeBack(current.nodes)
           actions.setNodes(updated, { recordHistory: false })
+          lastNodesRef = actions.getState().nodes
+          didSyncBack = true
         }
       }
+
       animFrameRef.current = requestAnimationFrame(step)
     }
+
     animFrameRef.current = requestAnimationFrame(step)
     return () => {
       running = false
       cancelAnimationFrame(animFrameRef.current)
+      // Sync final positions back to store on cleanup
+      const current = actions.getState()
+      if (!didSyncBack && sim.count > 0) {
+        const updated = sim.writeBack(current.nodes)
+        actions.setNodes(updated, { recordHistory: false })
+      }
+      physicsRunningRef.current = false
     }
-  }, [mode, actions, canvasSize, isPerformanceMode])
+  }, [mode, actions, canvasSize])
 
   React.useEffect(() => {
+    if (physicsRunningRef.current) return
     const canvas = canvasRef.current
     if (!canvas) return
     if (canvasSize.width <= 0 || canvasSize.height <= 0) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
 
-    const dpr = window.devicePixelRatio || 1
-    canvas.width = canvasSize.width * dpr
-    canvas.height = canvasSize.height * dpr
-    canvas.style.width = `${canvasSize.width}px`
-    canvas.style.height = `${canvasSize.height}px`
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    const sim = simRef.current
+    sim.syncNodes(nodes)
+    sim.syncEdges(edges)
 
-    ctx.clearRect(0, 0, canvasSize.width, canvasSize.height)
-
-    const computedStyle = getComputedStyle(canvas)
-    const resolveColor = (color: string) => {
-      if (color.startsWith("var(")) {
-        const varName = color.match(/var\(([^)]+)\)/)?.[1]
-        if (varName) {
-          const val = computedStyle.getPropertyValue(varName).trim()
-          return val || color
-        }
-      }
-      return color
-    }
-    const nodeBackground = resolveColor(config.nodeBackground)
-    const nodeColor = resolveColor(config.nodeColor)
-    const edgeColor = resolveColor(config.edgeColor)
-    const labelColor = resolveColor(config.labelColor)
-    const focusColor = resolveColor("var(--primary)")
-    const highlightedNodeIds = new Set(searchMatches)
-    const shouldRenderEdgeMeta = !isPerformanceMode
-    const shouldRenderAllNodeLabels = !isPerformanceMode
-
-    edgeSegments.forEach(({ edge, src, tgt }) => {
-      ctx.beginPath()
-      ctx.strokeStyle = edgeColor
-      ctx.lineWidth = 1.5
-      ctx.moveTo(src.x, src.y)
-      ctx.lineTo(tgt.x, tgt.y)
-      ctx.stroke()
-
-      if (direction === "directed") {
-        const angle = Math.atan2(tgt.y - src.y, tgt.x - src.x)
-        const arrowLen = 12
-        const dx = tgt.x - src.x
-        const dy = tgt.y - src.y
-        const dist = Math.sqrt(dx * dx + dy * dy)
-        const r = config.nodeRadius
-        const ratio = (dist - r) / dist
-        const ax = src.x + dx * ratio
-        const ay = src.y + dy * ratio
-
-        ctx.beginPath()
-        ctx.fillStyle = edgeColor
-        ctx.moveTo(ax, ay)
-        ctx.lineTo(
-          ax - arrowLen * Math.cos(angle - Math.PI / 7),
-          ay - arrowLen * Math.sin(angle - Math.PI / 7)
-        )
-        ctx.lineTo(
-          ax - arrowLen * Math.cos(angle + Math.PI / 7),
-          ay - arrowLen * Math.sin(angle + Math.PI / 7)
-        )
-        ctx.closePath()
-        ctx.fill()
-      }
-
-      const metaText = shouldRenderEdgeMeta ? getEdgeMetaText(edge) : ""
-      if (metaText) {
-        const midX = (src.x + tgt.x) / 2
-        const midY = (src.y + tgt.y) / 2
-        const dx = tgt.x - src.x
-        const dy = tgt.y - src.y
-        const length = Math.hypot(dx, dy) || 1
-        const normalX = -dy / length
-        const normalY = dx / length
-        const textX = midX + normalX * 10
-        const textY = midY + normalY * 10
-
-        ctx.font = "11px sans-serif"
-        const textWidth = ctx.measureText(metaText).width
-        const padX = 4
-        const padY = 2
-        ctx.fillStyle = nodeBackground
-        ctx.fillRect(
-          textX - textWidth / 2 - padX,
-          textY - 8 - padY,
-          textWidth + padX * 2,
-          12 + padY * 2
-        )
-        ctx.fillStyle = labelColor
-        ctx.textAlign = "center"
-        ctx.textBaseline = "middle"
-        ctx.fillText(metaText, textX, textY)
-      }
-    })
-
-    nodes.forEach((node) => {
-      const isHighlighted = highlightedNodeIds.has(node.id)
-      const isFocused = focusedNodeId === node.id
-      if (isHighlighted) {
-        ctx.beginPath()
-        ctx.arc(node.x, node.y, config.nodeRadius + 5, 0, Math.PI * 2)
-        ctx.strokeStyle = isFocused ? focusColor : edgeColor
-        ctx.lineWidth = isFocused ? 3 : 2
-        ctx.stroke()
-      }
-
-      ctx.beginPath()
-      ctx.arc(node.x, node.y, config.nodeRadius, 0, Math.PI * 2)
-      ctx.fillStyle = nodeBackground
-      ctx.fill()
-      ctx.strokeStyle = isFocused ? focusColor : nodeColor
-      const isTemporarilyPinnedForDrag =
-        dragging === node.id && dragStartFixed.current === false
-      const baseLineWidth = node.fixed && !isTemporarilyPinnedForDrag ? 6 : 2
-      ctx.lineWidth = isFocused ? Math.max(4, baseLineWidth) : baseLineWidth
-      ctx.stroke()
-
-      if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
-        ctx.fillStyle = labelColor
-        ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
-        ctx.textAlign = "center"
-        ctx.textBaseline = "middle"
-        ctx.fillText(node.label, node.x, node.y)
-      }
-    })
+    const colors = resolveCanvasColors(canvas, config)
+    drawGraphToCanvas(
+      canvas,
+      sim,
+      edges,
+      direction,
+      config,
+      colors,
+      new Set(searchMatches),
+      focusedNodeId,
+      dragging,
+      dragStartFixed.current,
+      canvasSize.width,
+      canvasSize.height
+    )
   }, [
     nodes,
-    edgeSegments,
+    edges,
     direction,
     config,
     canvasSize,
@@ -319,6 +469,26 @@ export function GraphCanvas() {
 
   const findNodeAt = React.useCallback(
     (x: number, y: number): GraphNode | null => {
+      if (physicsRunningRef.current) {
+        const sim = simRef.current
+        for (let i = sim.count - 1; i >= 0; i--) {
+          const dx = sim.x[i] - x
+          const dy = sim.y[i] - y
+          if (dx * dx + dy * dy <= hitRadius * hitRadius) {
+            return {
+              id: sim.nodeIds[i],
+              label: sim.nodeLabels[i],
+              x: sim.x[i],
+              y: sim.y[i],
+              vx: sim.vx[i],
+              vy: sim.vy[i],
+              fixed: sim.fixed[i] === 1,
+            }
+          }
+        }
+        return null
+      }
+
       if (isPerformanceMode) {
         const cellX = Math.floor(x / nodeSpatialIndex.cellSize)
         const cellY = Math.floor(y / nodeSpatialIndex.cellSize)
@@ -362,6 +532,29 @@ export function GraphCanvas() {
   const findEdgeAt = React.useCallback(
     (x: number, y: number): GraphEdge | null => {
       const edgeHitDist = isMobile ? 16 : 8
+
+      if (physicsRunningRef.current) {
+        const sim = simRef.current
+        const currentEdges = actions.getState().edges
+        for (const edge of currentEdges) {
+          const si = sim.indexOfId(edge.source)
+          const ti = sim.indexOfId(edge.target)
+          if (si < 0 || ti < 0) continue
+          const sx = sim.x[si], sy = sim.y[si]
+          const tx = sim.x[ti], ty = sim.y[ti]
+          const dx = tx - sx
+          const dy = ty - sy
+          const lenSq = dx * dx + dy * dy
+          if (lenSq === 0) continue
+          const t = Math.max(0, Math.min(1, ((x - sx) * dx + (y - sy) * dy) / lenSq))
+          const projX = sx + t * dx
+          const projY = sy + t * dy
+          const dist = Math.sqrt((x - projX) ** 2 + (y - projY) ** 2)
+          if (dist < edgeHitDist) return edge
+        }
+        return null
+      }
+
       for (const { edge, src, tgt } of edgeSegments) {
         const dx = tgt.x - src.x
         const dy = tgt.y - src.y
@@ -381,7 +574,7 @@ export function GraphCanvas() {
       }
       return null
     },
-    [edgeSegments, isMobile]
+    [edgeSegments, isMobile, actions]
   )
 
   const queueNodeDelete = React.useCallback(
@@ -493,8 +686,16 @@ export function GraphCanvas() {
       if (mode === "force" || mode === "config") {
         if (node) {
           setDragging(node.id)
+          draggingIdRef.current = node.id
           dragStartFixed.current = node.fixed
-          if (!node.fixed) {
+          if (physicsRunningRef.current) {
+            const sim = simRef.current
+            const idx = sim.indexOfId(node.id)
+            if (idx >= 0 && !sim.fixed[idx]) {
+              sim.setFixed(idx, true)
+            }
+            sim.reheat(0.3)
+          } else if (!node.fixed) {
             actions.setNodeFixed(node.id, true, { recordHistory: false })
           }
         }
@@ -560,25 +761,70 @@ export function GraphCanvas() {
       }
 
       if (dragging) {
-        actions.updateNodePosition(dragging, x, y, { recordHistory: false })
+        if (physicsRunningRef.current) {
+          const sim = simRef.current
+          const idx = sim.indexOfId(dragging)
+          if (idx >= 0) {
+            const margin = config.nodeRadius
+            const state = actions.getState()
+            const maxX = Math.max(margin, state.canvasSize.width - margin)
+            const maxY = Math.max(margin, state.canvasSize.height - margin)
+            sim.setPosition(
+              idx,
+              Math.max(margin, Math.min(x, maxX)),
+              Math.max(margin, Math.min(y, maxY))
+            )
+            sim.reheat(0.3)
+          }
+        } else {
+          actions.updateNodePosition(dragging, x, y, { recordHistory: false })
+        }
       }
     },
-    [dragging, actions]
+    [dragging, actions, config.nodeRadius]
   )
 
   const handlePointerUp = React.useCallback(
     (x: number, y: number) => {
       if (mode === "force" || mode === "config") {
         if (dragging) {
-          if (didDrag.current) {
-            actions.updateNodePosition(dragging, x, y)
-            const wasFixed = dragStartFixed.current ?? false
-            actions.setNodeFixed(dragging, wasFixed, { recordHistory: false })
+          if (physicsRunningRef.current) {
+            const sim = simRef.current
+            const idx = sim.indexOfId(dragging)
+            if (idx >= 0) {
+              if (didDrag.current) {
+                const margin = config.nodeRadius
+                const state = actions.getState()
+                const maxX = Math.max(margin, state.canvasSize.width - margin)
+                const maxY = Math.max(margin, state.canvasSize.height - margin)
+                sim.setPosition(
+                  idx,
+                  Math.max(margin, Math.min(x, maxX)),
+                  Math.max(margin, Math.min(y, maxY))
+                )
+                const wasFixed = dragStartFixed.current ?? false
+                sim.setFixed(idx, wasFixed)
+              } else {
+                const wasFixed = dragStartFixed.current ?? false
+                sim.setFixed(idx, !wasFixed)
+                actions.setNodeFixed(dragging, !wasFixed)
+              }
+            }
+            sim.reheat(0.3)
           } else {
-            const wasFixed = dragStartFixed.current ?? false
-            actions.setNodeFixed(dragging, !wasFixed)
+            if (didDrag.current) {
+              actions.updateNodePosition(dragging, x, y)
+              const wasFixed = dragStartFixed.current ?? false
+              actions.setNodeFixed(dragging, wasFixed, {
+                recordHistory: false,
+              })
+            } else {
+              const wasFixed = dragStartFixed.current ?? false
+              actions.setNodeFixed(dragging, !wasFixed)
+            }
           }
           dragStartFixed.current = null
+          draggingIdRef.current = null
           setDragging(null)
         }
       } else if (mode === "draw" && drawSource) {
@@ -591,7 +837,7 @@ export function GraphCanvas() {
         setDragging(null)
       }
     },
-    [mode, dragging, drawSource, actions, findNodeAt]
+    [mode, dragging, drawSource, actions, findNodeAt, config.nodeRadius]
   )
 
   const handleCanvasPointerDown = (
@@ -620,11 +866,20 @@ export function GraphCanvas() {
 
   const handleCanvasPointerCancel = () => {
     if (dragging && dragStartFixed.current !== null) {
-      actions.setNodeFixed(dragging, dragStartFixed.current, {
-        recordHistory: false,
-      })
+      if (physicsRunningRef.current) {
+        const sim = simRef.current
+        const idx = sim.indexOfId(dragging)
+        if (idx >= 0) {
+          sim.setFixed(idx, dragStartFixed.current)
+        }
+      } else {
+        actions.setNodeFixed(dragging, dragStartFixed.current, {
+          recordHistory: false,
+        })
+      }
     }
     dragStartFixed.current = null
+    draggingIdRef.current = null
     setDragging(null)
     setDrawSource(null)
   }
