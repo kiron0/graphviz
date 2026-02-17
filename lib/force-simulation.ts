@@ -105,11 +105,7 @@ function qtInsert(
   )
 }
 
-function qtMass(
-  cell: QTCell,
-  xs: Float64Array,
-  ys: Float64Array
-): void {
+function qtMass(cell: QTCell, xs: Float64Array, ys: Float64Array): void {
   if (cell.bodyIdx >= 0) {
     cell.cx = xs[cell.bodyIdx]
     cell.cy = ys[cell.bodyIdx]

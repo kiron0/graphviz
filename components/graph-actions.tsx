@@ -75,14 +75,7 @@ function validateImportedState(
     return { ok: false, error: "Root JSON must be an object." }
   }
 
-  const {
-    nodes,
-    edges,
-    direction,
-    indexMode,
-    config,
-    customLabels,
-  } = value
+  const { nodes, edges, direction, indexMode, config, customLabels } = value
 
   if (!Array.isArray(nodes)) {
     return { ok: false, error: "`nodes` must be an array." }
@@ -252,15 +245,8 @@ function validateImportedState(
 }
 
 export function GraphActions() {
-  const {
-    nodes,
-    edges,
-    direction,
-    indexMode,
-    config,
-    customLabels,
-    actions,
-  } = useGraphStore()
+  const { nodes, edges, direction, indexMode, config, customLabels, actions } =
+    useGraphStore()
   const [shareStatus, setShareStatus] = React.useState<
     "idle" | "copied" | "error"
   >("idle")
@@ -531,15 +517,7 @@ export function GraphActions() {
     } catch {
       setShareStatus("error")
     }
-  }, [
-    nodes,
-    edges,
-    direction,
-    indexMode,
-    config,
-    customLabels,
-    copyText,
-  ])
+  }, [nodes, edges, direction, indexMode, config, customLabels, copyText])
 
   const handleExportJSON = React.useCallback(() => {
     if (isEmpty) return
@@ -565,15 +543,7 @@ export function GraphActions() {
     link.download = "graph.json"
     link.click()
     URL.revokeObjectURL(url)
-  }, [
-    nodes,
-    edges,
-    direction,
-    indexMode,
-    config,
-    customLabels,
-    normalizeToHex,
-  ])
+  }, [nodes, edges, direction, indexMode, config, customLabels, normalizeToHex])
 
   const loadImportFile = React.useCallback(async (file: File) => {
     const looksLikeJson =

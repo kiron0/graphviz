@@ -48,7 +48,12 @@ function edgePairKey(source: string, target: string): string {
   return source < target ? `${source}:${target}` : `${target}:${source}`
 }
 
+let _ppEdgesRef: GraphEdge[] | null = null
+let _ppResult: Set<string> = new Set()
+
 function buildParallelPairs(edges: GraphEdge[]): Set<string> {
+  if (edges === _ppEdgesRef) return _ppResult
+  _ppEdgesRef = edges
   const counts = new Map<string, number>()
   for (const e of edges) {
     const key = edgePairKey(e.source, e.target)
@@ -58,6 +63,7 @@ function buildParallelPairs(edges: GraphEdge[]): Set<string> {
   for (const [key, count] of counts) {
     if (count > 1) result.add(key)
   }
+  _ppResult = result
   return result
 }
 
@@ -164,11 +170,18 @@ interface ResolvedColors {
   focusColor: string
 }
 
+let _csDecl: CSSStyleDeclaration | null = null
+let _csCanvas: HTMLCanvasElement | null = null
+
 function resolveCanvasColors(
   canvas: HTMLCanvasElement,
   config: GraphConfig
 ): ResolvedColors {
-  const cs = getComputedStyle(canvas)
+  if (_csCanvas !== canvas) {
+    _csDecl = getComputedStyle(canvas)
+    _csCanvas = canvas
+  }
+  const cs = _csDecl!
   const resolve = (color: string): string => {
     if (color.startsWith("var(")) {
       const varName = color.match(/var\(([^)]+)\)/)?.[1]
@@ -405,6 +418,19 @@ export function GraphCanvas() {
   } = useGraphStore()
   const isMobile = useIsMobile()
 
+  const [themeKey, setThemeKey] = React.useState("")
+  React.useEffect(() => {
+    setThemeKey(document.documentElement.className)
+    const obs = new MutationObserver(() =>
+      setThemeKey(document.documentElement.className)
+    )
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
+    return () => obs.disconnect()
+  }, [])
+
   const [dragging, setDragging] = React.useState<string | null>(null)
   const [drawSource, setDrawSource] = React.useState<string | null>(null)
   const [editingNode, setEditingNode] = React.useState<string | null>(null)
@@ -501,30 +527,57 @@ export function GraphCanvas() {
     let running = true
     let lastNodesRef = initState.nodes
     let lastEdgesRef = initState.edges
+    let lastLayoutVer = actions.getLayoutVersion()
     let didSyncBack = false
-    let cachedColors: ResolvedColors | null = null
-    let cachedColorKey = ""
-    let colorCheckCounter = 0
+    let cachedColors: ResolvedColors | null = resolveCanvasColors(
+      canvas,
+      initState.config
+    )
+
+    let drawnDirection = initState.direction
+    let drawnConfig = initState.config
+    let drawnSearchRef = initState.searchMatches
+    let drawnFocus = initState.focusedNodeId
+    let drawnDragging: string | null = null
+    let drawnTheme = document.documentElement.className
+    let idleFrames = 0
+    let searchSetRef = initState.searchMatches
+    let searchSet = new Set<string>(initState.searchMatches)
 
     physicsRunningRef.current = true
 
     const step = () => {
       if (!running) return
 
-      const current = actions.getState()
+      if (idleFrames > 120 && idleFrames % 8 !== 0) {
+        idleFrames++
+        animFrameRef.current = requestAnimationFrame(step)
+        return
+      }
 
-      // Detect structural changes from store and merge into simulation
-      if (current.nodes !== lastNodesRef) {
+      const current = actions.getState()
+      const currentLayoutVer = actions.getLayoutVersion()
+
+      if (currentLayoutVer !== lastLayoutVer) {
+        sim.syncNodes(current.nodes)
+        lastNodesRef = current.nodes
+        lastLayoutVer = currentLayoutVer
+        sim.reheat(1.0)
+        didSyncBack = false
+        idleFrames = 0
+      } else if (current.nodes !== lastNodesRef) {
         sim.mergeSyncNodes(current.nodes)
         lastNodesRef = current.nodes
         if (sim.alpha < 0.1) sim.reheat(0.5)
         didSyncBack = false
+        idleFrames = 0
       }
       if (current.edges !== lastEdgesRef) {
         sim.syncEdges(current.edges)
         lastEdgesRef = current.edges
         if (sim.alpha < 0.1) sim.reheat(0.3)
         didSyncBack = false
+        idleFrames = 0
       }
 
       sim.setCenter(current.canvasSize.width / 2, current.canvasSize.height / 2)
@@ -533,31 +586,49 @@ export function GraphCanvas() {
 
       const active = sim.tick()
 
-      // Resolve colors (cached – only recompute when config or theme changes)
-      colorCheckCounter++
-      const ck = `${current.config.nodeBackground}|${current.config.nodeColor}|${current.config.edgeColor}|${current.config.labelColor}`
-      if (ck !== cachedColorKey || colorCheckCounter % 60 === 0) {
+      const themeNow = document.documentElement.className
+      const visualChanged =
+        current.direction !== drawnDirection ||
+        current.config !== drawnConfig ||
+        current.searchMatches !== drawnSearchRef ||
+        current.focusedNodeId !== drawnFocus ||
+        draggingIdRef.current !== drawnDragging ||
+        themeNow !== drawnTheme
+
+      if (visualChanged) {
         cachedColors = resolveCanvasColors(canvas, current.config)
-        cachedColorKey = ck
+        idleFrames = 0
+      }
+      if (active) idleFrames = 0
+
+      const needsDraw = active || !didSyncBack || visualChanged
+
+      if (current.searchMatches !== searchSetRef) {
+        searchSet = new Set<string>(current.searchMatches)
+        searchSetRef = current.searchMatches
       }
 
-      if (active || !didSyncBack) {
-        if (cachedColors) {
-          drawGraphToCanvas(
-            canvas,
-            sim,
-            current.edges,
-            current.direction,
-            current.config,
-            cachedColors,
-            new Set(current.searchMatches),
-            current.focusedNodeId,
-            draggingIdRef.current,
-            dragStartFixed.current,
-            current.canvasSize.width,
-            current.canvasSize.height
-          )
-        }
+      if (needsDraw && cachedColors) {
+        drawGraphToCanvas(
+          canvas,
+          sim,
+          current.edges,
+          current.direction,
+          current.config,
+          cachedColors,
+          searchSet,
+          current.focusedNodeId,
+          draggingIdRef.current,
+          dragStartFixed.current,
+          current.canvasSize.width,
+          current.canvasSize.height
+        )
+        drawnDirection = current.direction
+        drawnConfig = current.config
+        drawnSearchRef = current.searchMatches
+        drawnFocus = current.focusedNodeId
+        drawnDragging = draggingIdRef.current
+        drawnTheme = themeNow
 
         if (!active && !didSyncBack) {
           const updated = sim.writeBack(current.nodes)
@@ -565,6 +636,8 @@ export function GraphCanvas() {
           lastNodesRef = actions.getState().nodes
           didSyncBack = true
         }
+      } else {
+        idleFrames++
       }
 
       animFrameRef.current = requestAnimationFrame(step)
@@ -574,7 +647,6 @@ export function GraphCanvas() {
     return () => {
       running = false
       cancelAnimationFrame(animFrameRef.current)
-      // Sync final positions back to store on cleanup
       const current = actions.getState()
       if (!didSyncBack && sim.count > 0) {
         const updated = sim.writeBack(current.nodes)
@@ -619,6 +691,7 @@ export function GraphCanvas() {
     searchMatches,
     focusedNodeId,
     isPerformanceMode,
+    themeKey,
   ])
 
   const findNodeAt = React.useCallback(

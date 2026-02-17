@@ -144,7 +144,7 @@ function createGraphStore() {
     mode: "force",
     config: { ...DEFAULT_CONFIG },
     customLabels: {},
-    canvasSize: { width: 600, height: 500 },
+    canvasSize: { width: 0, height: 0 },
     searchQuery: "",
     searchMatches: [],
     focusedNodeId: null,
@@ -153,6 +153,7 @@ function createGraphStore() {
   const listeners = new Set<Listener>()
   const past: GraphSnapshot[] = []
   const future: GraphSnapshot[] = []
+  let layoutVersion = 0
 
   function emit() {
     state = syncSearchState(state)
@@ -161,6 +162,10 @@ function createGraphStore() {
 
   function getState() {
     return state
+  }
+
+  function getLayoutVersion() {
+    return layoutVersion
   }
 
   function snapshotFromState(source: GraphState = state): GraphSnapshot {
@@ -390,6 +395,7 @@ function createGraphStore() {
 
     pushHistory()
     state = { ...state, nodes: newNodes }
+    layoutVersion++
     emit()
   }
 
@@ -419,6 +425,7 @@ function createGraphStore() {
 
     pushHistory()
     state = { ...state, nodes: newNodes }
+    layoutVersion++
     emit()
   }
 
@@ -501,6 +508,7 @@ function createGraphStore() {
 
     pushHistory()
     state = { ...state, nodes: newNodes }
+    layoutVersion++
     emit()
   }
 
@@ -690,6 +698,7 @@ function createGraphStore() {
 
   return {
     getState,
+    getLayoutVersion,
     subscribe,
     setState,
     setNodes,

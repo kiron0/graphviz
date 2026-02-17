@@ -53,6 +53,7 @@ function seedDefaultGraph() {
     { source: "0", target: "4" },
     { source: "1", target: "5" },
     { source: "2", target: "6" },
+    { source: "3", target: "7" },
   ]
   graphStore.setState({ nodes, edges })
 }
