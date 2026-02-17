@@ -124,7 +124,18 @@ export function GraphCanvas() {
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect
-        actions.setCanvasSize(Math.floor(width), Math.floor(height))
+        const nextWidth = Math.floor(width)
+        const nextHeight = Math.floor(height)
+        if (nextWidth <= 0 || nextHeight <= 0) {
+          continue
+        }
+
+        const current = actions.getState().canvasSize
+        if (current.width === nextWidth && current.height === nextHeight) {
+          continue
+        }
+
+        actions.setCanvasSize(nextWidth, nextHeight)
       }
     })
     observer.observe(container)
@@ -133,6 +144,7 @@ export function GraphCanvas() {
 
   React.useEffect(() => {
     if (mode !== "force" && mode !== "config") return
+    if (canvasSize.width <= 0 || canvasSize.height <= 0) return
 
     let running = true
     let frameCount = 0
@@ -167,6 +179,7 @@ export function GraphCanvas() {
   React.useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas) return
+    if (canvasSize.width <= 0 || canvasSize.height <= 0) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
 
