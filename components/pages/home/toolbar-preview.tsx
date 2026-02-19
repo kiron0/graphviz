@@ -27,8 +27,8 @@ const modes = [
 export function ToolbarPreview() {
   return (
     <section className="px-6 py-24">
-      <ScrollReveal className="mx-auto max-w-4xl">
-        <h2 className="text-primary/70 font-display mb-3 text-center text-sm font-medium tracking-widest uppercase">
+      <ScrollReveal className="relative z-10 mx-auto max-w-4xl">
+        <h2 className="text-primary/70 mb-3 text-center text-sm font-medium tracking-widest uppercase">
           Toolbar
         </h2>
         <p className="text-muted-foreground mb-12 text-center text-sm">

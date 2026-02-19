@@ -67,11 +67,6 @@ function buildParallelPairs(edges: GraphEdge[]): Set<string> {
   return result
 }
 
-/**
- * Compute perpendicular offset for an edge caused by nearby non-endpoint nodes.
- * Uses a smooth parabolic influence: peaks at threshold/2, zero at the edge
- * line itself (so the edge snaps straight when a node crosses through).
- */
 function computeProximityBend(
   sx: number,
   sy: number,
@@ -96,18 +91,16 @@ function computeProximityBend(
     const dnx = sim.x[ni] - sx
     const dny = sim.y[ni] - sy
 
-    // Projection parameter along edge direction
     const t = (dnx * edx + dny * edy) / (dist * dist)
     if (t < 0.05 || t > 0.95) continue
 
-    // Signed perpendicular distance (positive = left of edge direction)
     const signedDist = perpX * dnx + perpY * dny
     const absDist = Math.abs(signedDist)
 
     if (absDist < threshold) {
       const ratio = absDist / threshold
-      const influence = 4 * ratio * (1 - ratio) // smooth parabola: 0 at edge, peak at mid
-      const pushDir = signedDist > 0 ? -1 : 1 // push away from node
+      const influence = 4 * ratio * (1 - ratio)
+      const pushDir = signedDist > 0 ? -1 : 1
       offset += pushDir * influence * maxBend
     }
   }
@@ -235,7 +228,6 @@ function drawGraphToCanvas(
   const shouldRenderEdgeMeta = !isPerf
   const shouldRenderAllNodeLabels = !isPerf
 
-  // ── Edges ──
   const parallelPairs = buildParallelPairs(edges)
 
   const useProximityBend = !isPerf && n > 2
@@ -284,8 +276,21 @@ function drawGraphToCanvas(
     const cpy = midY + perpY * totalOffset
     const isCurved = Math.abs(totalOffset) > 0.5
 
+    ctx.strokeStyle = colors.focusColor
+    ctx.globalAlpha = 0.2
+    ctx.lineWidth = 3.5
     ctx.beginPath()
-    ctx.strokeStyle = colors.edgeColor
+    ctx.moveTo(sx, sy)
+    if (!isCurved) {
+      ctx.lineTo(tx, ty)
+    } else {
+      ctx.quadraticCurveTo(cpx, cpy, tx, ty)
+    }
+    ctx.stroke()
+    ctx.globalAlpha = 1
+
+    ctx.beginPath()
+    ctx.strokeStyle = colors.focusColor
     ctx.lineWidth = 1.5
     ctx.moveTo(sx, sy)
     if (!isCurved) {
@@ -316,7 +321,7 @@ function drawGraphToCanvas(
       }
 
       ctx.beginPath()
-      ctx.fillStyle = colors.edgeColor
+      ctx.fillStyle = colors.focusColor
       ctx.moveTo(ax, ay)
       ctx.lineTo(
         ax - arrowLen * Math.cos(angle - Math.PI / 7),
@@ -361,7 +366,6 @@ function drawGraphToCanvas(
     }
   }
 
-  // ── Nodes ──
   for (let i = 0; i < n; i++) {
     const id = sim.nodeIds[i]
     const px = sim.x[i],
@@ -372,16 +376,31 @@ function drawGraphToCanvas(
     if (isHighlighted) {
       ctx.beginPath()
       ctx.arc(px, py, config.nodeRadius + 5, 0, Math.PI * 2)
-      ctx.strokeStyle = isFocused ? colors.focusColor : colors.edgeColor
+      ctx.strokeStyle = colors.focusColor
       ctx.lineWidth = isFocused ? 3 : 2
       ctx.stroke()
     }
+
+    ctx.fillStyle = colors.focusColor
+    const glowSteps = [
+      { r: 1.35, a: 0.2 },
+      { r: 1.7, a: 0.12 },
+      { r: 2.1, a: 0.06 },
+      { r: 2.5, a: 0.02 },
+    ]
+    for (const { r, a } of glowSteps) {
+      ctx.globalAlpha = a
+      ctx.beginPath()
+      ctx.arc(px, py, config.nodeRadius * r, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
 
     ctx.beginPath()
     ctx.arc(px, py, config.nodeRadius, 0, Math.PI * 2)
     ctx.fillStyle = colors.nodeBackground
     ctx.fill()
-    ctx.strokeStyle = isFocused ? colors.focusColor : colors.nodeColor
+    ctx.strokeStyle = colors.focusColor
     const isFixed = sim.fixed[i] === 1
     const isTempPinned = draggingId === id && dragStartFixedVal === false
     const baseLineWidth = isFixed && !isTempPinned ? 6 : 2
@@ -1104,7 +1123,15 @@ export function GraphCanvas(props?: GraphCanvasProps) {
         setDragging(null)
       }
     },
-    [mode, dragging, drawSource, actions, findNodeAt, config.nodeRadius, disabled]
+    [
+      mode,
+      dragging,
+      drawSource,
+      actions,
+      findNodeAt,
+      config.nodeRadius,
+      disabled,
+    ]
   )
 
   const handleCanvasPointerDown = (

@@ -7,10 +7,13 @@ import { NetworkIcon } from "lucide-react"
 import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
+import { useAnchorScroll } from "@/hooks/use-anchor-scroll"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export function Navbar() {
   const [scrolled, setScrolled] = React.useState(false)
+
+  const { scrollToId } = useAnchorScroll()
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20)
@@ -31,19 +34,22 @@ export function Navbar() {
       )}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-        <Link href="/" className="group flex items-center gap-2.5">
+        <Link
+          href="/"
+          onClick={() => scrollToId("hero")}
+          className="group flex items-center gap-2.5"
+        >
           <div className="bg-primary/15 border-primary/20 group-hover:bg-primary/25 flex h-8 w-8 items-center justify-center rounded-lg border transition-colors">
             <NetworkIcon className="text-primary size-4" />
           </div>
-          <span className="font-display text-foreground font-semibold tracking-tight">
+          <span className="text-lg font-bold tracking-tight">
             {Config.title}
           </span>
         </Link>
-
         <div className="flex items-center gap-3">
           <Link
             href="/editor"
-            className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 hidden rounded-full border px-5 py-2 text-sm font-medium transition-all duration-200 hover:shadow-sm sm:block"
+            className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 hidden rounded-full border px-4 py-1.5 text-sm font-medium transition-all duration-200 hover:shadow-sm sm:block"
           >
             Open Editor
           </Link>
@@ -53,5 +59,3 @@ export function Navbar() {
     </motion.nav>
   )
 }
-
-export default Navbar

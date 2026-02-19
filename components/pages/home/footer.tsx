@@ -1,20 +1,74 @@
+"use client"
+
+import Link from "next/link"
+import { Config } from "@/config"
+import { ArrowUpRight, NetworkIcon } from "lucide-react"
+import { motion } from "motion/react"
+
 export function Footer() {
+  const year = new Date().getFullYear()
+
   return (
-    <footer className="border-border/30 border-t px-6 py-12">
-      <div className="text-muted-foreground mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 text-sm sm:flex-row">
-        <span>Graph Visualizer — Built for clarity</span>
-        <div className="flex items-center gap-6">
-          <a
-            href="https://graph.kiron.dev/"
-            className="hover:text-foreground transition-colors"
-            target="_blank"
-            rel="noopener noreferrer"
+    <footer className="relative pt-16 pb-0">
+      <div className="bg-card border-border/45 relative w-full overflow-hidden border-y backdrop-blur-sm">
+        <div className="from-primary/10 absolute -top-20 -left-20 h-48 w-48 rounded-full bg-radial to-transparent blur-2xl" />
+        <div className="from-primary/10 absolute -right-16 -bottom-20 h-56 w-56 rounded-full bg-radial to-transparent blur-2xl" />
+        <div className="mx-auto w-full max-w-6xl px-6 py-6 sm:px-8 sm:py-8">
+          <motion.div
+            className="relative grid gap-10 md:grid-cols-2 md:items-start"
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.4, 0.25, 1] }}
           >
-            Original Tool
-          </a>
-          <a href="#" className="hover:text-foreground transition-colors">
-            GitHub
-          </a>
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2.5">
+                <span className="bg-primary/15 border-primary/30 flex h-10 w-10 items-center justify-center rounded-lg border">
+                  <NetworkIcon className="text-primary size-5" />
+                </span>
+                <div>
+                  <p className="text-lg font-bold tracking-tight">
+                    {Config.title}
+                  </p>
+                  <p className="text-muted-foreground text-sm">
+                    {Config.tagLine}
+                  </p>
+                </div>
+              </div>
+              <p className="text-muted-foreground max-w-md leading-relaxed">
+                {Config.description}
+              </p>
+            </div>
+            <div className="space-y-3 md:justify-self-end">
+              <p className="text-xs font-semibold tracking-wider uppercase">
+                Workspace
+              </p>
+              <Link
+                href="/editor"
+                className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors"
+              >
+                Open Editor
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+          </motion.div>
+          <motion.div
+            className="border-border/45 text-muted-foreground relative mt-8 flex items-center justify-center gap-2 border-t pt-6 text-sm"
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.05 }}
+            transition={{
+              duration: 0.45,
+              delay: 0.1,
+              ease: [0.25, 0.4, 0.25, 1],
+            }}
+          >
+            <p>
+              &copy; {year}{" "}
+              <span className="text-primary font-bold">{Config.title}</span>.
+              All rights reserved.
+            </p>
+          </motion.div>
         </div>
       </div>
     </footer>

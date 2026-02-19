@@ -1,5 +1,6 @@
 "use client"
 
+import { CTA } from "@/components/pages/home/cta"
 import { DemoArea } from "@/components/pages/home/demo-area"
 import { FeaturesSection } from "@/components/pages/home/features-section"
 import { Footer } from "@/components/pages/home/footer"
@@ -15,6 +16,7 @@ export function Home() {
       <ToolbarPreview />
       <FeaturesSection />
       <DemoArea />
+      <CTA />
       <Footer />
     </div>
   )

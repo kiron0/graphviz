@@ -129,8 +129,7 @@ export interface GraphTextEditorProps {
   disabled?: boolean
 }
 
-export function GraphTextEditor(props?: GraphTextEditorProps) {
-  const { disabled = false } = props ?? {}
+export function GraphTextEditor({ disabled }: GraphTextEditorProps) {
   const { nodes, edges, indexMode, direction, actions } = useGraphStore()
   const [localText, setLocalText] = React.useState("")
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
@@ -240,7 +239,7 @@ export function GraphTextEditor(props?: GraphTextEditorProps) {
             onChange={(e) => handleNodeCountChange(e.target.value)}
             readOnly={disabled}
             disabled={disabled}
-            className="text-foreground min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0 disabled:cursor-default disabled:opacity-70"
+            className="text-foreground min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none disabled:cursor-default disabled:opacity-70 md:min-h-0"
           />
         </div>
 

@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { motion, useScroll, useTransform } from "framer-motion"
 
 import { graphStore } from "@/lib/graph-store"
 import type { GraphEdge, GraphNode } from "@/lib/graph-types"
@@ -61,14 +60,6 @@ function toGraphState() {
 }
 
 export function DemoArea() {
-  const ref = React.useRef(null)
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start end", "end start"],
-  })
-  const graphY = useTransform(scrollYProgress, [0, 1], [30, -30])
-  const panelY = useTransform(scrollYProgress, [0, 1], [50, -20])
-
   React.useEffect(() => {
     const { nodes, edges, customLabels } = toGraphState()
     graphStore.setState({
@@ -81,32 +72,29 @@ export function DemoArea() {
   }, [])
 
   return (
-    <section ref={ref} className="px-6 py-24">
+    <section className="px-6 py-24">
       <div className="mx-auto max-w-6xl">
         <ScrollReveal className="mb-12 text-center">
-          <h2 className="font-display mb-4 text-3xl font-bold md:text-4xl">
+          <h2 className="mb-4 text-3xl font-bold md:text-4xl">
             See it in action
           </h2>
           <p className="text-muted-foreground mx-auto max-w-md">
             Model real architectures — from microservices to knowledge graphs.
           </p>
         </ScrollReveal>
-
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-3">
-          <motion.div
-            className="bg-card/50 border-border/40 overflow-hidden rounded-xl border p-2 lg:col-span-2"
-            style={{ y: graphY }}
-          >
-            <div className="bg-background/50 relative h-[300px] rounded-lg sm:h-[400px]">
-              <GraphCanvas disabled />
+          <ScrollReveal className="lg:col-span-2" delay={0.1}>
+            <div className="bg-card/50 border-border/40 overflow-hidden rounded-xl border p-2">
+              <div className="bg-background/50 relative h-[300px] rounded-lg sm:h-[400px]">
+                <GraphCanvas />
+              </div>
             </div>
-          </motion.div>
-
-          <motion.div className="flex flex-col gap-4" style={{ y: panelY }}>
+          </ScrollReveal>
+          <ScrollReveal className="flex flex-col gap-4" delay={0.18}>
             <div className="bg-card/50 border-border/40 flex-1 overflow-hidden rounded-xl border p-4">
               <div className="mb-3 flex items-center gap-2">
                 <div className="bg-primary/60 h-2 w-2 rounded-full" />
-                <span className="text-muted-foreground font-display text-xs font-medium tracking-wider uppercase">
+                <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                   Edge List
                 </span>
                 <span className="text-muted-foreground ml-auto text-[10px]">
@@ -121,7 +109,7 @@ export function DemoArea() {
             <div className="bg-card/50 border-border/40 rounded-xl border p-4">
               <div className="mb-3 flex items-center gap-2">
                 <div className="bg-primary/60 h-2 w-2 rounded-full" />
-                <span className="text-muted-foreground font-display text-xs font-medium tracking-wider uppercase">
+                <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                   Force Mode
                 </span>
               </div>
@@ -130,11 +118,9 @@ export function DemoArea() {
                 entire layout in real time. Pin nodes to lock them in place.
               </p>
             </div>
-          </motion.div>
+          </ScrollReveal>
         </div>
       </div>
     </section>
   )
 }
-
-export default DemoArea

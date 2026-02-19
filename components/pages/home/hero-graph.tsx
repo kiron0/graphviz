@@ -4,6 +4,8 @@ import * as React from "react"
 import Link from "next/link"
 import { motion, useScroll, useTransform } from "motion/react"
 
+import { useAnchorScroll } from "@/hooks/use-anchor-scroll"
+
 interface Node {
   id: number
   x: number
@@ -22,6 +24,7 @@ export function HeroGraph() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const animRef = React.useRef<number>(0)
   const sectionRef = React.useRef<HTMLElement>(null)
+  const { scrollToId } = useAnchorScroll()
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -36,7 +39,6 @@ export function HeroGraph() {
     if (!canvas) return
     const ctx = canvas.getContext("2d")!
 
-    // Track logical canvas size so we can smoothly rescale node positions
     let w = canvas.offsetWidth
     let h = canvas.offsetHeight
 
@@ -180,6 +182,7 @@ export function HeroGraph() {
 
   return (
     <section
+      id="hero"
       ref={sectionRef}
       className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6"
     >
@@ -188,9 +191,7 @@ export function HeroGraph() {
         className="absolute inset-0 h-full w-full"
         style={{ opacity: 0.6, y: bgY }}
       />
-
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,hsl(var(--background))_70%)]" />
-
       <motion.div
         className="relative z-10 max-w-3xl px-4 text-center"
         initial={{ y: 60 }}
@@ -216,9 +217,8 @@ export function HeroGraph() {
             <span className="bg-primary h-1.5 w-1.5 animate-pulse rounded-full" />
             Interactive graph visualization tool
           </motion.div>
-
           <motion.h1
-            className="font-display from-foreground via-foreground to-muted-foreground mb-6 bg-linear-to-b bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl md:text-7xl"
+            className="from-foreground via-foreground to-muted-foreground mb-6 bg-linear-to-b bg-clip-text text-4xl font-bold tracking-tight text-transparent sm:text-5xl md:text-7xl"
             initial={{ y: 30 }}
             animate={{ y: 0 }}
             transition={{ duration: 0.9, delay: 0.5 }}
@@ -227,7 +227,6 @@ export function HeroGraph() {
             <br />
             <span className="text-primary">Beautifully</span>
           </motion.h1>
-
           <motion.p
             className="text-muted-foreground mx-auto max-w-xl text-base leading-relaxed sm:text-lg md:text-xl"
             initial={{ y: 20 }}
@@ -238,7 +237,6 @@ export function HeroGraph() {
             layouts, real-time simulation, and instant export — all in your
             browser.
           </motion.p>
-
           <motion.div
             className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4"
             initial={{ y: 15 }}
@@ -251,24 +249,24 @@ export function HeroGraph() {
             >
               Open Editor
             </Link>
-            <a
-              href="#features"
-              className="border-border/60 text-muted-foreground hover:text-foreground hover:border-border w-full rounded-full border px-7 py-2.5 text-center text-sm font-medium transition-all duration-200 sm:w-auto"
+            <button
+              type="button"
+              onClick={() => scrollToId("features")}
+              className="border-border/60 text-foreground hover:border-primary/40 hover:text-primary bg-background/60 inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors"
             >
               Learn More
-            </a>
+            </button>
           </motion.div>
         </motion.div>
       </motion.div>
-
-      <motion.div className="absolute bottom-10 z-10" style={{ opacity }}>
-        <motion.div
-          className="border-muted-foreground/30 flex h-8 w-5 justify-center rounded-full border-2"
-          animate={{ y: [0, 6, 0] }}
-          transition={{ repeat: Infinity, duration: 2 }}
-        >
-          <div className="bg-primary/50 mt-1.5 h-2 w-1 rounded-full" />
-        </motion.div>
+      <motion.div className="absolute bottom-20 z-10" style={{ opacity }}>
+        <div className="border-primary/70 flex h-8 w-5 justify-center rounded-full border-2">
+          <motion.div
+            animate={{ y: [0, 6, 0] }}
+            transition={{ repeat: Infinity, duration: 2 }}
+            className="bg-primary/70 mt-1.5 h-2 w-1 rounded-full"
+          />
+        </div>
       </motion.div>
     </section>
   )

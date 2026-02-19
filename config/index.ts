@@ -7,7 +7,7 @@ const siteConfig = {
   title,
   tagLine,
   description:
-    "An interactive, responsive graph editor built for visualizing and manipulating graph data structures with real-time force-directed physics.",
+    "Build and explore graph structures with force layouts, instant editing, and export-ready visuals.",
   keywords: [
     "graph editor",
     "visual graph editor",

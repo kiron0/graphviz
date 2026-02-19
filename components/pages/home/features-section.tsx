@@ -45,10 +45,14 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="px-6 py-24">
-      <div className="mx-auto max-w-5xl">
+    <section id="features" className="relative overflow-hidden px-6 py-24">
+      <div className="from-primary/10 via-primary/5 to-primary/10 pointer-events-none absolute inset-0 bg-linear-to-r" />
+      <div className="from-primary/15 pointer-events-none absolute -top-24 -left-28 h-72 w-72 rounded-full bg-radial to-transparent blur-3xl" />
+      <div className="from-primary/15 pointer-events-none absolute -right-24 -bottom-28 h-72 w-72 rounded-full bg-radial to-transparent blur-3xl" />
+
+      <div className="relative z-10 mx-auto max-w-6xl">
         <ScrollReveal className="mb-16 text-center">
-          <h2 className="font-display mb-4 text-3xl font-bold md:text-4xl">
+          <h2 className="mb-4 text-3xl font-bold md:text-4xl">
             Everything you need
           </h2>
           <p className="text-muted-foreground mx-auto max-w-md">
@@ -63,9 +67,7 @@ export function FeaturesSection() {
                 <div className="bg-primary/10 group-hover:bg-primary/15 mb-4 flex h-10 w-10 items-center justify-center rounded-lg transition-colors">
                   <feature.icon className="text-primary h-5 w-5" />
                 </div>
-                <h3 className="font-display mb-2 text-lg font-semibold">
-                  {feature.title}
-                </h3>
+                <h3 className="mb-2 text-lg font-semibold">{feature.title}</h3>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   {feature.description}
                 </p>
