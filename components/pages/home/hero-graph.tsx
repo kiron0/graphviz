@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
+import { ArrowUpRight } from "lucide-react"
 import { motion, useScroll, useTransform } from "motion/react"
 
 import { useAnchorScroll } from "@/hooks/use-anchor-scroll"
@@ -245,9 +246,10 @@ export function HeroGraph() {
           >
             <Link
               href="/editor"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 w-full rounded-full px-7 py-2.5 text-center text-sm font-medium shadow-sm transition-all duration-200 hover:shadow-sm sm:w-auto"
+              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-center text-sm font-medium shadow-sm transition-all duration-200 hover:shadow-sm sm:w-auto"
             >
               Open Editor
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
             <button
               type="button"
