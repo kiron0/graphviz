@@ -104,6 +104,7 @@ export function GraphEditor() {
     }
 
     let restored = false
+    let restoredFromShared = false
     try {
       const shared = getSharedGraphFromUrl(window.location.href)
       if (shared) {
@@ -113,6 +114,7 @@ export function GraphEditor() {
           mode: "force",
         })
         restored = true
+        restoredFromShared = true
       } else {
         const raw = localStorage.getItem(STORAGE_KEY)
         if (raw) {
@@ -129,13 +131,14 @@ export function GraphEditor() {
       }
     } catch {
       restored = false
+      restoredFromShared = false
     }
 
     const hasSavedGraph =
       graphStore.getState().nodes.length > 0 ||
       graphStore.getState().edges.length > 0
 
-    if (!hasSavedGraph) {
+    if (!restored || (!hasSavedGraph && !restoredFromShared)) {
       seedDefaultGraph()
     }
 

@@ -59,16 +59,41 @@ function toGraphState() {
   return { nodes, edges, customLabels }
 }
 
+function cloneStoreState() {
+  const state = graphStore.getState()
+  return {
+    nodes: state.nodes.map((node) => ({ ...node })),
+    edges: state.edges.map((edge) => ({ ...edge })),
+    customLabels: { ...state.customLabels },
+    indexMode: state.indexMode,
+    mode: state.mode,
+    direction: state.direction,
+    config: { ...state.config },
+    canvasSize: { ...state.canvasSize },
+    searchQuery: state.searchQuery,
+    searchMatches: [...state.searchMatches],
+    focusedNodeId: state.focusedNodeId,
+  }
+}
+
 export function DemoArea() {
   React.useEffect(() => {
+    const previousState = cloneStoreState()
     const { nodes, edges, customLabels } = toGraphState()
     graphStore.setState({
       nodes,
       edges,
       customLabels,
+      searchQuery: "",
+      searchMatches: [],
+      focusedNodeId: null,
       indexMode: "custom",
       mode: "force",
     })
+
+    return () => {
+      graphStore.setState(previousState)
+    }
   }, [])
 
   return (
@@ -86,7 +111,7 @@ export function DemoArea() {
           <ScrollReveal className="lg:col-span-2" delay={0.1}>
             <div className="bg-card/50 border-border/40 overflow-hidden rounded-xl border p-2">
               <div className="bg-background/50 relative h-[300px] rounded-lg sm:h-[400px]">
-                <GraphCanvas />
+                <GraphCanvas disabled />
               </div>
             </div>
           </ScrollReveal>
