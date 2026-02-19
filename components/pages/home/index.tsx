@@ -1,5 +1,6 @@
 "use client"
 
+import { InstallAppPrompt } from "@/components/install-app-prompt"
 import { CTA } from "@/components/pages/home/cta"
 import { DemoArea } from "@/components/pages/home/demo-area"
 import { FeaturesSection } from "@/components/pages/home/features-section"
@@ -18,6 +19,7 @@ export function Home() {
       <DemoArea />
       <CTA />
       <Footer />
+      <InstallAppPrompt />
     </div>
   )
 }
