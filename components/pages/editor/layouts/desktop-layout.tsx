@@ -1,10 +1,10 @@
 "use client"
 
-import { GraphActions } from "@/components/graph-actions"
-import { GraphCanvas } from "@/components/graph-canvas"
-import { GraphRightPanel } from "@/components/graph-right-panel"
-import { GraphTextEditor } from "@/components/graph-text-editor"
-import { GraphToolbar } from "@/components/graph-toolbar"
+import { GraphActions } from "@/components/pages/editor/graph-actions"
+import { GraphCanvas } from "@/components/pages/editor/graph-canvas"
+import { GraphRightPanel } from "@/components/pages/editor/graph-right-panel"
+import { GraphTextEditor } from "@/components/pages/editor/graph-text-editor"
+import { GraphToolbar } from "@/components/pages/editor/graph-toolbar"
 
 export function DesktopLayout() {
   return (

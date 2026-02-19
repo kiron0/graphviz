@@ -13,9 +13,9 @@ import {
 import { graphStore } from "@/lib/graph-store"
 import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
-import { DesktopLayout } from "@/components/layouts/desktop-layout"
-import { MobileLayout } from "@/components/layouts/mobile-layout"
-import { TabletLayout } from "@/components/layouts/tablet-layout"
+import { DesktopLayout } from "@/components/pages/editor/layouts/desktop-layout"
+import { MobileLayout } from "@/components/pages/editor/layouts/mobile-layout"
+import { TabletLayout } from "@/components/pages/editor/layouts/tablet-layout"
 
 const STORAGE_KEY = Config.keys.storageKey
 
@@ -64,6 +64,7 @@ export function GraphEditor() {
   const [leftOpen, setLeftOpen] = React.useState(false)
   const [rightOpen, setRightOpen] = React.useState(false)
   const [actionsOpen, setActionsOpen] = React.useState(false)
+
   const copyShareLink = React.useCallback(async () => {
     const state = graphStore.getState()
     const payload: ShareableGraphState = {
@@ -81,16 +82,6 @@ export function GraphEditor() {
       await navigator.clipboard.writeText(shareUrl)
       return
     }
-
-    const input = document.createElement("textarea")
-    input.value = shareUrl
-    input.setAttribute("readonly", "")
-    input.style.position = "absolute"
-    input.style.left = "-9999px"
-    document.body.appendChild(input)
-    input.select()
-    document.execCommand("copy")
-    document.body.removeChild(input)
   }, [])
 
   React.useEffect(() => {
@@ -148,7 +139,6 @@ export function GraphEditor() {
       seedDefaultGraph()
     }
 
-    // Keep storage in sync even when there was no user action yet.
     persistNow()
 
     const unsubscribe = graphStore.subscribe(schedulePersist)

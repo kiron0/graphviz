@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import {
   Code2,
   Download,
+  HouseHeart,
   Redo2,
   Settings,
   SlidersHorizontal,
@@ -14,15 +16,15 @@ import {
 import { useGraphStore } from "@/lib/graph-store"
 import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { DialogHelper } from "@/components/dialog-helper"
-import { GraphActions } from "@/components/graph-actions"
-import { GraphCanvas } from "@/components/graph-canvas"
-import { GraphRightPanel } from "@/components/graph-right-panel"
-import { GraphSearchControls } from "@/components/graph-search-controls"
-import { GraphTextEditor } from "@/components/graph-text-editor"
-import { ShortcutHelpDialog } from "@/components/shortcut-help-dialog"
+import { GraphActions } from "@/components/pages/editor/graph-actions"
+import { GraphCanvas } from "@/components/pages/editor/graph-canvas"
+import { GraphRightPanel } from "@/components/pages/editor/graph-right-panel"
+import { GraphSearchControls } from "@/components/pages/editor/graph-search-controls"
+import { GraphTextEditor } from "@/components/pages/editor/graph-text-editor"
+import { ShortcutHelpDialog } from "@/components/pages/editor/shortcut-help-dialog"
 import { ThemeSwitcher } from "@/components/theme-switcher"
 
 export function MobileLayout({
@@ -73,6 +75,12 @@ export function MobileLayout({
           <GraphCanvas />
         </div>
         <div className="border-border bg-background/90 absolute bottom-3 left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border px-3 py-1.5 shadow-lg backdrop-blur-sm">
+          <Link
+            href="/"
+            className={buttonVariants({ variant: "ghost", size: "icon" })}
+          >
+            <HouseHeart className="h-5 w-5" />
+          </Link>
           <Button
             variant="ghost"
             size="icon"

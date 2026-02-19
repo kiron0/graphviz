@@ -1,6 +1,6 @@
 import packageJson from "../package.json"
 
-const title = "Graph Editor"
+const title = "GraphViz"
 const tagLine = "Interactive Graph Visualization"
 
 const siteConfig = {

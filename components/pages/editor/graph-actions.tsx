@@ -22,7 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { DialogHelper } from "@/components/dialog-helper"
 
-import { AlertDialogHelper } from "./alert-dialog-helper"
+import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 
 function computeBounds(nodes: { x: number; y: number }[], padding: number) {
   if (nodes.length === 0) return { minX: 0, minY: 0, w: 600, h: 500 }

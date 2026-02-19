@@ -19,8 +19,8 @@ export function ThemeSwitcher() {
       className="group/toggle h-8 w-8 px-0"
       onClick={toggleTheme}
     >
-      <SunIcon className="hidden [html.dark_&]:block" />
-      <MoonIcon className="hidden [html.light_&]:block" />
+      <SunIcon className="sm:text-primary hidden [html.dark_&]:block" />
+      <MoonIcon className="sm:text-primary hidden [html.light_&]:block" />
       <span className="sr-only">Toggle theme</span>
     </Button>
   )

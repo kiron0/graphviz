@@ -14,7 +14,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
-import { GraphEmptyState } from "@/components/graph-empty-state"
+import { GraphEmptyState } from "@/components/pages/editor/graph-empty-state"
 
 type PendingDelete =
   | {
@@ -398,7 +398,12 @@ function drawGraphToCanvas(
   }
 }
 
-export function GraphCanvas() {
+export interface GraphCanvasProps {
+  disabled?: boolean
+}
+
+export function GraphCanvas(props?: GraphCanvasProps) {
+  const { disabled = false } = props ?? {}
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
   const containerRef = React.useRef<HTMLDivElement>(null)
   const animFrameRef = React.useRef<number>(0)
@@ -934,6 +939,7 @@ export function GraphCanvas() {
 
   const handlePointerDown = React.useCallback(
     (x: number, y: number) => {
+      if (disabled) return
       mouseDownPos.current = { x, y }
       didDrag.current = false
       const node = findNodeAt(x, y)
@@ -1007,11 +1013,13 @@ export function GraphCanvas() {
       openEdgeEditor,
       queueNodeDelete,
       queueEdgeDelete,
+      disabled,
     ]
   )
 
   const handlePointerMove = React.useCallback(
     (x: number, y: number) => {
+      if (disabled) return
       const dx = x - mouseDownPos.current.x
       const dy = y - mouseDownPos.current.y
       if (dx * dx + dy * dy > 9) {
@@ -1039,11 +1047,12 @@ export function GraphCanvas() {
         }
       }
     },
-    [dragging, actions, config.nodeRadius]
+    [dragging, actions, config.nodeRadius, disabled]
   )
 
   const handlePointerUp = React.useCallback(
     (x: number, y: number) => {
+      if (disabled) return
       if (mode === "force" || mode === "config") {
         if (dragging) {
           if (physicsRunningRef.current) {
@@ -1095,7 +1104,7 @@ export function GraphCanvas() {
         setDragging(null)
       }
     },
-    [mode, dragging, drawSource, actions, findNodeAt, config.nodeRadius]
+    [mode, dragging, drawSource, actions, findNodeAt, config.nodeRadius, disabled]
   )
 
   const handleCanvasPointerDown = (
@@ -1143,14 +1152,14 @@ export function GraphCanvas() {
   }
 
   const handleCanvasFocus = () => {
-    if (nodes.length === 0) return
+    if (disabled || nodes.length === 0) return
     if (!focusedNodeId || !nodes.some((n) => n.id === focusedNodeId)) {
       actions.setState({ focusedNodeId: nodes[0].id })
     }
   }
 
   const handleCanvasKeyDown = (e: React.KeyboardEvent<HTMLCanvasElement>) => {
-    if (nodes.length === 0) return
+    if (disabled || nodes.length === 0) return
 
     const currentIndex =
       focusedNodeId && nodes.some((n) => n.id === focusedNodeId)
@@ -1313,24 +1322,27 @@ export function GraphCanvas() {
     <div
       ref={containerRef}
       className="relative h-full w-full"
+      style={disabled ? { pointerEvents: "none" } : undefined}
       onContextMenu={(e) => e.preventDefault()}
     >
       <canvas
         ref={canvasRef}
         className="focus-visible:ring-primary focus-visible:ring-offset-background h-full w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
         style={{
-          touchAction: "none",
-          cursor: dragging
-            ? "grabbing"
-            : mode === "delete"
-              ? "not-allowed"
-              : mode === "draw"
-                ? "crosshair"
-                : mode === "edit"
-                  ? "text"
-                  : "grab",
+          touchAction: disabled ? "auto" : "none",
+          cursor: disabled
+            ? "default"
+            : dragging
+              ? "grabbing"
+              : mode === "delete"
+                ? "not-allowed"
+                : mode === "draw"
+                  ? "crosshair"
+                  : mode === "edit"
+                    ? "text"
+                    : "grab",
         }}
-        tabIndex={0}
+        tabIndex={disabled ? -1 : 0}
         role="region"
         aria-label="Graph canvas. Use Tab to cycle nodes and arrow keys to move focused node."
         aria-keyshortcuts="Tab,Shift+Tab,ArrowUp,ArrowDown,ArrowLeft,ArrowRight"

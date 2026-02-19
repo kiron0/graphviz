@@ -125,7 +125,12 @@ function validateGraphText(
   return issues
 }
 
-export function GraphTextEditor() {
+export interface GraphTextEditorProps {
+  disabled?: boolean
+}
+
+export function GraphTextEditor(props?: GraphTextEditorProps) {
+  const { disabled = false } = props ?? {}
   const { nodes, edges, indexMode, direction, actions } = useGraphStore()
   const [localText, setLocalText] = React.useState("")
   const textareaRef = React.useRef<HTMLTextAreaElement>(null)
@@ -233,7 +238,9 @@ export function GraphTextEditor() {
             type="text"
             value={nodeCountLine}
             onChange={(e) => handleNodeCountChange(e.target.value)}
-            className="text-foreground min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0"
+            readOnly={disabled}
+            disabled={disabled}
+            className="text-foreground min-h-11 w-full border-0 bg-transparent px-1 py-0 text-sm leading-6 outline-none md:min-h-0 disabled:cursor-default disabled:opacity-70"
           />
         </div>
 
@@ -257,7 +264,9 @@ export function GraphTextEditor() {
             value={edgeLines}
             onChange={(e) => handleEdgeLinesChange(e.target.value)}
             onScroll={handleScroll}
-            className="text-foreground min-h-48 flex-1 resize-none border-0 bg-transparent px-1 text-sm leading-5.5 outline-none"
+            readOnly={disabled}
+            disabled={disabled}
+            className="text-foreground min-h-48 flex-1 resize-none border-0 bg-transparent px-1 text-sm leading-5.5 outline-none disabled:cursor-default disabled:opacity-70"
             spellCheck={false}
           />
         </div>
