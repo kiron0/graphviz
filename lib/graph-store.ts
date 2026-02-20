@@ -363,7 +363,101 @@ function createGraphStore() {
   }
 
   function setCanvasSize(width: number, height: number) {
-    state = { ...state, canvasSize: { width, height } }
+    const nextWidth = Math.max(0, Math.floor(width))
+    const nextHeight = Math.max(0, Math.floor(height))
+    const prevSize = state.canvasSize
+
+    if (prevSize.width === nextWidth && prevSize.height === nextHeight) {
+      return
+    }
+
+    let nextNodes = state.nodes
+    if (state.nodes.length > 0 && nextWidth > 0 && nextHeight > 0) {
+      const margin = state.config.nodeRadius + 10
+      const minX = margin
+      const maxX = Math.max(margin, nextWidth - margin)
+      const minY = margin
+      const maxY = Math.max(margin, nextHeight - margin)
+
+      const clampNodeToCanvas = (node: GraphNode, x: number, y: number) => ({
+        ...node,
+        x: Math.max(minX, Math.min(x, maxX)),
+        y: Math.max(minY, Math.min(y, maxY)),
+      })
+
+      if (prevSize.width > 0 && prevSize.height > 0) {
+        const prevMinX = margin
+        const prevMaxX = Math.max(margin, prevSize.width - margin)
+        const prevMinY = margin
+        const prevMaxY = Math.max(margin, prevSize.height - margin)
+        const prevSpanX = Math.max(1, prevMaxX - prevMinX)
+        const prevSpanY = Math.max(1, prevMaxY - prevMinY)
+        const nextSpanX = Math.max(1, maxX - minX)
+        const nextSpanY = Math.max(1, maxY - minY)
+        const prevScale = Math.min(prevSpanX, prevSpanY)
+        const nextScale = Math.min(nextSpanX, nextSpanY)
+        const uniformScale = nextScale / prevScale
+        const prevCenterX = (prevMinX + prevMaxX) / 2
+        const prevCenterY = (prevMinY + prevMaxY) / 2
+        const nextCenterX = (minX + maxX) / 2
+        const nextCenterY = (minY + maxY) / 2
+
+        nextNodes = state.nodes.map((node) =>
+          clampNodeToCanvas(
+            node,
+            (node.x - prevCenterX) * uniformScale + nextCenterX,
+            (node.y - prevCenterY) * uniformScale + nextCenterY
+          )
+        )
+      } else {
+        let boundsMinX = Infinity
+        let boundsMaxX = -Infinity
+        let boundsMinY = Infinity
+        let boundsMaxY = -Infinity
+
+        for (const node of state.nodes) {
+          if (node.x < boundsMinX) boundsMinX = node.x
+          if (node.x > boundsMaxX) boundsMaxX = node.x
+          if (node.y < boundsMinY) boundsMinY = node.y
+          if (node.y > boundsMaxY) boundsMaxY = node.y
+        }
+
+        const outOfBounds =
+          boundsMinX < minX ||
+          boundsMaxX > maxX ||
+          boundsMinY < minY ||
+          boundsMaxY > maxY
+
+        if (outOfBounds) {
+          const sourceSpanX = Math.max(1, boundsMaxX - boundsMinX)
+          const sourceSpanY = Math.max(1, boundsMaxY - boundsMinY)
+          const targetSpanX = Math.max(1, maxX - minX)
+          const targetSpanY = Math.max(1, maxY - minY)
+          const fitScale = Math.min(
+            targetSpanX / sourceSpanX,
+            targetSpanY / sourceSpanY
+          )
+          const sourceCenterX = (boundsMinX + boundsMaxX) / 2
+          const sourceCenterY = (boundsMinY + boundsMaxY) / 2
+          const targetCenterX = (minX + maxX) / 2
+          const targetCenterY = (minY + maxY) / 2
+
+          nextNodes = state.nodes.map((node) => {
+            return clampNodeToCanvas(
+              node,
+              (node.x - sourceCenterX) * fitScale + targetCenterX,
+              (node.y - sourceCenterY) * fitScale + targetCenterY
+            )
+          })
+        }
+      }
+    }
+
+    state = {
+      ...state,
+      ...(nextNodes !== state.nodes ? { nodes: nextNodes } : {}),
+      canvasSize: { width: nextWidth, height: nextHeight },
+    }
     emit()
   }
 

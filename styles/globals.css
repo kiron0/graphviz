@@ -62,7 +62,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.92 0.004 286.32);
   --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.702 0.183 293.541);
+  --ring: oklch(0.6218 0.1029 214.69);
   --chart-1: oklch(0.811 0.111 293.571);
   --chart-2: oklch(0.6218 0.1029 214.69);
   --chart-3: oklch(0.6218 0.1029 214.69);
@@ -75,7 +75,7 @@
   --sidebar-accent: oklch(0.967 0.001 286.375);
   --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
   --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.702 0.183 293.541);
+  --sidebar-ring: oklch(0.6218 0.1029 214.69);
 }
 
 .dark {
@@ -96,7 +96,7 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.38 0.189 293.745);
+  --ring: oklch(0.6218 0.1029 214.69);
   --chart-1: oklch(0.811 0.111 293.571);
   --chart-2: oklch(0.6218 0.1029 214.69);
   --chart-3: oklch(0.6218 0.1029 214.69);
@@ -109,7 +109,7 @@
   --sidebar-accent: oklch(0.274 0.006 286.033);
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.38 0.189 293.745);
+  --sidebar-ring: oklch(0.6218 0.1029 214.69);
 }
 
 @layer base {

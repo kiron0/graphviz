@@ -3,7 +3,9 @@ import type { GraphState } from "./graph-store"
 export type ShareableGraphState = Pick<
   GraphState,
   "nodes" | "edges" | "direction" | "indexMode" | "config" | "customLabels"
->
+> & {
+  canvasSize?: GraphState["canvasSize"]
+}
 
 const SHARE_PARAM = "graph"
 
@@ -45,6 +47,21 @@ export function isShareableGraphState(
 ): value is ShareableGraphState {
   if (!value || typeof value !== "object") return false
   const candidate = value as Record<string, unknown>
+  const canvasSize = candidate.canvasSize
+  const canvasCandidate =
+    canvasSize && typeof canvasSize === "object" && !Array.isArray(canvasSize)
+      ? (canvasSize as Record<string, unknown>)
+      : null
+  const canvasWidth = canvasCandidate?.width
+  const canvasHeight = canvasCandidate?.height
+  const hasValidCanvasSize =
+    canvasSize === undefined ||
+    (typeof canvasWidth === "number" &&
+      Number.isFinite(canvasWidth) &&
+      canvasWidth >= 0 &&
+      typeof canvasHeight === "number" &&
+      Number.isFinite(canvasHeight) &&
+      canvasHeight >= 0)
   return (
     Array.isArray(candidate.nodes) &&
     Array.isArray(candidate.edges) &&
@@ -53,7 +70,8 @@ export function isShareableGraphState(
     !!candidate.config &&
     typeof candidate.config === "object" &&
     !!candidate.customLabels &&
-    typeof candidate.customLabels === "object"
+    typeof candidate.customLabels === "object" &&
+    hasValidCanvasSize
   )
 }
 

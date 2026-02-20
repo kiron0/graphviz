@@ -74,7 +74,8 @@ function validateImportedState(
     return { ok: false, error: "Root JSON must be an object." }
   }
 
-  const { nodes, edges, direction, indexMode, config, customLabels } = value
+  const { nodes, edges, direction, indexMode, config, customLabels, canvasSize } =
+    value
 
   if (!Array.isArray(nodes)) {
     return { ok: false, error: "`nodes` must be an array." }
@@ -103,6 +104,35 @@ function validateImportedState(
   }
   if (!isPlainObject(customLabels)) {
     return { ok: false, error: "`customLabels` must be an object." }
+  }
+
+  let parsedCanvasSize: { width: number; height: number } | undefined
+  if (canvasSize !== undefined) {
+    if (!isPlainObject(canvasSize)) {
+      return {
+        ok: false,
+        error: "`canvasSize` must be an object with non-negative width/height.",
+      }
+    }
+    const w = (canvasSize as Record<string, unknown>).width
+    const h = (canvasSize as Record<string, unknown>).height
+    if (
+      typeof w !== "number" ||
+      !Number.isFinite(w) ||
+      w < 0 ||
+      typeof h !== "number" ||
+      !Number.isFinite(h) ||
+      h < 0
+    ) {
+      return {
+        ok: false,
+        error: "`canvasSize` must be an object with non-negative width/height.",
+      }
+    }
+    parsedCanvasSize = {
+      width: Math.round(w),
+      height: Math.round(h),
+    }
   }
   const parsedNodes: GraphNode[] = []
   const idSet = new Set<string>()
@@ -239,13 +269,22 @@ function validateImportedState(
       indexMode: indexMode as IndexMode,
       config: parsedConfig,
       customLabels: customLabels as Record<string, string>,
+      ...(parsedCanvasSize ? { canvasSize: parsedCanvasSize } : {}),
     },
   }
 }
 
 export function GraphActions() {
-  const { nodes, edges, direction, indexMode, config, customLabels, actions } =
-    useGraphStore()
+  const {
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    canvasSize,
+    actions,
+  } = useGraphStore()
   const [shareStatus, setShareStatus] = React.useState<
     "idle" | "copied" | "error"
   >("idle")
@@ -508,6 +547,9 @@ export function GraphActions() {
         indexMode,
         config,
         customLabels,
+        ...(canvasSize.width > 0 && canvasSize.height > 0
+          ? { canvasSize }
+          : {}),
       }
       const encoded = encodeGraphStateForShare(payload)
       const shareUrl = buildShareUrl(window.location.href, encoded)
@@ -516,7 +558,16 @@ export function GraphActions() {
     } catch {
       setShareStatus("error")
     }
-  }, [nodes, edges, direction, indexMode, config, customLabels, copyText])
+  }, [
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    canvasSize,
+    copyText,
+  ])
 
   const handleExportJSON = React.useCallback(() => {
     if (isEmpty) return
@@ -533,6 +584,9 @@ export function GraphActions() {
         labelColor: normalizeToHex(config.labelColor),
       },
       customLabels,
+      ...(canvasSize.width > 0 && canvasSize.height > 0
+        ? { canvasSize }
+        : {}),
     }
     const json = JSON.stringify(payload, null, 2)
     const blob = new Blob([json], { type: "application/json" })
@@ -542,7 +596,16 @@ export function GraphActions() {
     link.download = "graph.json"
     link.click()
     URL.revokeObjectURL(url)
-  }, [nodes, edges, direction, indexMode, config, customLabels, normalizeToHex])
+  }, [
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    canvasSize,
+    normalizeToHex,
+  ])
 
   const loadImportFile = React.useCallback(async (file: File) => {
     const looksLikeJson =
@@ -626,6 +689,7 @@ export function GraphActions() {
         indexMode: data.indexMode,
         config: data.config,
         customLabels: data.customLabels,
+        ...(data.canvasSize ? { canvasSize: data.canvasSize } : {}),
       },
       { recordHistory: true }
     )

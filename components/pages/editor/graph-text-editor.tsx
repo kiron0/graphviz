@@ -226,7 +226,7 @@ export function GraphTextEditor({ disabled }: GraphTextEditorProps) {
   const edgeLinesArray = allLines.slice(1)
 
   return (
-    <div className="flex h-full flex-col overflow-hidden font-mono text-sm">
+    <div className="flex h-full flex-col overflow-hidden text-sm">
       <div className="flex-1 overflow-hidden">
         <div className="mb-1 px-1 text-xs font-semibold">Node Count:</div>
         <div className="mb-2 flex items-start">

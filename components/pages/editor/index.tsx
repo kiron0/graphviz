@@ -74,6 +74,9 @@ export function GraphEditor() {
       indexMode: state.indexMode,
       config: state.config,
       customLabels: state.customLabels,
+      ...(state.canvasSize.width > 0 && state.canvasSize.height > 0
+        ? { canvasSize: state.canvasSize }
+        : {}),
     }
     const encoded = encodeGraphStateForShare(payload)
     const shareUrl = buildShareUrl(window.location.href, encoded)
@@ -95,6 +98,9 @@ export function GraphEditor() {
         indexMode: state.indexMode,
         config: state.config,
         customLabels: state.customLabels,
+        ...(state.canvasSize.width > 0 && state.canvasSize.height > 0
+          ? { canvasSize: state.canvasSize }
+          : {}),
       }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
     }

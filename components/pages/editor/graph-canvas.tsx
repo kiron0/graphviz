@@ -511,26 +511,29 @@ export function GraphCanvas(props?: GraphCanvasProps) {
   React.useEffect(() => {
     const container = containerRef.current
     if (!container) return
+    const syncCanvasSize = (width: number, height: number) => {
+      const nextWidth = Math.floor(width)
+      const nextHeight = Math.floor(height)
+      if (nextWidth <= 0 || nextHeight <= 0) return
+
+      const current = actions.getState().canvasSize
+      if (current.width === nextWidth && current.height === nextHeight) {
+        return
+      }
+
+      actions.setCanvasSize(nextWidth, nextHeight)
+    }
+
+    syncCanvasSize(container.clientWidth, container.clientHeight)
+
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
-        const { width, height } = entry.contentRect
-        const nextWidth = Math.floor(width)
-        const nextHeight = Math.floor(height)
-        if (nextWidth <= 0 || nextHeight <= 0) {
-          continue
-        }
-
-        const current = actions.getState().canvasSize
-        if (current.width === nextWidth && current.height === nextHeight) {
-          continue
-        }
-
-        actions.setCanvasSize(nextWidth, nextHeight)
+        syncCanvasSize(entry.contentRect.width, entry.contentRect.height)
       }
     })
     observer.observe(container)
     return () => observer.disconnect()
-  }, [actions])
+  }, [actions, canvasSize.width, canvasSize.height])
 
   React.useEffect(() => {
     if (mode !== "force" && mode !== "config") return
