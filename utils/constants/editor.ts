@@ -1,9 +1,19 @@
 import type {
+  GraphConfig,
   GraphConfigCommandKey,
   GraphDirection,
   IndexMode,
   InteractionMode,
 } from "@/types"
+
+export const DEFAULT_CONFIG: GraphConfig = {
+  nodeRadius: 19,
+  edgeIdealLength: 140,
+  nodeBackground: "var(--background)",
+  nodeColor: "var(--primary)",
+  edgeColor: "var(--primary)",
+  labelColor: "var(--foreground)",
+}
 
 export const EDITOR_MODES: { value: InteractionMode; label: string }[] = [
   { value: "force", label: "Force" },

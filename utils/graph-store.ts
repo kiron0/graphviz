@@ -8,8 +8,7 @@ import type {
   GraphStoreListener as Listener,
   GraphMutationOptions as MutationOptions,
 } from "@/types"
-
-import { DEFAULT_CONFIG } from "./graph-types"
+import { DEFAULT_CONFIG } from "@/utils/constants/editor"
 
 const HISTORY_LIMIT = 200
 const INTEGER_TOKEN_RE = /^-?\d+$/
