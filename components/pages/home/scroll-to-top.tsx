@@ -1,8 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { AnimatePresence, motion } from "motion/react"
 import { ChevronUpIcon } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 
 export function ScrollToTop() {
   const [isVisible, setIsVisible] = React.useState(false)
