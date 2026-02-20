@@ -5,6 +5,7 @@ import { SlidersHorizontal } from "lucide-react"
 import { useGraphStore } from "@/lib/graph-store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import {
   Sheet,
   SheetContent,
@@ -50,52 +51,54 @@ export function TabletLayout({
         </div>
       </div>
       <Sheet open={rightOpen} onOpenChange={setRightOpen}>
-        <SheetContent side="right" className="overflow-y-auto">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle>Config & Export</SheetTitle>
             <SheetDescription>
               Mode settings, visual config, and export options
             </SheetDescription>
           </SheetHeader>
-          <div className="flex flex-col gap-4 px-4 pb-4">
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Search</div>
-              <GraphSearchControls
-                className="w-full flex-wrap gap-2"
-                inputWidthClassName="w-64"
-              />
-            </div>
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Mode</div>
-              <div className="border-border flex overflow-hidden rounded-lg border">
-                {(
-                  [
-                    { value: "force" as const, label: "Force" },
-                    { value: "draw" as const, label: "Draw" },
-                    { value: "edit" as const, label: "Edit" },
-                    { value: "delete" as const, label: "Delete" },
-                    { value: "config" as const, label: "Config" },
-                  ] as const
-                ).map(({ value, label }, i) => (
-                  <button
-                    key={value}
-                    onClick={() => actions.setState({ mode: value })}
-                    className={cn(
-                      "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
-                      i > 0 && "border-border border-l",
-                      mode === value
-                        ? "bg-primary text-primary-foreground"
-                        : "text-muted-foreground"
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
+          <ScrollArea className="h-[calc(100vh-6rem)]">
+            <div className="flex flex-col gap-4 px-4 pb-4">
+              <div className="space-y-2">
+                <div className="text-sm font-medium">Search</div>
+                <GraphSearchControls
+                  className="w-full flex-wrap gap-2"
+                  inputWidthClassName="w-60"
+                />
               </div>
+              <div className="space-y-2">
+                <div className="text-sm font-medium">Mode</div>
+                <div className="border-border flex overflow-hidden rounded-lg border">
+                  {(
+                    [
+                      { value: "force" as const, label: "Force" },
+                      { value: "draw" as const, label: "Draw" },
+                      { value: "edit" as const, label: "Edit" },
+                      { value: "delete" as const, label: "Delete" },
+                      { value: "config" as const, label: "Config" },
+                    ] as const
+                  ).map(({ value, label }, i) => (
+                    <button
+                      key={value}
+                      onClick={() => actions.setState({ mode: value })}
+                      className={cn(
+                        "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
+                        i > 0 && "border-border border-l",
+                        mode === value
+                          ? "bg-primary text-primary-foreground"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <GraphRightPanel />
+              <GraphActions />
             </div>
-            <GraphRightPanel />
-            <GraphActions />
-          </div>
+          </ScrollArea>
         </SheetContent>
       </Sheet>
     </div>

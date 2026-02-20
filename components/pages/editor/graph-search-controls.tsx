@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input"
 
 export function GraphSearchControls({
   className,
-  inputWidthClassName = "w-52",
+  inputWidthClassName = "w-full",
 }: {
   className?: string
   inputWidthClassName?: string
@@ -30,16 +30,8 @@ export function GraphSearchControls({
     [actions, focusedNodeId, searchMatches]
   )
 
-  const focusedMatchIndex = focusedNodeId
-    ? searchMatches.indexOf(focusedNodeId)
-    : -1
-  const matchCounter =
-    searchMatches.length === 0
-      ? "0/0"
-      : `${Math.max(1, focusedMatchIndex + 1)}/${searchMatches.length}`
-
   return (
-    <div className={cn("flex items-center gap-1", className)}>
+    <div className={cn("flex items-center justify-between gap-1", className)}>
       <div className="relative">
         <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-2 h-4 w-4 -translate-y-1/2" />
         <Input
@@ -60,32 +52,23 @@ export function GraphSearchControls({
           aria-controls="graph-canvas-keyboard-help"
         />
       </div>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => focusRelative(-1)}
-        disabled={searchMatches.length === 0}
-        aria-label="Previous match"
-        className="h-9 w-9"
-      >
-        <ChevronUp className="h-4 w-4" />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={() => focusRelative(1)}
-        disabled={searchMatches.length === 0}
-        aria-label="Next match"
-        className="h-9 w-9"
-      >
-        <ChevronDown className="h-4 w-4" />
-      </Button>
-      <div
-        className="text-muted-foreground w-12 text-right text-xs tabular-nums"
-        aria-live="polite"
-        aria-atomic="true"
-      >
-        {matchCounter}
+      <div className="flex items-center gap-1">
+        <Button
+          variant="ghost"
+          onClick={() => focusRelative(-1)}
+          disabled={searchMatches.length === 0}
+          aria-label="Previous match"
+        >
+          <ChevronUp className="h-4 w-4" />
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => focusRelative(1)}
+          disabled={searchMatches.length === 0}
+          aria-label="Next match"
+        >
+          <ChevronDown className="h-4 w-4" />
+        </Button>
       </div>
     </div>
   )

@@ -185,10 +185,7 @@ export function MobileLayout({
           </div>
           <div className="space-y-2">
             <div className="text-sm font-medium">Search</div>
-            <GraphSearchControls
-              className="w-full flex-wrap gap-2"
-              inputWidthClassName="w-full"
-            />
+            <GraphSearchControls />
           </div>
           <div className="space-y-2">
             <div className="text-sm font-medium">History</div>

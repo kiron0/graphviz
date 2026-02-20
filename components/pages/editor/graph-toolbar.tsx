@@ -52,6 +52,49 @@ export function GraphToolbar() {
     edges.length === 0 &&
     Object.keys(customLabels).length === 0 &&
     isDefaultConfig
+  const indexControls = (
+    <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
+      <Button
+        variant={indexMode === "0-index" ? "default" : "ghost"}
+        size="default"
+        className={cn(
+          desktopBtnClass,
+          indexMode !== "0-index" && "border-border border-r"
+        )}
+        onClick={() => {
+          actions.setState({ indexMode: "0-index" })
+          actions.updateLabelsForIndexMode()
+        }}
+      >
+        0-idx
+      </Button>
+      <Button
+        variant={indexMode === "1-index" ? "default" : "ghost"}
+        size="default"
+        className={cn(
+          desktopBtnClass,
+          indexMode !== "1-index" && "border-border border-r"
+        )}
+        onClick={() => {
+          actions.setState({ indexMode: "1-index" })
+          actions.updateLabelsForIndexMode()
+        }}
+      >
+        1-idx
+      </Button>
+      <Button
+        variant={indexMode === "custom" ? "default" : "ghost"}
+        size="default"
+        className={desktopBtnClass}
+        onClick={() => {
+          actions.setState({ indexMode: "custom" })
+          actions.updateLabelsForIndexMode()
+        }}
+      >
+        Custom
+      </Button>
+    </div>
+  )
 
   if (isMobile) {
     return (
@@ -88,8 +131,15 @@ export function GraphToolbar() {
   }
 
   return (
-    <div className="border-border bg-background flex shrink-0 flex-wrap items-center justify-between gap-3 border-b px-4 py-2.5">
-      <div className="flex items-center gap-2">
+    <div
+      className={cn(
+        "border-border bg-background shrink-0 gap-3 border-b px-4 py-2.5",
+        isDesktop
+          ? "grid grid-cols-[1fr_auto_1fr] items-center"
+          : "flex flex-wrap items-center justify-between"
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2">
         <Link
           href="/"
           className={buttonVariants({ variant: "secondary", size: "icon" })}
@@ -117,50 +167,10 @@ export function GraphToolbar() {
             Directed
           </Button>
         </div>
-
-        <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
-          <Button
-            variant={indexMode === "0-index" ? "default" : "ghost"}
-            size="default"
-            className={cn(
-              desktopBtnClass,
-              indexMode !== "0-index" && "border-border border-r"
-            )}
-            onClick={() => {
-              actions.setState({ indexMode: "0-index" })
-              actions.updateLabelsForIndexMode()
-            }}
-          >
-            0-idx
-          </Button>
-          <Button
-            variant={indexMode === "1-index" ? "default" : "ghost"}
-            size="default"
-            className={cn(
-              desktopBtnClass,
-              indexMode !== "1-index" && "border-border border-r"
-            )}
-            onClick={() => {
-              actions.setState({ indexMode: "1-index" })
-              actions.updateLabelsForIndexMode()
-            }}
-          >
-            1-idx
-          </Button>
-          <Button
-            variant={indexMode === "custom" ? "default" : "ghost"}
-            size="default"
-            className={desktopBtnClass}
-            onClick={() => {
-              actions.setState({ indexMode: "custom" })
-              actions.updateLabelsForIndexMode()
-            }}
-          >
-            Custom
-          </Button>
-        </div>
-
-        {isDesktop && (
+        {indexControls}
+      </div>
+      {isDesktop && (
+        <div className="justify-self-center">
           <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
             {MODES.map(({ value, label }, i, arr) => (
               <Button
@@ -179,54 +189,52 @@ export function GraphToolbar() {
               </Button>
             ))}
           </div>
-        )}
-
-        {isDesktop && <GraphSearchControls className="shrink-0" />}
-
-        <div className="flex items-center gap-2">
-          <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
-            <Button
-              variant="ghost"
-              size="default"
-              className={cn(desktopBtnClass, "border-border border-r")}
-              onClick={() => actions.undo()}
-              disabled={!canUndo}
-            >
-              <Undo2 className="h-4 w-4" />
-              Undo
-            </Button>
-            <Button
-              variant="ghost"
-              size="default"
-              className={cn(desktopBtnClass, "border-border border-r")}
-              onClick={() => actions.redo()}
-              disabled={!canRedo}
-            >
-              <Redo2 className="h-4 w-4" />
-              Redo
-            </Button>
-            <AlertDialogHelper
-              title="Reset graph?"
-              description="This will clear nodes, edges, labels, and restore default config."
-              func={() => actions.clearGraph()}
-              disabled={isResetDisabled}
-              className="h-full"
-              trigger={
-                <Button
-                  variant="ghost"
-                  size="default"
-                  className={desktopBtnClass}
-                  disabled={isResetDisabled}
-                >
-                  <Trash2 className="h-4 w-4" />
-                  Reset
-                </Button>
-              }
-            />
-          </div>
-          <ShortcutHelpDialog compact />
-          <ThemeSwitcher />
         </div>
+      )}
+      <div className={cn("flex items-center gap-2", isDesktop ? "justify-self-end" : "ml-auto")}>
+        {isDesktop && <GraphSearchControls className="shrink-0" />}
+        <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
+          <Button
+            variant="ghost"
+            size="default"
+            className={cn(desktopBtnClass, "border-border border-r")}
+            onClick={() => actions.undo()}
+            disabled={!canUndo}
+          >
+            <Undo2 className="h-4 w-4" />
+            Undo
+          </Button>
+          <Button
+            variant="ghost"
+            size="default"
+            className={cn(desktopBtnClass, "border-border border-r")}
+            onClick={() => actions.redo()}
+            disabled={!canRedo}
+          >
+            <Redo2 className="h-4 w-4" />
+            Redo
+          </Button>
+          <AlertDialogHelper
+            title="Reset graph?"
+            description="This will clear nodes, edges, labels, and restore default config."
+            func={() => actions.clearGraph()}
+            disabled={isResetDisabled}
+            className="h-full"
+            trigger={
+              <Button
+                variant="ghost"
+                size="default"
+                className={desktopBtnClass}
+                disabled={isResetDisabled}
+              >
+                <Trash2 className="h-4 w-4" />
+                Reset
+              </Button>
+            }
+          />
+        </div>
+        <ShortcutHelpDialog compact />
+        <ThemeSwitcher />
       </div>
     </div>
   )
