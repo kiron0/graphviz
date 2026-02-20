@@ -10,6 +10,8 @@ import {
   LARGE_GRAPH_NODE_THRESHOLD as PERFORMANCE_NODE_THRESHOLD,
 } from "@/utils"
 
+import { getEdgeMetaText } from "@/components/pages/editor/graph-actions/utils"
+
 let _ppEdgesRef: GraphEdge[] | null = null
 let _ppResult: Set<string> = new Set()
 
@@ -75,16 +77,6 @@ export function buildParallelPairs(edges: GraphEdge[]): Set<string> {
   }
   _ppResult = result
   return result
-}
-
-function getEdgeMetaText(edge: { weight?: number; label?: string }) {
-  const label = edge.label?.trim()
-  const hasWeight =
-    typeof edge.weight === "number" && Number.isFinite(edge.weight)
-  if (label && hasWeight) return `${label}:${edge.weight}`
-  if (label) return label
-  if (hasWeight) return `w:${edge.weight}`
-  return ""
 }
 
 export function drawGraphToCanvas(

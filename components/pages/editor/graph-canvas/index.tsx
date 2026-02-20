@@ -2,7 +2,6 @@
 
 import * as React from "react"
 import type {
-  GraphEdgeSegment as EdgeSegment,
   GraphEditingEdge as EditingEdge,
   GraphEdge,
   GraphNode,
@@ -95,17 +94,6 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     nodes.forEach((node) => map.set(node.id, node))
     return map
   }, [nodes])
-
-  const edgeSegments = React.useMemo(() => {
-    const segments: EdgeSegment[] = []
-    edges.forEach((edge) => {
-      const src = nodeById.get(edge.source)
-      const tgt = nodeById.get(edge.target)
-      if (!src || !tgt) return
-      segments.push({ edge, src, tgt })
-    })
-    return segments
-  }, [edges, nodeById])
 
   const nodeSpatialIndex = React.useMemo(() => {
     const cellSize = Math.max(24, hitRadius * 2 + 8)
@@ -499,7 +487,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
       }
       return null
     },
-    [edgeSegments, edges, isMobile, actions, config.nodeRadius]
+    [edges, isMobile, actions, config.nodeRadius]
   )
 
   const queueNodeDelete = React.useCallback(
