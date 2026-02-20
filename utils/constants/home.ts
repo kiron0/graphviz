@@ -18,6 +18,9 @@ import {
   Zap,
 } from "lucide-react"
 
+/**
+ * Home page feature list
+ */
 export const HOME_FEATURES: HomeFeature[] = [
   {
     icon: Zap,
@@ -57,6 +60,9 @@ export const HOME_FEATURES: HomeFeature[] = [
   },
 ]
 
+/**
+ * Demo graph nodes for home page
+ */
 export const HOME_DEMO_NODES: DemoSeedNode[] = [
   { id: 0, x: 260, y: 55, label: "API" },
   { id: 1, x: 120, y: 130, label: "AU" },
@@ -68,6 +74,9 @@ export const HOME_DEMO_NODES: DemoSeedNode[] = [
   { id: 7, x: 260, y: 300, label: "LG" },
 ]
 
+/**
+ * Demo graph edges for home page
+ */
 export const HOME_DEMO_EDGES: DemoSeedEdge[] = [
   { from: 0, to: 1, label: "auth" },
   { from: 0, to: 2, label: "cache" },
@@ -80,6 +89,9 @@ export const HOME_DEMO_EDGES: DemoSeedEdge[] = [
   { from: 6, to: 7, label: "log" },
 ]
 
+/**
+ * Toolbar preview modes for home page
+ */
 export const HOME_TOOLBAR_PREVIEW_MODES: HomeToolbarPreviewMode[] = [
   { icon: Move, label: "Force", active: true },
   { icon: Pencil, label: "Draw", active: false },

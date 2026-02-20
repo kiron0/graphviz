@@ -34,6 +34,10 @@ export const EDITOR_DIRECTIONS: {
 export const TOOLBAR_DESKTOP_BUTTON_CLASS =
   "shrink-0 rounded-none text-sm first:rounded-l-md last:rounded-r-md"
 
+export const LARGE_GRAPH_NODE_THRESHOLD = 500
+export const GRAPH_CANVAS_PADDING = 20
+export const GRAPH_CURVE_OFFSET = 50
+
 export const GRAPH_RESET_DIALOG = {
   title: "Reset graph?",
   description:
@@ -151,3 +155,12 @@ export const GRAPH_CONFIG_COMMANDS: {
     description: "Arrange nodes as grid in the graph.",
   },
 ]
+
+export const GRAPH_ACTIONS_COPY = {
+  exportJsonTitle: "Export JSON",
+  exportJsonDescription:
+    "Export graph as JSON. This will download a file to your computer.",
+  importJsonTitle: "Import JSON",
+  importJsonDescription:
+    "Paste graph JSON or upload a .json file. Config colors must be HEX format (#RRGGBB). This will import the graph into the current session.",
+} as const

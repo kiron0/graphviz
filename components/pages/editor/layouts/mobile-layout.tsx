@@ -60,8 +60,10 @@ export function MobileLayout({
     actions,
   } = useGraphStore()
   const [optionsOpen, setOptionsOpen] = React.useState(false)
+
   const canUndo = actions.canUndo()
   const canRedo = actions.canRedo()
+
   const isDefaultConfig =
     config.nodeRadius === DEFAULT_CONFIG.nodeRadius &&
     config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
@@ -69,6 +71,7 @@ export function MobileLayout({
     config.nodeColor === DEFAULT_CONFIG.nodeColor &&
     config.edgeColor === DEFAULT_CONFIG.edgeColor &&
     config.labelColor === DEFAULT_CONFIG.labelColor
+
   const isResetDisabled =
     nodes.length === 0 &&
     edges.length === 0 &&

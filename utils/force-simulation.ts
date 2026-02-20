@@ -1,6 +1,5 @@
 import type { GraphEdge, GraphNode, QTCell } from "@/types"
 
-// ─── Physics Constants ─────────────────────────────────────────────
 const DAMPING = 0.88
 const BASE_REPULSION = 5000
 const ATTRACTION = 0.008
@@ -8,16 +7,12 @@ const CENTER_GRAVITY = 0.015
 const MIN_VELOCITY = 0.001
 const BASE_IDEAL_LENGTH = 100
 
-// ─── Alpha Cooling ─────────────────────────────────────────────────
 const ALPHA_INITIAL = 1.0
 const ALPHA_MIN = 0.001
-const ALPHA_DECAY = 0.0228 // settles in ~300 ticks (~5s at 60fps)
+const ALPHA_DECAY = 0.0228
 
-// ─── Barnes-Hut ────────────────────────────────────────────────────
-const BH_THETA_SQ = 0.81 // theta = 0.9, squared
+const BH_THETA_SQ = 0.81
 const BH_NODE_THRESHOLD = 60
-
-// ─── Quadtree ──────────────────────────────────────────────────────
 
 function qtNew(x0: number, y0: number, x1: number, y1: number): QTCell {
   return {
@@ -153,8 +148,6 @@ function qtForce(
   }
 }
 
-// ─── ForceSimulation ───────────────────────────────────────────────
-
 export class ForceSimulation {
   x: Float64Array = new Float64Array(0)
   y: Float64Array = new Float64Array(0)
@@ -176,7 +169,6 @@ export class ForceSimulation {
   idealLength = 140
   boundaryMargin = 30
 
-  /** Full sync – overwrites simulation positions with provided node data. */
   syncNodes(nodes: GraphNode[]): void {
     const n = nodes.length
     if (n !== this.count) {
@@ -203,7 +195,6 @@ export class ForceSimulation {
     }
   }
 
-  /** Smart sync – preserves simulation positions for nodes that already exist. */
   mergeSyncNodes(nodes: GraphNode[]): void {
     const n = nodes.length
     const prevX = new Map<string, number>()
@@ -294,7 +285,6 @@ export class ForceSimulation {
     if (idx >= 0 && idx < this.count) this.fixed[idx] = val ? 1 : 0
   }
 
-  /** Advance one tick. Returns true if the simulation is still active. */
   tick(): boolean {
     const n = this.count
     if (n === 0) return false
@@ -351,7 +341,6 @@ export class ForceSimulation {
       }
     }
 
-    // ── Attraction ──
     const att = ATTRACTION * alpha
     for (let e = 0; e < this.eCount; e++) {
       const si = this.eSrc[e]
@@ -372,7 +361,6 @@ export class ForceSimulation {
       }
     }
 
-    // ── Center Gravity ──
     const grav = (CENTER_GRAVITY / lr) * alpha
     for (let i = 0; i < n; i++) {
       if (!fixed[i]) {
@@ -381,7 +369,6 @@ export class ForceSimulation {
       }
     }
 
-    // ── Integration ──
     const m = this.boundaryMargin
     const mxX = Math.max(m, this.centerX * 2 - m)
     const mxY = Math.max(m, this.centerY * 2 - m)
@@ -403,7 +390,6 @@ export class ForceSimulation {
     return true
   }
 
-  /** Copy simulation positions back onto a node array. */
   writeBack(nodes: GraphNode[]): GraphNode[] {
     return nodes.map((nd) => {
       const i = this.idToIdx.get(nd.id)

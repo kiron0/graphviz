@@ -31,10 +31,13 @@ export function GraphToolbar() {
     customLabels,
     actions,
   } = useGraphStore()
+
   const isMobile = useIsMobile()
   const isDesktop = useIsDesktop()
+
   const canUndo = actions.canUndo()
   const canRedo = actions.canRedo()
+
   const isDefaultConfig =
     config.nodeRadius === DEFAULT_CONFIG.nodeRadius &&
     config.edgeIdealLength === DEFAULT_CONFIG.edgeIdealLength &&
@@ -42,11 +45,13 @@ export function GraphToolbar() {
     config.nodeColor === DEFAULT_CONFIG.nodeColor &&
     config.edgeColor === DEFAULT_CONFIG.edgeColor &&
     config.labelColor === DEFAULT_CONFIG.labelColor
+
   const isResetDisabled =
     nodes.length === 0 &&
     edges.length === 0 &&
     Object.keys(customLabels).length === 0 &&
     isDefaultConfig
+
   const indexControls = (
     <div className="border-border flex shrink-0 overflow-hidden rounded-md border">
       {EDITOR_INDEX_MODES.map(({ value, compactLabel }, i, arr) => (
