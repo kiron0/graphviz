@@ -9,11 +9,12 @@ export function Footer() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="relative pt-16 pb-0">
+    <footer className="relative overflow-hidden pt-16 pb-0">
       <div className="bg-card border-border/45 relative w-full overflow-hidden border-y backdrop-blur-sm">
-        <div className="from-primary/10 absolute -top-20 -left-20 h-48 w-48 rounded-full bg-radial to-transparent blur-2xl" />
-        <div className="from-primary/10 absolute -right-16 -bottom-20 h-56 w-56 rounded-full bg-radial to-transparent blur-2xl" />
-        <div className="mx-auto w-full max-w-6xl px-6 py-6 sm:px-8 sm:py-8">
+        <div className="from-primary/10 via-primary/5 to-primary/10 pointer-events-none absolute inset-0 bg-linear-to-r" />
+        <div className="from-primary/15 pointer-events-none absolute -top-24 -left-28 h-72 w-72 rounded-full bg-radial to-transparent blur-3xl" />
+        <div className="from-primary/15 pointer-events-none absolute -right-24 -bottom-28 h-72 w-72 rounded-full bg-radial to-transparent blur-3xl" />
+        <div className="mx-auto w-full max-w-7xl px-6 py-6 sm:px-8 sm:py-8">
           <motion.div
             className="relative grid gap-10 md:grid-cols-2 md:items-start"
             initial={{ opacity: 0, y: 18 }}

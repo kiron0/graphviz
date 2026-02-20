@@ -97,8 +97,8 @@ export function DemoArea() {
   }, [])
 
   return (
-    <section className="px-6 py-24">
-      <div className="mx-auto max-w-6xl">
+    <section className="py-24">
+      <div className="mx-auto w-full max-w-7xl px-6 sm:px-8">
         <ScrollReveal className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold md:text-4xl">
             See it in action

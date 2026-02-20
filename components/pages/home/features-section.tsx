@@ -45,12 +45,12 @@ const features = [
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="relative overflow-hidden px-6 py-24">
+    <section id="features" className="relative overflow-hidden py-24">
       <div className="from-primary/10 via-primary/5 to-primary/10 pointer-events-none absolute inset-0 bg-linear-to-r" />
       <div className="from-primary/15 pointer-events-none absolute -top-24 -left-28 h-72 w-72 rounded-full bg-radial to-transparent blur-3xl" />
       <div className="from-primary/15 pointer-events-none absolute -right-24 -bottom-28 h-72 w-72 rounded-full bg-radial to-transparent blur-3xl" />
 
-      <div className="relative z-10 mx-auto max-w-6xl">
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-8">
         <ScrollReveal className="mb-16 text-center">
           <h2 className="mb-4 text-3xl font-bold md:text-4xl">
             Everything you need

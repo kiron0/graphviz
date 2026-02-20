@@ -8,7 +8,7 @@ import { ScrollReveal } from "./scroll-reveal"
 
 export function CTA() {
   return (
-    <div className="mx-auto w-full max-w-6xl px-6 pb-6 sm:px-8 sm:pb-8">
+    <div className="mx-auto w-full max-w-7xl px-6 pb-6 sm:px-8 sm:pb-8">
       <div className="from-primary/15 via-primary/5 to-primary/15 border-primary/25 relative overflow-hidden rounded-2xl border bg-linear-to-r p-6 sm:p-8">
         <div className="from-primary/20 absolute -top-16 -left-20 h-40 w-40 rounded-full bg-radial to-transparent blur-2xl" />
         <div className="from-primary/20 absolute -right-20 -bottom-16 h-40 w-40 rounded-full bg-radial to-transparent blur-2xl" />

@@ -22,7 +22,7 @@ const siteConfig = {
   contact: {
     name: "Toufiq Hasan Kiron",
     email: "hello@kiron.dev",
-    website: "https://graph.kiron.dev",
+    website: "https://kiron.dev",
     github: "https://github.com/kiron0",
     linkedin: "https://linkedin.com/in/toufiq-hasan-kiron",
   },
