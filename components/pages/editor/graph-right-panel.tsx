@@ -119,6 +119,23 @@ function ConfigPanel() {
     actions.setState({ config: { ...config, edgeIdealLength: clamped } })
   }
 
+  const handleColorChange = (
+    key: "nodeBackground" | "nodeColor" | "edgeColor" | "labelColor",
+    nextColor: string
+  ) => {
+    const currentConfig = actions.getState().config
+    const currentColor = currentConfig[key]
+    if (
+      typeof currentColor === "string" &&
+      currentColor.toLowerCase() === nextColor.toLowerCase()
+    ) {
+      return
+    }
+    actions.setState({
+      config: { ...currentConfig, [key]: nextColor },
+    })
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
@@ -153,11 +170,7 @@ function ConfigPanel() {
         </Label>
         <ColorPicker
           value={config.nodeBackground}
-          onChange={(nextColor) =>
-            actions.setState({
-              config: { ...config, nodeBackground: nextColor },
-            })
-          }
+          onChange={(nextColor) => handleColorChange("nodeBackground", nextColor)}
           className="justify-self-end"
         />
       </div>
@@ -167,11 +180,7 @@ function ConfigPanel() {
         </Label>
         <ColorPicker
           value={config.nodeColor}
-          onChange={(nextColor) =>
-            actions.setState({
-              config: { ...config, nodeColor: nextColor },
-            })
-          }
+          onChange={(nextColor) => handleColorChange("nodeColor", nextColor)}
           className="justify-self-end"
         />
       </div>
@@ -181,11 +190,7 @@ function ConfigPanel() {
         </Label>
         <ColorPicker
           value={config.edgeColor}
-          onChange={(nextColor) =>
-            actions.setState({
-              config: { ...config, edgeColor: nextColor },
-            })
-          }
+          onChange={(nextColor) => handleColorChange("edgeColor", nextColor)}
           className="justify-self-end"
         />
       </div>
@@ -195,11 +200,7 @@ function ConfigPanel() {
         </Label>
         <ColorPicker
           value={config.labelColor}
-          onChange={(nextColor) =>
-            actions.setState({
-              config: { ...config, labelColor: nextColor },
-            })
-          }
+          onChange={(nextColor) => handleColorChange("labelColor", nextColor)}
           className="justify-self-end"
         />
       </div>

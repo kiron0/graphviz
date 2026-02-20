@@ -276,7 +276,7 @@ function drawGraphToCanvas(
     const cpy = midY + perpY * totalOffset
     const isCurved = Math.abs(totalOffset) > 0.5
 
-    ctx.strokeStyle = colors.focusColor
+    ctx.strokeStyle = colors.edgeColor
     ctx.globalAlpha = 0.2
     ctx.lineWidth = 3.5
     ctx.beginPath()
@@ -290,7 +290,7 @@ function drawGraphToCanvas(
     ctx.globalAlpha = 1
 
     ctx.beginPath()
-    ctx.strokeStyle = colors.focusColor
+    ctx.strokeStyle = colors.edgeColor
     ctx.lineWidth = 1.5
     ctx.moveTo(sx, sy)
     if (!isCurved) {
@@ -321,7 +321,7 @@ function drawGraphToCanvas(
       }
 
       ctx.beginPath()
-      ctx.fillStyle = colors.focusColor
+      ctx.fillStyle = colors.edgeColor
       ctx.moveTo(ax, ay)
       ctx.lineTo(
         ax - arrowLen * Math.cos(angle - Math.PI / 7),
@@ -381,7 +381,7 @@ function drawGraphToCanvas(
       ctx.stroke()
     }
 
-    ctx.fillStyle = colors.focusColor
+    ctx.fillStyle = colors.nodeColor
     const glowSteps = [
       { r: 1.35, a: 0.2 },
       { r: 1.7, a: 0.12 },
@@ -400,7 +400,7 @@ function drawGraphToCanvas(
     ctx.arc(px, py, config.nodeRadius, 0, Math.PI * 2)
     ctx.fillStyle = colors.nodeBackground
     ctx.fill()
-    ctx.strokeStyle = colors.focusColor
+    ctx.strokeStyle = colors.nodeColor
     const isFixed = sim.fixed[i] === 1
     const isTempPinned = draggingId === id && dragStartFixedVal === false
     const baseLineWidth = isFixed && !isTempPinned ? 6 : 2
@@ -565,6 +565,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     let drawnDragging: string | null = null
     let drawnTheme = document.documentElement.className
     let idleFrames = 0
+    let lastIdealLength = initState.config.edgeIdealLength
     let searchSetRef = initState.searchMatches
     let searchSet = new Set<string>(initState.searchMatches)
 
@@ -605,7 +606,13 @@ export function GraphCanvas(props?: GraphCanvasProps) {
       }
 
       sim.setCenter(current.canvasSize.width / 2, current.canvasSize.height / 2)
-      sim.setIdealLength(current.config.edgeIdealLength)
+      if (current.config.edgeIdealLength !== lastIdealLength) {
+        sim.setIdealLength(current.config.edgeIdealLength)
+        lastIdealLength = current.config.edgeIdealLength
+        sim.reheat(0.6)
+        didSyncBack = false
+        idleFrames = 0
+      }
       sim.boundaryMargin = current.config.nodeRadius + CANVAS_PADDING
 
       const active = sim.tick()

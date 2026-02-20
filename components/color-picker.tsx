@@ -25,20 +25,20 @@ function ColorPicker({
   className,
 }: ColorPickerProps) {
   const [open, setOpen] = React.useState(false)
-  const [resolvedHex, setResolvedHex] = React.useState("#000000")
   const { resolvedTheme } = useTheme()
 
-  React.useEffect(() => {
-    if (typeof window === "undefined") return
+  const resolvedHex = React.useMemo(() => {
+    if (typeof window === "undefined") return "#000000"
 
     let resolved = value || "#000000"
 
     if (resolved.startsWith("var(")) {
       const varName = resolved.match(/var\(([^)]+)\)/)?.[1]
       if (varName) {
-        resolved = getComputedStyle(document.documentElement)
-          .getPropertyValue(varName)
-          .trim()
+        resolved =
+          getComputedStyle(document.documentElement)
+            .getPropertyValue(varName)
+            .trim() || resolved
       }
     }
 
@@ -46,15 +46,15 @@ function ColorPicker({
     canvas.width = 1
     canvas.height = 1
     const ctx = canvas.getContext("2d", { willReadFrequently: true })
-    if (ctx) {
-      ctx.fillStyle = "#000000"
-      ctx.fillStyle = resolved
-      ctx.fillRect(0, 0, 1, 1)
-      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-      const toHex = (n: number) => n.toString(16).padStart(2, "0")
-      setResolvedHex(`#${toHex(r)}${toHex(g)}${toHex(b)}`)
-    }
-  }, [value, open, resolvedTheme])
+    if (!ctx) return "#000000"
+
+    ctx.fillStyle = "#000000"
+    ctx.fillStyle = resolved
+    ctx.fillRect(0, 0, 1, 1)
+    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+    const toHex = (n: number) => n.toString(16).padStart(2, "0")
+    return `#${toHex(r)}${toHex(g)}${toHex(b)}`
+  }, [value, resolvedTheme])
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -81,7 +81,10 @@ function ColorPicker({
         <div className="flex flex-col gap-3">
           <HexColorPicker
             color={resolvedHex}
-            onChange={(newColor) => onChange?.(newColor)}
+            onChange={(newColor) => {
+              if (newColor.toLowerCase() === resolvedHex.toLowerCase()) return
+              onChange?.(newColor)
+            }}
           />
           <div className="text-muted-foreground text-center font-mono text-[10px] uppercase">
             {resolvedHex}
