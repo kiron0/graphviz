@@ -2,24 +2,11 @@
 
 import * as React from "react"
 import Link from "next/link"
+import type { HeroGraphEdge as Edge, HeroGraphNode as Node } from "@/types"
 import { ArrowUpRight } from "lucide-react"
 import { motion, useScroll, useTransform } from "motion/react"
 
 import { useAnchorScroll } from "@/hooks/use-anchor-scroll"
-
-interface Node {
-  id: number
-  x: number
-  y: number
-  vx: number
-  vy: number
-  radius: number
-}
-
-interface Edge {
-  from: number
-  to: number
-}
 
 export function HeroGraph() {
   const canvasRef = React.useRef<HTMLCanvasElement>(null)
@@ -254,7 +241,7 @@ export function HeroGraph() {
             <button
               type="button"
               onClick={() => scrollToId("features")}
-              className="border-border/60 text-foreground hover:border-primary/40 hover:text-primary bg-background/60 inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors"
+              className="border-primary/40 hover:bg-primary hover:text-primary-foreground text-primary bg-background/60 flex w-full items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-300 sm:w-auto"
             >
               Learn More
             </button>

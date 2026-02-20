@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { useGraphStore } from "@/utils"
 import { ChevronDown, ChevronUp, Search } from "lucide-react"
 
-import { useGraphStore } from "@/lib/graph-store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -46,9 +46,9 @@ export function GraphSearchControls({
             e.preventDefault()
             focusRelative(e.shiftKey ? -1 : 1)
           }}
-          placeholder="Search node label"
+          placeholder="Search node or edge label"
           className={cn("h-9 pl-8", inputWidthClassName)}
-          aria-label="Search by node label"
+          aria-label="Search node or edge label"
           aria-controls="graph-canvas-keyboard-help"
         />
       </div>

@@ -1,35 +1,16 @@
 import * as React from "react"
-
 import type {
-  GraphConfig,
   GraphDirection,
   GraphEdge,
   GraphNode,
-  IndexMode,
-  InteractionMode,
-} from "./graph-types"
+  GraphSnapshot,
+  GraphState,
+  GraphStoreListener as Listener,
+  GraphMutationOptions as MutationOptions,
+} from "@/types"
+
 import { DEFAULT_CONFIG } from "./graph-types"
 
-export interface GraphState {
-  nodes: GraphNode[]
-  edges: GraphEdge[]
-  direction: GraphDirection
-  indexMode: IndexMode
-  mode: InteractionMode
-  config: GraphConfig
-  customLabels: Record<string, string>
-  canvasSize: { width: number; height: number }
-  searchQuery: string
-  searchMatches: string[]
-  focusedNodeId: string | null
-}
-
-type Listener = () => void
-type MutationOptions = { recordHistory?: boolean }
-type GraphSnapshot = Pick<
-  GraphState,
-  "nodes" | "edges" | "customLabels" | "config"
->
 const HISTORY_LIMIT = 200
 const INTEGER_TOKEN_RE = /^-?\d+$/
 const NUMBER_TOKEN_RE = /^-?\d+(\.\d+)?$/
@@ -102,18 +83,43 @@ function sameIds(a: string[], b: string[]) {
 function syncSearchState(source: GraphState): GraphState {
   const query = source.searchQuery.trim().toLowerCase()
   if (!query) {
-    if (source.searchMatches.length === 0 && source.focusedNodeId === null) {
+    if (
+      source.searchMatches.length === 0 &&
+      source.searchEdgeMatches.length === 0 &&
+      source.focusedNodeId === null
+    ) {
       return source
     }
     return {
       ...source,
       searchMatches: [],
+      searchEdgeMatches: [],
       focusedNodeId: null,
     }
   }
 
+  const matchedIds = new Set<string>()
+  const searchEdgeMatches: string[] = []
+  source.nodes.forEach((node) => {
+    if (node.label.toLowerCase().includes(query)) {
+      matchedIds.add(node.id)
+    }
+  })
+  source.edges.forEach((edge, edgeIndex) => {
+    if (edge.label?.toLowerCase().includes(query)) {
+      matchedIds.add(edge.source)
+      matchedIds.add(edge.target)
+      searchEdgeMatches.push(String(edgeIndex))
+    }
+  })
+  Object.entries(source.customLabels).forEach(([nodeId, label]) => {
+    if (label.toLowerCase().includes(query)) {
+      matchedIds.add(nodeId)
+    }
+  })
+
   const searchMatches = source.nodes
-    .filter((node) => node.label.toLowerCase().includes(query))
+    .filter((node) => matchedIds.has(node.id))
     .map((node) => node.id)
 
   const focusedNodeId =
@@ -123,6 +129,7 @@ function syncSearchState(source: GraphState): GraphState {
 
   if (
     sameIds(searchMatches, source.searchMatches) &&
+    sameIds(searchEdgeMatches, source.searchEdgeMatches) &&
     focusedNodeId === source.focusedNodeId
   ) {
     return source
@@ -131,6 +138,7 @@ function syncSearchState(source: GraphState): GraphState {
   return {
     ...source,
     searchMatches,
+    searchEdgeMatches,
     focusedNodeId,
   }
 }
@@ -147,6 +155,7 @@ function createGraphStore() {
     canvasSize: { width: 0, height: 0 },
     searchQuery: "",
     searchMatches: [],
+    searchEdgeMatches: [],
     focusedNodeId: null,
   }
 
@@ -378,12 +387,8 @@ function createGraphStore() {
       const maxX = Math.max(margin, nextWidth - margin)
       const minY = margin
       const maxY = Math.max(margin, nextHeight - margin)
-
-      const clampNodeToCanvas = (node: GraphNode, x: number, y: number) => ({
-        ...node,
-        x: Math.max(minX, Math.min(x, maxX)),
-        y: Math.max(minY, Math.min(y, maxY)),
-      })
+      const clampX = (x: number) => Math.max(minX, Math.min(x, maxX))
+      const clampY = (y: number) => Math.max(minY, Math.min(y, maxY))
 
       if (prevSize.width > 0 && prevSize.height > 0) {
         const prevMinX = margin
@@ -402,13 +407,21 @@ function createGraphStore() {
         const nextCenterX = (minX + maxX) / 2
         const nextCenterY = (minY + maxY) / 2
 
-        nextNodes = state.nodes.map((node) =>
-          clampNodeToCanvas(
-            node,
-            (node.x - prevCenterX) * uniformScale + nextCenterX,
+        let didMove = false
+        const remapped = state.nodes.map((node) => {
+          const nextX = clampX(
+            (node.x - prevCenterX) * uniformScale + nextCenterX
+          )
+          const nextY = clampY(
             (node.y - prevCenterY) * uniformScale + nextCenterY
           )
-        )
+          if (nextX === node.x && nextY === node.y) {
+            return node
+          }
+          didMove = true
+          return { ...node, x: nextX, y: nextY }
+        })
+        nextNodes = didMove ? remapped : state.nodes
       } else {
         let boundsMinX = Infinity
         let boundsMaxX = -Infinity
@@ -442,13 +455,21 @@ function createGraphStore() {
           const targetCenterX = (minX + maxX) / 2
           const targetCenterY = (minY + maxY) / 2
 
-          nextNodes = state.nodes.map((node) => {
-            return clampNodeToCanvas(
-              node,
-              (node.x - sourceCenterX) * fitScale + targetCenterX,
+          let didMove = false
+          const remapped = state.nodes.map((node) => {
+            const nextX = clampX(
+              (node.x - sourceCenterX) * fitScale + targetCenterX
+            )
+            const nextY = clampY(
               (node.y - sourceCenterY) * fitScale + targetCenterY
             )
+            if (nextX === node.x && nextY === node.y) {
+              return node
+            }
+            didMove = true
+            return { ...node, x: nextX, y: nextY }
           })
+          nextNodes = didMove ? remapped : state.nodes
         }
       }
     }

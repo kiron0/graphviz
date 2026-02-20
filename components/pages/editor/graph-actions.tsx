@@ -1,21 +1,23 @@
 "use client"
 
 import * as React from "react"
-import { Check, Code2, Download, FileJson, Share2, Upload } from "lucide-react"
-
-import {
-  buildShareUrl,
-  encodeGraphStateForShare,
-  type ShareableGraphState,
-} from "@/lib/graph-share"
-import { useGraphStore } from "@/lib/graph-store"
 import {
   type GraphConfig,
   type GraphDirection,
   type GraphEdge,
   type GraphNode,
   type IndexMode,
-} from "@/lib/graph-types"
+} from "@/types"
+import {
+  buildShareUrl,
+  encodeGraphStateForShare,
+  GRAPH_ACTIONS_COPY,
+  HEX_COLOR_RE,
+  useGraphStore,
+  type ShareableGraphState,
+} from "@/utils"
+import { Check, Code2, Download, FileJson, Share2, Upload } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -61,8 +63,6 @@ function escapeXml(input: string) {
     .replace(/'/g, "&apos;")
 }
 
-const HEX_COLOR_RE = /^#[\da-fA-F]{6}$/
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value)
 }
@@ -74,8 +74,15 @@ function validateImportedState(
     return { ok: false, error: "Root JSON must be an object." }
   }
 
-  const { nodes, edges, direction, indexMode, config, customLabels, canvasSize } =
-    value
+  const {
+    nodes,
+    edges,
+    direction,
+    indexMode,
+    config,
+    customLabels,
+    canvasSize,
+  } = value
 
   if (!Array.isArray(nodes)) {
     return { ok: false, error: "`nodes` must be an array." }
@@ -584,9 +591,7 @@ export function GraphActions() {
         labelColor: normalizeToHex(config.labelColor),
       },
       customLabels,
-      ...(canvasSize.width > 0 && canvasSize.height > 0
-        ? { canvasSize }
-        : {}),
+      ...(canvasSize.width > 0 && canvasSize.height > 0 ? { canvasSize } : {}),
     }
     const json = JSON.stringify(payload, null, 2)
     const blob = new Blob([json], { type: "application/json" })
@@ -743,8 +748,8 @@ export function GraphActions() {
         SVG
       </Button>
       <AlertDialogHelper
-        title="Export JSON"
-        description="Export graph as JSON. This will download a file to your computer."
+        title={GRAPH_ACTIONS_COPY.exportJsonTitle}
+        description={GRAPH_ACTIONS_COPY.exportJsonDescription}
         func={handleExportJSON}
         disabled={isEmpty}
         trigger={
@@ -755,8 +760,8 @@ export function GraphActions() {
         }
       />
       <DialogHelper
-        title="Import JSON"
-        description="Paste graph JSON or upload a .json file. Config colors must be HEX format (#RRGGBB). This will import the graph into the current session."
+        title={GRAPH_ACTIONS_COPY.importJsonTitle}
+        description={GRAPH_ACTIONS_COPY.importJsonDescription}
         open={importOpen}
         setOpen={(open) => {
           setImportOpen(open)

@@ -4,7 +4,7 @@ import Link from "next/link"
 import { Config } from "@/config"
 import { ArrowUpRight } from "lucide-react"
 
-import { ScrollReveal } from "./scroll-reveal"
+import { ScrollReveal } from "@/components/scroll-reveal"
 
 export function CTA() {
   return (
@@ -40,10 +40,9 @@ export function CTA() {
               href={Config.contact.website}
               target="_blank"
               rel="noopener noreferrer"
-              className="border-border/60 text-foreground hover:border-primary/40 hover:text-primary bg-background/60 inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors"
+              className="border-primary/40 hover:bg-primary hover:text-primary-foreground text-primary bg-background/60 inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-300"
             >
               View Author
-              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </ScrollReveal>

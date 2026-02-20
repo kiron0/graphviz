@@ -1,109 +1,49 @@
 "use client"
 
 import * as React from "react"
+import type { GraphRightPanelCommandItem } from "@/types"
+import {
+  EDITOR_MODE_INFO,
+  GRAPH_CONFIG_COMMANDS,
+  LARGE_GRAPH_NODE_THRESHOLD,
+  useGraphStore,
+} from "@/utils"
 
-import { useGraphStore } from "@/lib/graph-store"
-import type { InteractionMode } from "@/lib/graph-types"
 import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { ColorPicker } from "@/components/color-picker"
 import { NumberCounter } from "@/components/number-counter"
 
-const MODE_INFO: Record<
-  InteractionMode,
-  { title: string; description: string; bullets: string[] }
-> = {
-  force: {
-    title: "Force mode",
-    description:
-      "In this mode, there is a gravitation pull that acts on the nodes and keeps them in the center of the drawing area. Also, the nodes exert a force on each other, making the whole graph look and act like real objects in space.",
-    bullets: [
-      "Nodes support drag and drop.",
-      "Dragging keeps each node's fixed/unfixed state.",
-      "You can fix/unfix a node by simple click.",
-    ],
-  },
-  draw: {
-    title: "Draw mode",
-    description:
-      "In this mode, you can add new nodes and edges to the graph. Changes automatically update in the text editor.",
-    bullets: [
-      "Click on empty space to add a new node.",
-      "Drag from one node to another to create an edge.",
-      "New nodes are created as fixed.",
-    ],
-  },
-  edit: {
-    title: "Edit mode",
-    description:
-      "In this mode, you can edit node labels by clicking on them. Changes instantly update the text editor.",
-    bullets: [
-      "Click on a node to edit its label.",
-      "Click on an edge to edit weight and label.",
-      "Press Enter to confirm the new label.",
-      "Press Escape to cancel editing.",
-    ],
-  },
-  delete: {
-    title: "Delete mode",
-    description:
-      "In this mode, you can delete nodes and edges from the graph. Changes automatically sync to the text editor.",
-    bullets: [
-      "Click on a node to delete it and all its edges.",
-      "Click on an edge to delete just that edge.",
-    ],
-  },
-  config: {
-    title: "Config mode",
-    description:
-      "In this mode, you can configure the visual properties of the graph and run special commands.",
-    bullets: [
-      "Adjust node radius, edge length, and colors.",
-      "Fix or unfix all nodes at once.",
-      "Arrange nodes as layered, circular, or grid layouts.",
-    ],
-  },
-}
-
-interface CommandItem {
-  name: string
-  description: string
-  command: () => void
-  valueLabel?: string
-}
-
 function ConfigPanel() {
   const { config, actions, nodes } = useGraphStore()
-  const isPerformanceMode = nodes.length >= 500
+  const isPerformanceMode = nodes.length >= LARGE_GRAPH_NODE_THRESHOLD
 
-  const commands: CommandItem[] = React.useMemo(
-    () => [
-      {
-        name: "Fix all nodes",
-        description: "Fix all nodes in the graph.",
-        command: () => actions.fixAllNodes(),
-      },
-      {
-        name: "Unfix all nodes",
-        description: "Unfix all nodes in the graph.",
-        command: () => actions.unfixAllNodes(),
-      },
-      {
-        name: "Arrange layered",
-        description: "Arrange nodes as layered in the graph.",
-        command: () => actions.arrangeAsTree(),
-      },
-      {
-        name: "Arrange circular",
-        description: "Arrange nodes as circular in the graph.",
-        command: () => actions.arrangeCircular(),
-      },
-      {
-        name: "Arrange grid",
-        description: "Arrange nodes as grid in the graph.",
-        command: () => actions.arrangeGrid(),
-      },
-    ],
+  const commands: GraphRightPanelCommandItem[] = React.useMemo(
+    () =>
+      GRAPH_CONFIG_COMMANDS.map((item) => ({
+        key: item.key,
+        name: item.name,
+        description: item.description,
+        command: () => {
+          if (item.key === "fix-all") {
+            actions.fixAllNodes()
+            return
+          }
+          if (item.key === "unfix-all") {
+            actions.unfixAllNodes()
+            return
+          }
+          if (item.key === "arrange-layered") {
+            actions.arrangeAsTree()
+            return
+          }
+          if (item.key === "arrange-circular") {
+            actions.arrangeCircular()
+            return
+          }
+          actions.arrangeGrid()
+        },
+      })),
     [actions]
   )
 
@@ -170,7 +110,9 @@ function ConfigPanel() {
         </Label>
         <ColorPicker
           value={config.nodeBackground}
-          onChange={(nextColor) => handleColorChange("nodeBackground", nextColor)}
+          onChange={(nextColor) =>
+            handleColorChange("nodeBackground", nextColor)
+          }
           className="justify-self-end"
         />
       </div>
@@ -225,12 +167,12 @@ function ConfigPanel() {
                 <div className="text-muted-foreground text-xs">{item.name}</div>
               </div>
               <Button
-                variant={item.valueLabel === "On" ? "default" : "secondary"}
+                variant="secondary"
                 size="sm"
                 className="h-7 px-2 text-xs"
                 onClick={item.command}
               >
-                {item.valueLabel ?? "Run"}
+                Run
               </Button>
             </div>
           ))}
@@ -242,7 +184,7 @@ function ConfigPanel() {
 
 export function GraphRightPanel() {
   const { mode } = useGraphStore()
-  const info = MODE_INFO[mode]
+  const info = EDITOR_MODE_INFO[mode]
 
   return (
     <div className="flex min-h-0 flex-col">

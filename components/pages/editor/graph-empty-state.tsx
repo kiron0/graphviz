@@ -1,9 +1,8 @@
 "use client"
 
 import { Config } from "@/config"
+import { useGraphStore } from "@/utils"
 import { Network } from "lucide-react"
-
-import { useGraphStore } from "@/lib/graph-store"
 
 export function GraphEmptyState() {
   const { nodes } = useGraphStore()

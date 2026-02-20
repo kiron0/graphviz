@@ -1,0 +1,3 @@
+export const LARGE_GRAPH_NODE_THRESHOLD = 500
+export const GRAPH_CANVAS_PADDING = 20
+export const GRAPH_CURVE_OFFSET = 50

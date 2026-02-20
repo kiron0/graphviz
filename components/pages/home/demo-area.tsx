@@ -1,45 +1,16 @@
 "use client"
 
 import * as React from "react"
+import type { GraphEdge, GraphNode } from "@/types"
+import { graphStore, HOME_DEMO_EDGES, HOME_DEMO_NODES } from "@/utils"
 import { motion, useScroll, useSpring, useTransform } from "motion/react"
 
-import { graphStore } from "@/lib/graph-store"
-import type { GraphEdge, GraphNode } from "@/lib/graph-types"
 import { GraphCanvas } from "@/components/pages/editor/graph-canvas"
 import { GraphTextEditor } from "@/components/pages/editor/graph-text-editor"
-
-import { ScrollReveal } from "./scroll-reveal"
-
-const demoNodes: { id: number; x: number; y: number; label: string }[] = [
-  { id: 0, x: 260, y: 55, label: "API" },
-  { id: 1, x: 120, y: 130, label: "AU" },
-  { id: 2, x: 260, y: 130, label: "CA" },
-  { id: 3, x: 400, y: 130, label: "Q" },
-  { id: 4, x: 120, y: 215, label: "DB" },
-  { id: 5, x: 260, y: 215, label: "CD" },
-  { id: 6, x: 400, y: 215, label: "ST" },
-  { id: 7, x: 260, y: 300, label: "LG" },
-]
-
-const demoEdges: {
-  from: number
-  to: number
-  weight?: number
-  label?: string
-}[] = [
-  { from: 0, to: 1, label: "auth" },
-  { from: 0, to: 2, label: "cache" },
-  { from: 0, to: 3, label: "enqueue" },
-  { from: 1, to: 4, label: "query" },
-  { from: 2, to: 5, label: "serve" },
-  { from: 3, to: 6, label: "store" },
-  { from: 4, to: 7, label: "log" },
-  { from: 5, to: 7, label: "log" },
-  { from: 6, to: 7, label: "log" },
-]
+import { ScrollReveal } from "@/components/scroll-reveal"
 
 function toGraphState() {
-  const nodes: GraphNode[] = demoNodes.map((n) => ({
+  const nodes: GraphNode[] = HOME_DEMO_NODES.map((n) => ({
     id: String(n.id),
     label: n.label,
     x: n.x,
@@ -48,14 +19,14 @@ function toGraphState() {
     vy: 0,
     fixed: false,
   }))
-  const edges: GraphEdge[] = demoEdges.map((e) => ({
+  const edges: GraphEdge[] = HOME_DEMO_EDGES.map((e) => ({
     source: String(e.from),
     target: String(e.to),
     ...(typeof e.weight === "number" ? { weight: e.weight } : {}),
     ...(e.label ? { label: e.label } : {}),
   }))
   const customLabels = Object.fromEntries(
-    demoNodes.map((n) => [String(n.id), n.label])
+    HOME_DEMO_NODES.map((n) => [String(n.id), n.label])
   )
   return { nodes, edges, customLabels }
 }
@@ -73,6 +44,7 @@ function cloneStoreState() {
     canvasSize: { ...state.canvasSize },
     searchQuery: state.searchQuery,
     searchMatches: [...state.searchMatches],
+    searchEdgeMatches: [...state.searchEdgeMatches],
     focusedNodeId: state.focusedNodeId,
   }
 }
@@ -83,7 +55,11 @@ export function DemoArea() {
     target: sectionRef,
     offset: ["start end", "end start"],
   })
-  const rawOpacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.35, 1, 1, 0.35])
+  const rawOpacity = useTransform(
+    scrollYProgress,
+    [0, 0.2, 0.8, 1],
+    [0.35, 1, 1, 0.35]
+  )
   const rawY = useTransform(scrollYProgress, [0, 1], [20, -20])
   const opacity = useSpring(rawOpacity, {
     stiffness: 60,
@@ -105,6 +81,7 @@ export function DemoArea() {
       customLabels,
       searchQuery: "",
       searchMatches: [],
+      searchEdgeMatches: [],
       focusedNodeId: null,
       indexMode: "custom",
       mode: "force",
@@ -117,7 +94,10 @@ export function DemoArea() {
 
   return (
     <motion.section ref={sectionRef} className="py-24" style={{ opacity }}>
-      <motion.div className="mx-auto w-full max-w-7xl px-6 sm:px-8" style={{ y }}>
+      <motion.div
+        className="mx-auto w-full max-w-7xl px-6 sm:px-8"
+        style={{ y }}
+      >
         <ScrollReveal className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold md:text-4xl">
             See it in action
@@ -142,7 +122,7 @@ export function DemoArea() {
                   Edge List
                 </span>
                 <span className="text-muted-foreground ml-auto text-[10px]">
-                  Nodes: {demoNodes.length}
+                  Nodes: {HOME_DEMO_NODES.length}
                 </span>
               </div>
               <div className="h-[200px] min-h-0">

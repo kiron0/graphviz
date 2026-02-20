@@ -1,4 +1,4 @@
-import type { GraphEdge, GraphNode } from "./graph-types"
+import type { GraphEdge, GraphNode, QTCell } from "@/types"
 
 // ─── Physics Constants ─────────────────────────────────────────────
 const DAMPING = 0.88
@@ -18,18 +18,6 @@ const BH_THETA_SQ = 0.81 // theta = 0.9, squared
 const BH_NODE_THRESHOLD = 60
 
 // ─── Quadtree ──────────────────────────────────────────────────────
-
-interface QTCell {
-  x0: number
-  y0: number
-  x1: number
-  y1: number
-  cx: number
-  cy: number
-  mass: number
-  bodyIdx: number
-  children: (QTCell | null)[]
-}
 
 function qtNew(x0: number, y0: number, x1: number, y1: number): QTCell {
   return {

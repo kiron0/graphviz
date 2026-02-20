@@ -1,13 +1,8 @@
 "use client"
 
 import * as React from "react"
-
-import { useGraphStore } from "@/lib/graph-store"
-import type { GraphDirection, IndexMode } from "@/lib/graph-types"
-
-type ValidationIssue = { line: number; message: string }
-const INTEGER_TOKEN_RE = /^-?\d+$/
-const NUMBER_TOKEN_RE = /^-?\d+(\.\d+)?$/
+import type { GraphDirection, IndexMode, ValidationIssue } from "@/types"
+import { INTEGER_TOKEN_RE, NUMBER_TOKEN_RE, useGraphStore } from "@/utils"
 
 function parseIntegerToken(token: string): number | null {
   if (!INTEGER_TOKEN_RE.test(token)) return null
@@ -125,7 +120,7 @@ function validateGraphText(
   return issues
 }
 
-export interface GraphTextEditorProps {
+interface GraphTextEditorProps {
   disabled?: boolean
 }
 

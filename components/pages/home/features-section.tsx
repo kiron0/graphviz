@@ -1,47 +1,8 @@
 "use client"
 
-import { Download, Layers, PenTool, Share2, Sliders, Zap } from "lucide-react"
+import { HOME_FEATURES } from "@/utils"
 
-import { ScrollReveal } from "./scroll-reveal"
-
-const features = [
-  {
-    icon: Zap,
-    title: "Force-Directed Layout",
-    description:
-      "Physics-based simulation that arranges nodes for optimal readability. Tune repulsion, attraction, and gravity in real time.",
-  },
-  {
-    icon: PenTool,
-    title: "Draw & Edit",
-    description:
-      "Create nodes with a click, connect them by selecting pairs. Edit labels inline and restructure freely.",
-  },
-  {
-    icon: Download,
-    title: "Import & Export",
-    description:
-      "Import/export graph data as JSON. Export renders as high-resolution PNG or vector SVG.",
-  },
-  {
-    icon: Sliders,
-    title: "Configurable Simulation",
-    description:
-      "Adjust node radius, edge length, and layout commands — arrange nodes in circles, grids, or layered views.",
-  },
-  {
-    icon: Layers,
-    title: "Undo / Redo",
-    description:
-      "Full history with Ctrl+Z / Ctrl+Shift+Z. Never lose your work — roll back up to 50 steps.",
-  },
-  {
-    icon: Share2,
-    title: "Directed & Undirected",
-    description:
-      "Toggle between directed and undirected graphs. Arrowheads render automatically on directed edges.",
-  },
-]
+import { ScrollReveal } from "@/components/scroll-reveal"
 
 export function FeaturesSection() {
   return (
@@ -61,7 +22,7 @@ export function FeaturesSection() {
         </ScrollReveal>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {features.map((feature, i) => (
+          {HOME_FEATURES.map((feature, i) => (
             <ScrollReveal key={feature.title} delay={i * 0.08}>
               <div className="group bg-card/50 border-border/40 hover:border-primary/20 relative h-full rounded-xl border p-6 transition-all duration-300 hover:shadow-sm">
                 <div className="bg-primary/10 group-hover:bg-primary/15 mb-4 flex h-10 w-10 items-center justify-center rounded-lg transition-colors">

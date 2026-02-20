@@ -3,6 +3,15 @@
 import * as React from "react"
 import Link from "next/link"
 import {
+  DEFAULT_CONFIG,
+  EDITOR_DIRECTIONS,
+  EDITOR_INDEX_MODES,
+  EDITOR_MODES,
+  GRAPH_RESET_DIALOG,
+  MOBILE_DIALOG_COPY,
+  useGraphStore,
+} from "@/utils"
+import {
   Code2,
   Download,
   HouseHeart,
@@ -13,8 +22,6 @@ import {
   Undo2,
 } from "lucide-react"
 
-import { useGraphStore } from "@/lib/graph-store"
-import { DEFAULT_CONFIG } from "@/lib/graph-types"
 import { cn } from "@/lib/utils"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
@@ -121,8 +128,8 @@ export function MobileLayout({
         </div>
       </div>
       <DialogHelper
-        title="Graph Options"
-        description="Direction and index settings"
+        title={MOBILE_DIALOG_COPY.options.title}
+        description={MOBILE_DIALOG_COPY.options.description}
         open={optionsOpen}
         setOpen={setOptionsOpen}
       >
@@ -130,40 +137,27 @@ export function MobileLayout({
           <div className="space-y-2">
             <div className="text-sm font-medium">Direction</div>
             <div className="border-border flex overflow-hidden rounded-lg border">
-              <button
-                onClick={() => actions.setState({ direction: "undirected" })}
-                className={cn(
-                  "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
-                  direction === "undirected"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                Undirected
-              </button>
-              <button
-                onClick={() => actions.setState({ direction: "directed" })}
-                className={cn(
-                  "border-border focus-visible:ring-primary flex-1 border-l py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
-                  direction === "directed"
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground"
-                )}
-              >
-                Directed
-              </button>
+              {EDITOR_DIRECTIONS.map(({ value, label }, i) => (
+                <button
+                  key={value}
+                  onClick={() => actions.setState({ direction: value })}
+                  className={cn(
+                    "focus-visible:ring-primary flex-1 py-2.5 text-sm font-medium transition-colors outline-none focus-visible:ring-2",
+                    i > 0 && "border-border border-l",
+                    direction === value
+                      ? "bg-primary text-primary-foreground"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
           <div className="space-y-2">
             <div className="text-sm font-medium">Index Mode</div>
             <div className="border-border flex overflow-hidden rounded-lg border">
-              {(
-                [
-                  { value: "0-index" as const, label: "0-index" },
-                  { value: "1-index" as const, label: "1-index" },
-                  { value: "custom" as const, label: "Custom" },
-                ] as const
-              ).map(({ value, label }, i) => (
+              {EDITOR_INDEX_MODES.map(({ value, label }, i) => (
                 <button
                   key={value}
                   onClick={() => {
@@ -207,8 +201,8 @@ export function MobileLayout({
                 Redo
               </Button>
               <AlertDialogHelper
-                title="Reset graph?"
-                description="This will clear nodes, edges, labels, and restore default config."
+                title={GRAPH_RESET_DIALOG.title}
+                description={GRAPH_RESET_DIALOG.description}
                 func={() => actions.clearGraph()}
                 disabled={isResetDisabled}
                 className="w-full"
@@ -232,16 +226,16 @@ export function MobileLayout({
         </div>
       </DialogHelper>
       <DialogHelper
-        title="Text Editor"
-        description="Edit graph structure as text"
+        title={MOBILE_DIALOG_COPY.textEditor.title}
+        description={MOBILE_DIALOG_COPY.textEditor.description}
         open={leftOpen}
         setOpen={setLeftOpen}
       >
         <GraphTextEditor />
       </DialogHelper>
       <DialogHelper
-        title="Mode & Config"
-        description="Switch modes and adjust settings"
+        title={MOBILE_DIALOG_COPY.modeConfig.title}
+        description={MOBILE_DIALOG_COPY.modeConfig.description}
         open={rightOpen}
         setOpen={setRightOpen}
       >
@@ -249,15 +243,7 @@ export function MobileLayout({
           <div className="space-y-2">
             <div className="text-sm font-medium">Mode</div>
             <div className="border-border flex overflow-hidden rounded-lg border">
-              {(
-                [
-                  { value: "force" as const, label: "Force" },
-                  { value: "draw" as const, label: "Draw" },
-                  { value: "edit" as const, label: "Edit" },
-                  { value: "delete" as const, label: "Delete" },
-                  { value: "config" as const, label: "Config" },
-                ] as const
-              ).map(({ value, label }, i) => (
+              {EDITOR_MODES.map(({ value, label }, i) => (
                 <button
                   key={value}
                   onClick={() => actions.setState({ mode: value })}
@@ -278,8 +264,8 @@ export function MobileLayout({
         </div>
       </DialogHelper>
       <DialogHelper
-        title="Export"
-        description="Download or generate graph output"
+        title={MOBILE_DIALOG_COPY.export.title}
+        description={MOBILE_DIALOG_COPY.export.description}
         open={actionsOpen}
         setOpen={setActionsOpen}
       >

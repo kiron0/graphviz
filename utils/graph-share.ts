@@ -1,13 +1,9 @@
-import type { GraphState } from "./graph-store"
+import { Config } from "@/config"
+import type { ShareableGraphState } from "@/types"
 
-export type ShareableGraphState = Pick<
-  GraphState,
-  "nodes" | "edges" | "direction" | "indexMode" | "config" | "customLabels"
-> & {
-  canvasSize?: GraphState["canvasSize"]
-}
+export type { ShareableGraphState } from "@/types"
 
-const SHARE_PARAM = "graph"
+const SHARE_PARAM = Config.keys.shareParam
 
 function bytesToBase64(bytes: Uint8Array) {
   let binary = ""

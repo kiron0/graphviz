@@ -30,6 +30,7 @@ const siteConfig = {
   keys: {
     storageKey: `${title.toLowerCase().replace(" ", "-")}-state-v1`,
     installPrompt: `${title.toLowerCase().replace(" ", "-")}-install-prompt`,
+    shareParam: "graph",
     hideDuration: 3 * 24 * 60 * 60 * 1000, // 3 days
   },
 }

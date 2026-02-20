@@ -1,8 +1,8 @@
 "use client"
 
+import { EDITOR_MODES, TABLET_SHEET_COPY, useGraphStore } from "@/utils"
 import { SlidersHorizontal } from "lucide-react"
 
-import { useGraphStore } from "@/lib/graph-store"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -53,10 +53,8 @@ export function TabletLayout({
       <Sheet open={rightOpen} onOpenChange={setRightOpen}>
         <SheetContent>
           <SheetHeader>
-            <SheetTitle>Config & Export</SheetTitle>
-            <SheetDescription>
-              Mode settings, visual config, and export options
-            </SheetDescription>
+            <SheetTitle>{TABLET_SHEET_COPY.title}</SheetTitle>
+            <SheetDescription>{TABLET_SHEET_COPY.description}</SheetDescription>
           </SheetHeader>
           <ScrollArea className="h-[calc(100vh-6rem)]">
             <div className="flex flex-col gap-4 px-4 pb-4">
@@ -70,15 +68,7 @@ export function TabletLayout({
               <div className="space-y-2">
                 <div className="text-sm font-medium">Mode</div>
                 <div className="border-border flex overflow-hidden rounded-lg border">
-                  {(
-                    [
-                      { value: "force" as const, label: "Force" },
-                      { value: "draw" as const, label: "Draw" },
-                      { value: "edit" as const, label: "Edit" },
-                      { value: "delete" as const, label: "Delete" },
-                      { value: "config" as const, label: "Config" },
-                    ] as const
-                  ).map(({ value, label }, i) => (
+                  {EDITOR_MODES.map(({ value, label }, i) => (
                     <button
                       key={value}
                       onClick={() => actions.setState({ mode: value })}

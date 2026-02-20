@@ -1,28 +1,11 @@
 "use client"
 
-import {
-  ArrowRight,
-  Hash,
-  LetterText,
-  MousePointer,
-  Move,
-  Pencil,
-  Settings,
-  Trash2,
-} from "lucide-react"
+import { HOME_TOOLBAR_PREVIEW_MODES } from "@/utils"
+import { ArrowRight, Hash, LetterText } from "lucide-react"
 import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
-
-import { ScrollReveal } from "./scroll-reveal"
-
-const modes = [
-  { icon: Move, label: "Force", active: true },
-  { icon: Pencil, label: "Draw", active: false },
-  { icon: MousePointer, label: "Edit", active: false },
-  { icon: Trash2, label: "Delete", active: false },
-  { icon: Settings, label: "Config", active: false },
-]
+import { ScrollReveal } from "@/components/scroll-reveal"
 
 export function ToolbarPreview() {
   return (
@@ -43,7 +26,7 @@ export function ToolbarPreview() {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            {modes.map((mode, i) => (
+            {HOME_TOOLBAR_PREVIEW_MODES.map((mode, i) => (
               <motion.button
                 key={mode.label}
                 initial={{ opacity: 0, x: -10 }}

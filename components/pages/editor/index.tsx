@@ -2,22 +2,20 @@
 
 import * as React from "react"
 import { Config } from "@/config"
-
 import {
   buildShareUrl,
+  DEFAULT_CONFIG,
   encodeGraphStateForShare,
   getSharedGraphFromUrl,
+  graphStore,
   isShareableGraphState,
   type ShareableGraphState,
-} from "@/lib/graph-share"
-import { graphStore } from "@/lib/graph-store"
-import { DEFAULT_CONFIG } from "@/lib/graph-types"
+} from "@/utils"
+
 import { useIsDesktop, useIsMobile } from "@/hooks/use-mobile"
 import { DesktopLayout } from "@/components/pages/editor/layouts/desktop-layout"
 import { MobileLayout } from "@/components/pages/editor/layouts/mobile-layout"
 import { TabletLayout } from "@/components/pages/editor/layouts/tablet-layout"
-
-const STORAGE_KEY = Config.keys.storageKey
 
 function isEditableTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
@@ -89,6 +87,75 @@ export function GraphEditor() {
 
   React.useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null
+    let idleHandle: number | null = null
+    let lastPersistedJson = ""
+    const idleApi = window as Window & {
+      requestIdleCallback?: (
+        callback: () => void,
+        opts?: { timeout: number }
+      ) => number
+      cancelIdleCallback?: (handle: number) => void
+    }
+    const clearIdlePersist = () => {
+      if (idleHandle === null) return
+      if (typeof idleApi.cancelIdleCallback === "function") {
+        idleApi.cancelIdleCallback(idleHandle)
+      } else {
+        clearTimeout(idleHandle)
+      }
+      idleHandle = null
+    }
+    const runPersistWhenIdle = (cb: () => void) => {
+      clearIdlePersist()
+      if (typeof idleApi.requestIdleCallback === "function") {
+        idleHandle = idleApi.requestIdleCallback(
+          () => {
+            idleHandle = null
+            cb()
+          },
+          { timeout: 1000 }
+        )
+      } else {
+        idleHandle = window.setTimeout(() => {
+          idleHandle = null
+          cb()
+        }, 0)
+      }
+    }
+    type PersistSlice = {
+      nodes: ReturnType<typeof graphStore.getState>["nodes"]
+      edges: ReturnType<typeof graphStore.getState>["edges"]
+      direction: ReturnType<typeof graphStore.getState>["direction"]
+      indexMode: ReturnType<typeof graphStore.getState>["indexMode"]
+      config: ReturnType<typeof graphStore.getState>["config"]
+      customLabels: ReturnType<typeof graphStore.getState>["customLabels"]
+      canvasWidth: number
+      canvasHeight: number
+    }
+    const readPersistSlice = (): PersistSlice => {
+      const state = graphStore.getState()
+      return {
+        nodes: state.nodes,
+        edges: state.edges,
+        direction: state.direction,
+        indexMode: state.indexMode,
+        config: state.config,
+        customLabels: state.customLabels,
+        canvasWidth: state.canvasSize.width,
+        canvasHeight: state.canvasSize.height,
+      }
+    }
+    const isSamePersistSlice = (a: PersistSlice, b: PersistSlice) =>
+      a.nodes === b.nodes &&
+      a.edges === b.edges &&
+      a.direction === b.direction &&
+      a.indexMode === b.indexMode &&
+      a.config === b.config &&
+      a.customLabels === b.customLabels &&
+      a.canvasWidth === b.canvasWidth &&
+      a.canvasHeight === b.canvasHeight
+    let lastObservedSlice = readPersistSlice()
+
     const persistNow = () => {
       const state = graphStore.getState()
       const payload: ShareableGraphState = {
@@ -102,11 +169,30 @@ export function GraphEditor() {
           ? { canvasSize: state.canvasSize }
           : {}),
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
+      const json = JSON.stringify(payload)
+      if (json === lastPersistedJson) return
+      localStorage.setItem(Config.keys.storageKey, json)
+      lastPersistedJson = json
     }
     const schedulePersist = () => {
+      const nextSlice = readPersistSlice()
+      if (isSamePersistSlice(lastObservedSlice, nextSlice)) {
+        return
+      }
+      lastObservedSlice = nextSlice
       if (timer) clearTimeout(timer)
-      timer = setTimeout(persistNow, 250)
+      timer = setTimeout(() => {
+        timer = null
+        runPersistWhenIdle(persistNow)
+      }, 500)
+    }
+    const flushPersist = () => {
+      if (timer) {
+        clearTimeout(timer)
+        timer = null
+      }
+      clearIdlePersist()
+      persistNow()
     }
 
     let restored = false
@@ -122,7 +208,7 @@ export function GraphEditor() {
         restored = true
         restoredFromShared = true
       } else {
-        const raw = localStorage.getItem(STORAGE_KEY)
+        const raw = localStorage.getItem(Config.keys.storageKey)
         if (raw) {
           const parsed = JSON.parse(raw) as unknown
           if (isShareableGraphState(parsed)) {
@@ -148,16 +234,16 @@ export function GraphEditor() {
       seedDefaultGraph()
     }
 
+    lastObservedSlice = readPersistSlice()
     persistNow()
 
     const unsubscribe = graphStore.subscribe(schedulePersist)
-    window.addEventListener("pagehide", persistNow)
+    window.addEventListener("pagehide", flushPersist)
 
     return () => {
-      if (timer) clearTimeout(timer)
-      persistNow()
+      flushPersist()
       unsubscribe()
-      window.removeEventListener("pagehide", persistNow)
+      window.removeEventListener("pagehide", flushPersist)
     }
   }, [])
 

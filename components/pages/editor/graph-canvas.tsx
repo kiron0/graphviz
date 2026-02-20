@@ -1,48 +1,29 @@
 "use client"
 
 import * as React from "react"
-
-import { ForceSimulation } from "@/lib/force-simulation"
-import { useGraphStore } from "@/lib/graph-store"
 import type {
+  GraphEdgeSegment as EdgeSegment,
+  GraphEditingEdge as EditingEdge,
   GraphConfig,
   GraphDirection,
   GraphEdge,
   GraphNode,
-} from "@/lib/graph-types"
+  GraphPendingDelete as PendingDelete,
+  ResolvedCanvasColors as ResolvedColors,
+} from "@/types"
+import {
+  GRAPH_CANVAS_PADDING as CANVAS_PADDING,
+  GRAPH_CURVE_OFFSET as CURVE_OFFSET,
+  ForceSimulation,
+  LARGE_GRAPH_NODE_THRESHOLD as PERFORMANCE_NODE_THRESHOLD,
+  useGraphStore,
+} from "@/utils"
+
 import { useIsMobile } from "@/hooks/use-mobile"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { GraphEmptyState } from "@/components/pages/editor/graph-empty-state"
-
-type PendingDelete =
-  | {
-      type: "node"
-      id: string
-      label: string
-      connectedEdges: number
-    }
-  | {
-      type: "edge"
-      source: string
-      target: string
-    }
-
-type EditingEdge = {
-  source: string
-  target: string
-}
-
-type EdgeSegment = {
-  edge: GraphEdge
-  src: GraphNode
-  tgt: GraphNode
-}
-
-const PERFORMANCE_NODE_THRESHOLD = 500
-const CANVAS_PADDING = 20
-const CURVE_OFFSET = 50
 
 function edgePairKey(source: string, target: string): string {
   return source < target ? `${source}:${target}` : `${target}:${source}`
@@ -155,14 +136,6 @@ function getEdgeMetaText(edge: { weight?: number; label?: string }) {
   return ""
 }
 
-interface ResolvedColors {
-  nodeBackground: string
-  nodeColor: string
-  edgeColor: string
-  labelColor: string
-  focusColor: string
-}
-
 let _csDecl: CSSStyleDeclaration | null = null
 let _csCanvas: HTMLCanvasElement | null = null
 
@@ -202,6 +175,7 @@ function drawGraphToCanvas(
   config: GraphConfig,
   colors: ResolvedColors,
   highlightedIds: Set<string>,
+  highlightedEdgeIds: Set<string>,
   focusedNodeId: string | null,
   draggingId: string | null,
   dragStartFixedVal: boolean | null,
@@ -232,7 +206,15 @@ function drawGraphToCanvas(
 
   const useProximityBend = !isPerf && n > 2
 
-  for (const edge of edges) {
+  for (let edgeIndex = 0; edgeIndex < edges.length; edgeIndex++) {
+    const edge = edges[edgeIndex]
+    const isEdgeHighlighted = highlightedEdgeIds.has(String(edgeIndex))
+    const edgeStrokeColor = isEdgeHighlighted
+      ? colors.focusColor
+      : colors.edgeColor
+    const edgeGlowAlpha = isEdgeHighlighted ? 0.32 : 0.2
+    const edgeGlowWidth = isEdgeHighlighted ? 4.5 : 3.5
+    const edgeLineWidth = isEdgeHighlighted ? 2.5 : 1.5
     const si = sim.indexOfId(edge.source)
     const ti = sim.indexOfId(edge.target)
     if (si < 0 || ti < 0) continue
@@ -276,9 +258,9 @@ function drawGraphToCanvas(
     const cpy = midY + perpY * totalOffset
     const isCurved = Math.abs(totalOffset) > 0.5
 
-    ctx.strokeStyle = colors.edgeColor
-    ctx.globalAlpha = 0.2
-    ctx.lineWidth = 3.5
+    ctx.strokeStyle = edgeStrokeColor
+    ctx.globalAlpha = edgeGlowAlpha
+    ctx.lineWidth = edgeGlowWidth
     ctx.beginPath()
     ctx.moveTo(sx, sy)
     if (!isCurved) {
@@ -290,8 +272,8 @@ function drawGraphToCanvas(
     ctx.globalAlpha = 1
 
     ctx.beginPath()
-    ctx.strokeStyle = colors.edgeColor
-    ctx.lineWidth = 1.5
+    ctx.strokeStyle = edgeStrokeColor
+    ctx.lineWidth = edgeLineWidth
     ctx.moveTo(sx, sy)
     if (!isCurved) {
       ctx.lineTo(tx, ty)
@@ -321,7 +303,7 @@ function drawGraphToCanvas(
       }
 
       ctx.beginPath()
-      ctx.fillStyle = colors.edgeColor
+      ctx.fillStyle = edgeStrokeColor
       ctx.moveTo(ax, ay)
       ctx.lineTo(
         ax - arrowLen * Math.cos(angle - Math.PI / 7),
@@ -358,7 +340,9 @@ function drawGraphToCanvas(
           tw + padX * 2,
           12 + padY * 2
         )
-        ctx.fillStyle = colors.labelColor
+        ctx.fillStyle = isEdgeHighlighted
+          ? colors.focusColor
+          : colors.labelColor
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
         ctx.fillText(metaText, textX, textY)
@@ -417,7 +401,7 @@ function drawGraphToCanvas(
   }
 }
 
-export interface GraphCanvasProps {
+interface GraphCanvasProps {
   disabled?: boolean
 }
 
@@ -438,6 +422,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     actions,
     canvasSize,
     searchMatches,
+    searchEdgeMatches,
     focusedNodeId,
   } = useGraphStore()
   const isMobile = useIsMobile()
@@ -508,32 +493,37 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     return { cellSize, cells }
   }, [nodes, hitRadius])
 
+  const syncCanvasSizeToContainer = React.useCallback(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    const nextWidth = Math.floor(container.clientWidth)
+    const nextHeight = Math.floor(container.clientHeight)
+    if (nextWidth <= 0 || nextHeight <= 0) return
+
+    const current = actions.getState().canvasSize
+    if (current.width === nextWidth && current.height === nextHeight) {
+      return
+    }
+
+    actions.setCanvasSize(nextWidth, nextHeight)
+  }, [actions])
+
   React.useEffect(() => {
     const container = containerRef.current
     if (!container) return
-    const syncCanvasSize = (width: number, height: number) => {
-      const nextWidth = Math.floor(width)
-      const nextHeight = Math.floor(height)
-      if (nextWidth <= 0 || nextHeight <= 0) return
 
-      const current = actions.getState().canvasSize
-      if (current.width === nextWidth && current.height === nextHeight) {
-        return
-      }
-
-      actions.setCanvasSize(nextWidth, nextHeight)
-    }
-
-    syncCanvasSize(container.clientWidth, container.clientHeight)
-
-    const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        syncCanvasSize(entry.contentRect.width, entry.contentRect.height)
-      }
+    syncCanvasSizeToContainer()
+    const observer = new ResizeObserver(() => {
+      syncCanvasSizeToContainer()
     })
     observer.observe(container)
     return () => observer.disconnect()
-  }, [actions, canvasSize.width, canvasSize.height])
+  }, [syncCanvasSizeToContainer])
+
+  React.useEffect(() => {
+    syncCanvasSizeToContainer()
+  }, [syncCanvasSizeToContainer, canvasSize.width, canvasSize.height])
 
   React.useEffect(() => {
     if (mode !== "force" && mode !== "config") return
@@ -564,6 +554,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     let drawnDirection = initState.direction
     let drawnConfig = initState.config
     let drawnSearchRef = initState.searchMatches
+    let drawnEdgeSearchRef = initState.searchEdgeMatches
     let drawnFocus = initState.focusedNodeId
     let drawnDragging: string | null = null
     let drawnTheme = document.documentElement.className
@@ -571,6 +562,8 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     let lastIdealLength = initState.config.edgeIdealLength
     let searchSetRef = initState.searchMatches
     let searchSet = new Set<string>(initState.searchMatches)
+    let edgeSetRef = initState.searchEdgeMatches
+    let edgeSet = new Set<string>(initState.searchEdgeMatches)
 
     physicsRunningRef.current = true
 
@@ -625,6 +618,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
         current.direction !== drawnDirection ||
         current.config !== drawnConfig ||
         current.searchMatches !== drawnSearchRef ||
+        current.searchEdgeMatches !== drawnEdgeSearchRef ||
         current.focusedNodeId !== drawnFocus ||
         draggingIdRef.current !== drawnDragging ||
         themeNow !== drawnTheme
@@ -641,6 +635,10 @@ export function GraphCanvas(props?: GraphCanvasProps) {
         searchSet = new Set<string>(current.searchMatches)
         searchSetRef = current.searchMatches
       }
+      if (current.searchEdgeMatches !== edgeSetRef) {
+        edgeSet = new Set<string>(current.searchEdgeMatches)
+        edgeSetRef = current.searchEdgeMatches
+      }
 
       if (needsDraw && cachedColors) {
         drawGraphToCanvas(
@@ -651,6 +649,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
           current.config,
           cachedColors,
           searchSet,
+          edgeSet,
           current.focusedNodeId,
           draggingIdRef.current,
           dragStartFixed.current,
@@ -660,6 +659,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
         drawnDirection = current.direction
         drawnConfig = current.config
         drawnSearchRef = current.searchMatches
+        drawnEdgeSearchRef = current.searchEdgeMatches
         drawnFocus = current.focusedNodeId
         drawnDragging = draggingIdRef.current
         drawnTheme = themeNow
@@ -709,6 +709,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
       config,
       colors,
       new Set(searchMatches),
+      new Set(searchEdgeMatches),
       focusedNodeId,
       dragging,
       dragStartFixed.current,
@@ -723,6 +724,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     canvasSize,
     dragging,
     searchMatches,
+    searchEdgeMatches,
     focusedNodeId,
     isPerformanceMode,
     themeKey,
