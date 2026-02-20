@@ -4,9 +4,14 @@ import * as React from "react"
 import { MoonIcon, SunIcon } from "lucide-react"
 import { useTheme } from "next-themes"
 
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 
-export function ThemeSwitcher() {
+interface ThemeSwitcherProps {
+  className?: string
+}
+
+export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
   const { setTheme, resolvedTheme } = useTheme()
 
   const toggleTheme = React.useCallback(() => {
@@ -19,8 +24,8 @@ export function ThemeSwitcher() {
       className="group/toggle h-8 w-8 px-0"
       onClick={toggleTheme}
     >
-      <SunIcon className="sm:text-primary hidden [html.dark_&]:block" />
-      <MoonIcon className="sm:text-primary hidden [html.light_&]:block" />
+      <SunIcon className={cn("hidden [html.dark_&]:block", className)} />
+      <MoonIcon className={cn("hidden [html.light_&]:block", className)} />
       <span className="sr-only">Toggle theme</span>
     </Button>
   )

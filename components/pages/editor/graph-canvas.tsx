@@ -409,7 +409,7 @@ function drawGraphToCanvas(
 
     if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
       ctx.fillStyle = colors.labelColor
-      ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+      ctx.font = `600 ${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillText(sim.nodeLabels[i], px, py)

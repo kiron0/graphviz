@@ -53,7 +53,7 @@ export function Navbar() {
           >
             Open Editor
           </Link>
-          <ThemeSwitcher />
+          <ThemeSwitcher className="text-primary" />
         </div>
       </div>
     </motion.nav>

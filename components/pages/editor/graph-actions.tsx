@@ -385,7 +385,7 @@ export function GraphActions() {
       ctx.stroke()
 
       ctx.fillStyle = labelColor
-      ctx.font = `${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+      ctx.font = `600 ${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillText(node.label, node.x, node.y)
@@ -464,7 +464,7 @@ export function GraphActions() {
         `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="${node.fixed ? 6 : 2}"/>`
       )
       svgParts.push(
-        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif">${node.label}</text>`
+        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif" font-weight="600">${node.label}</text>`
       )
     })
 

@@ -28,15 +28,15 @@ export function Footer() {
                   <NetworkIcon className="text-primary size-5" />
                 </span>
                 <div>
-                  <p className="text-lg font-bold tracking-tight">
+                  <p className="font-bold tracking-tight sm:text-lg">
                     {Config.title}
                   </p>
-                  <p className="text-muted-foreground text-sm">
+                  <p className="text-muted-foreground text-xs sm:text-sm">
                     {Config.tagLine}
                   </p>
                 </div>
               </div>
-              <p className="text-muted-foreground max-w-md leading-relaxed">
+              <p className="text-muted-foreground max-w-md text-sm leading-relaxed sm:text-base">
                 {Config.description}
               </p>
             </div>
@@ -54,7 +54,7 @@ export function Footer() {
             </div>
           </motion.div>
           <motion.div
-            className="border-border/45 text-muted-foreground relative mt-8 flex items-center justify-center gap-2 border-t pt-6 text-sm"
+            className="border-border/45 text-muted-foreground relative mt-8 flex items-center justify-center gap-2 border-t pt-6 text-xs sm:text-sm"
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.05 }}

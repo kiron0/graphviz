@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { motion, useScroll, useSpring, useTransform } from "motion/react"
 
 import { graphStore } from "@/lib/graph-store"
 import type { GraphEdge, GraphNode } from "@/lib/graph-types"
@@ -77,6 +78,24 @@ function cloneStoreState() {
 }
 
 export function DemoArea() {
+  const sectionRef = React.useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  })
+  const rawOpacity = useTransform(scrollYProgress, [0, 0.2, 0.8, 1], [0.35, 1, 1, 0.35])
+  const rawY = useTransform(scrollYProgress, [0, 1], [20, -20])
+  const opacity = useSpring(rawOpacity, {
+    stiffness: 60,
+    damping: 22,
+    mass: 0.6,
+  })
+  const y = useSpring(rawY, {
+    stiffness: 60,
+    damping: 22,
+    mass: 0.6,
+  })
+
   React.useEffect(() => {
     const previousState = cloneStoreState()
     const { nodes, edges, customLabels } = toGraphState()
@@ -97,8 +116,8 @@ export function DemoArea() {
   }, [])
 
   return (
-    <section className="py-24">
-      <div className="mx-auto w-full max-w-7xl px-6 sm:px-8">
+    <motion.section ref={sectionRef} className="py-24" style={{ opacity }}>
+      <motion.div className="mx-auto w-full max-w-7xl px-6 sm:px-8" style={{ y }}>
         <ScrollReveal className="mb-12 text-center">
           <h2 className="mb-4 text-3xl font-bold md:text-4xl">
             See it in action
@@ -145,7 +164,7 @@ export function DemoArea() {
             </div>
           </ScrollReveal>
         </div>
-      </div>
-    </section>
+      </motion.div>
+    </motion.section>
   )
 }
