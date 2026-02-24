@@ -10,8 +10,8 @@ export const DEFAULT_CONFIG: GraphConfig = {
   nodeRadius: 19,
   edgeIdealLength: 140,
   nodeBackground: "var(--background)",
-  nodeColor: "var(--primary)",
-  edgeColor: "var(--primary)",
+  nodeColor: "var(--foreground)",
+  edgeColor: "var(--foreground)",
   labelColor: "var(--foreground)",
 }
 

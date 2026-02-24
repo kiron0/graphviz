@@ -35,7 +35,7 @@ export function getEdgeMetaText(edge: { weight?: number; label?: string }) {
     typeof edge.weight === "number" && Number.isFinite(edge.weight)
   if (label && hasWeight) return `${label}:${edge.weight}`
   if (label) return label
-  if (hasWeight) return `w:${edge.weight}`
+  if (hasWeight) return `${edge.weight}`
   return ""
 }
 

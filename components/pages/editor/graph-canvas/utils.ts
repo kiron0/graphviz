@@ -277,21 +277,6 @@ export function drawGraphToCanvas(
       ctx.stroke()
     }
 
-    ctx.fillStyle = colors.nodeColor
-    const glowSteps = [
-      { r: 1.35, a: 0.2 },
-      { r: 1.7, a: 0.12 },
-      { r: 2.1, a: 0.06 },
-      { r: 2.5, a: 0.02 },
-    ]
-    for (const { r, a } of glowSteps) {
-      ctx.globalAlpha = a
-      ctx.beginPath()
-      ctx.arc(px, py, config.nodeRadius * r, 0, Math.PI * 2)
-      ctx.fill()
-    }
-    ctx.globalAlpha = 1
-
     ctx.beginPath()
     ctx.arc(px, py, config.nodeRadius, 0, Math.PI * 2)
     ctx.fillStyle = colors.nodeBackground
