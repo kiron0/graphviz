@@ -761,7 +761,9 @@ function createGraphStore() {
       state.config.nodeBackground === DEFAULT_CONFIG.nodeBackground &&
       state.config.nodeColor === DEFAULT_CONFIG.nodeColor &&
       state.config.edgeColor === DEFAULT_CONFIG.edgeColor &&
-      state.config.labelColor === DEFAULT_CONFIG.labelColor
+      state.config.labelColor === DEFAULT_CONFIG.labelColor &&
+      state.config.nodeLabelFontSize === DEFAULT_CONFIG.nodeLabelFontSize &&
+      state.config.edgeLabelFontSize === DEFAULT_CONFIG.edgeLabelFontSize
 
     if (
       state.nodes.length === 0 &&

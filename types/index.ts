@@ -28,6 +28,8 @@ export interface GraphConfig {
   nodeColor: string
   edgeColor: string
   labelColor: string
+  nodeLabelFontSize: number
+  edgeLabelFontSize: number
 }
 
 export interface GraphState {

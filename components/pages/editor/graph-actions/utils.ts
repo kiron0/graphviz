@@ -5,7 +5,11 @@ import {
   type GraphNode,
   type IndexMode,
 } from "@/types"
-import { HEX_COLOR_RE, type ShareableGraphState } from "@/utils"
+import {
+  HEX_COLOR_RE,
+  DEFAULT_CONFIG,
+  type ShareableGraphState,
+} from "@/utils"
 
 export function computeBounds(
   nodes: { x: number; y: number }[],
@@ -216,6 +220,8 @@ export function validateImportedState(
   const nodeColor = cfg.nodeColor
   const edgeColor = cfg.edgeColor
   const labelColor = cfg.labelColor
+  const nodeLabelFontSizeRaw = cfg.nodeLabelFontSize
+  const edgeLabelFontSizeRaw = cfg.edgeLabelFontSize
 
   if (
     typeof radius !== "number" ||
@@ -228,6 +234,34 @@ export function validateImportedState(
       error:
         "`config.nodeRadius` and `config.edgeIdealLength` must be finite numbers.",
     }
+  }
+
+  let nodeLabelFontSize = DEFAULT_CONFIG.nodeLabelFontSize
+  if (nodeLabelFontSizeRaw !== undefined) {
+    if (
+      typeof nodeLabelFontSizeRaw !== "number" ||
+      !Number.isFinite(nodeLabelFontSizeRaw)
+    ) {
+      return {
+        ok: false,
+        error: "`config.nodeLabelFontSize` must be a finite number if provided.",
+      }
+    }
+    nodeLabelFontSize = nodeLabelFontSizeRaw
+  }
+
+  let edgeLabelFontSize = DEFAULT_CONFIG.edgeLabelFontSize
+  if (edgeLabelFontSizeRaw !== undefined) {
+    if (
+      typeof edgeLabelFontSizeRaw !== "number" ||
+      !Number.isFinite(edgeLabelFontSizeRaw)
+    ) {
+      return {
+        ok: false,
+        error: "`config.edgeLabelFontSize` must be a finite number if provided.",
+      }
+    }
+    edgeLabelFontSize = edgeLabelFontSizeRaw
   }
 
   const colors = {
@@ -252,6 +286,14 @@ export function validateImportedState(
     nodeColor: String(nodeColor),
     edgeColor: String(edgeColor),
     labelColor: String(labelColor),
+    nodeLabelFontSize: Math.min(
+      48,
+      Math.max(8, Math.round(nodeLabelFontSize))
+    ),
+    edgeLabelFontSize: Math.min(
+      48,
+      Math.max(8, Math.round(edgeLabelFontSize))
+    ),
   }
 
   return {

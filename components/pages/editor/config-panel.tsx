@@ -58,6 +58,22 @@ export function ConfigPanel() {
     actions.setState({ config: { ...config, edgeIdealLength: clamped } })
   }
 
+  const handleNodeFontSizeChange = (nextValue: number) => {
+    const clamped = Math.min(48, Math.max(8, nextValue))
+    if (clamped === config.nodeLabelFontSize) return
+    actions.setState({
+      config: { ...config, nodeLabelFontSize: clamped },
+    })
+  }
+
+  const handleEdgeFontSizeChange = (nextValue: number) => {
+    const clamped = Math.min(48, Math.max(8, nextValue))
+    if (clamped === config.edgeLabelFontSize) return
+    actions.setState({
+      config: { ...config, edgeLabelFontSize: clamped },
+    })
+  }
+
   const handleColorChange = (
     key: "nodeBackground" | "nodeColor" | "edgeColor" | "labelColor",
     nextColor: string
@@ -100,6 +116,32 @@ export function ConfigPanel() {
           min={30}
           max={300}
           step={5}
+          className="justify-self-end"
+        />
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Node Font Size
+        </Label>
+        <NumberCounter
+          value={config.nodeLabelFontSize}
+          onChange={handleNodeFontSizeChange}
+          min={8}
+          max={48}
+          step={1}
+          className="justify-self-end"
+        />
+      </div>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
+          Weight Label Font Size
+        </Label>
+        <NumberCounter
+          value={config.edgeLabelFontSize}
+          onChange={handleEdgeFontSizeChange}
+          min={8}
+          max={48}
+          step={1}
           className="justify-self-end"
         />
       </div>

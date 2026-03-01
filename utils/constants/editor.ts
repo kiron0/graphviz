@@ -13,6 +13,8 @@ export const DEFAULT_CONFIG: GraphConfig = {
   nodeColor: "var(--foreground)",
   edgeColor: "var(--foreground)",
   labelColor: "var(--foreground)",
+  nodeLabelFontSize: 16,
+  edgeLabelFontSize: 18,
 }
 
 export const EDITOR_MODES: { value: InteractionMode; label: string }[] = [

@@ -232,26 +232,20 @@ export function drawGraphToCanvas(
     if (shouldRenderEdgeMeta) {
       const metaText = getEdgeMetaText(edge)
       if (metaText) {
+        const offset =
+          Math.max(config.edgeLabelFontSize, config.nodeRadius * 0.6) ||
+          14
         let textX: number, textY: number
         if (!isCurved) {
-          textX = midX + perpX * 10
-          textY = midY + perpY * 10
+          textX = midX + perpX * offset
+          textY = midY + perpY * offset
         } else {
           textX = (sx + 2 * cpx + tx) / 4
           textY = (sy + 2 * cpy + ty) / 4
         }
 
-        ctx.font = "11px sans-serif"
-        const tw = ctx.measureText(metaText).width
-        const padX = 4,
-          padY = 2
-        ctx.fillStyle = colors.nodeBackground
-        ctx.fillRect(
-          textX - tw / 2 - padX,
-          textY - 8 - padY,
-          tw + padX * 2,
-          12 + padY * 2
-        )
+        const edgeFontSize = config.edgeLabelFontSize
+        ctx.font = `700 ${edgeFontSize}px sans-serif`
         ctx.fillStyle = isEdgeHighlighted
           ? colors.focusColor
           : colors.labelColor
@@ -290,7 +284,7 @@ export function drawGraphToCanvas(
 
     if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
       ctx.fillStyle = colors.labelColor
-      ctx.font = `600 ${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+      ctx.font = `700 ${config.nodeLabelFontSize}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillText(sim.nodeLabels[i], px, py)

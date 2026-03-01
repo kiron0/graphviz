@@ -95,7 +95,6 @@ export function GraphActions() {
 
     const edgeColor = resolveColor(config.edgeColor)
     const labelColor = resolveColor(config.labelColor)
-    const backgroundColor = resolveColor("var(--background)")
     edges.forEach((edge) => {
       const src = nodes.find((n) => n.id === edge.source)
       const tgt = nodes.find((n) => n.id === edge.target)
@@ -143,20 +142,12 @@ export function GraphActions() {
         const length = Math.hypot(dx, dy) || 1
         const normalX = -dy / length
         const normalY = dx / length
-        const textX = midX + normalX * 10
-        const textY = midY + normalY * 10
+        const offset = config.edgeLabelFontSize * 1.5
+        const textX = midX + normalX * offset
+        const textY = midY + normalY * offset
 
-        ctx.font = "11px sans-serif"
-        const textWidth = ctx.measureText(metaText).width
-        const padX = 4
-        const padY = 2
-        ctx.fillStyle = backgroundColor
-        ctx.fillRect(
-          textX - textWidth / 2 - padX,
-          textY - 8 - padY,
-          textWidth + padX * 2,
-          12 + padY * 2
-        )
+        const edgeFontSize = config.edgeLabelFontSize
+        ctx.font = `700 ${edgeFontSize}px sans-serif`
         ctx.fillStyle = labelColor
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
@@ -174,7 +165,7 @@ export function GraphActions() {
       ctx.stroke()
 
       ctx.fillStyle = labelColor
-      ctx.font = `600 ${Math.max(12, config.nodeRadius * 0.6)}px sans-serif`
+      ctx.font = `700 ${config.nodeLabelFontSize}px sans-serif`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillText(node.label, node.x, node.y)
@@ -230,22 +221,23 @@ export function GraphActions() {
         )
       }
 
-      const metaText = getEdgeMetaText(edge)
-      if (metaText) {
-        const midX = (src.x + tgt.x) / 2
-        const midY = (src.y + tgt.y) / 2
-        const dx = tgt.x - src.x
-        const dy = tgt.y - src.y
-        const length = Math.hypot(dx, dy) || 1
-        const normalX = -dy / length
-        const normalY = dx / length
-        const textX = midX + normalX * 10
-        const textY = midY + normalY * 10
+        const metaText = getEdgeMetaText(edge)
+        if (metaText) {
+          const midX = (src.x + tgt.x) / 2
+          const midY = (src.y + tgt.y) / 2
+          const dx = tgt.x - src.x
+          const dy = tgt.y - src.y
+          const length = Math.hypot(dx, dy) || 1
+          const normalX = -dy / length
+          const normalY = dx / length
+          const offset = config.edgeLabelFontSize * 1.5
+          const textX = midX + normalX * offset
+          const textY = midY + normalY * offset
 
-        svgParts.push(
-          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="11" font-family="sans-serif">${escapeXml(metaText)}</text>`
-        )
-      }
+          svgParts.push(
+            `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.edgeLabelFontSize}" font-family="sans-serif" font-weight="700">${escapeXml(metaText)}</text>`
+          )
+        }
     })
 
     nodes.forEach((node) => {
@@ -253,7 +245,7 @@ export function GraphActions() {
         `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="${node.fixed ? 6 : 2}"/>`
       )
       svgParts.push(
-        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${Math.max(12, config.nodeRadius * 0.6)}" font-family="sans-serif" font-weight="600">${node.label}</text>`
+        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.nodeLabelFontSize}" font-family="sans-serif" font-weight="700">${node.label}</text>`
       )
     })
 
