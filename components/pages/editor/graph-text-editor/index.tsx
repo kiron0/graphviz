@@ -112,7 +112,12 @@ export function GraphTextEditor({ disabled }: GraphTextEditorProps) {
   return (
     <div className="flex h-full flex-col overflow-hidden text-sm">
       <div className="flex-1 overflow-hidden">
-        <div className="mb-1 px-1 text-xs font-semibold">Node Count:</div>
+        <div className="mb-1 flex items-center justify-between px-1 text-xs">
+          <span className="font-semibold">Node Count:</span>
+          <span className="text-muted-foreground">
+            {nodes.length} nodes · {edges.length} edges
+          </span>
+        </div>
         <div className="mb-2 flex items-start">
           <div className="text-muted-foreground w-8 shrink-0 pr-1 text-right text-xs leading-6 select-none">
             1

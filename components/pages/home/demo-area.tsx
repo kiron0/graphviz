@@ -121,9 +121,6 @@ export function DemoArea() {
                 <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
                   Edge List
                 </span>
-                <span className="text-muted-foreground ml-auto text-[10px]">
-                  Nodes: {HOME_DEMO_NODES.length}
-                </span>
               </div>
               <div className="h-[200px] min-h-0">
                 <GraphTextEditor disabled />
