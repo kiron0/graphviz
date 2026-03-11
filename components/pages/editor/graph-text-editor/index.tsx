@@ -76,19 +76,16 @@ export function GraphTextEditor({ disabled }: GraphTextEditorProps) {
     const offset = indexMode === "1-index" ? 1 : 0
     for (const line of edgeLinesParsed) {
       const parts = line.split(/\s+/)
+      const a = parseIntegerToken(parts[0])
+      if (a !== null) maxIdx = Math.max(maxIdx, a - offset)
+
       if (parts.length >= 2) {
-        const a = parseIntegerToken(parts[0])
         const b = parseIntegerToken(parts[1])
-        if (a !== null) maxIdx = Math.max(maxIdx, a - offset)
         if (b !== null) maxIdx = Math.max(maxIdx, b - offset)
       }
     }
 
-    const neededCount = maxIdx >= 0 ? maxIdx + 1 : 0
-    const nodeCount = Math.max(
-      neededCount,
-      edgeLinesParsed.length > 0 ? neededCount : 0
-    )
+    const nodeCount = maxIdx >= 0 ? maxIdx + 1 : 0
 
     const newText = String(nodeCount) + "\n" + value
     setLocalText(newText)
@@ -134,7 +131,8 @@ export function GraphTextEditor({ disabled }: GraphTextEditorProps) {
 
         <div className="mb-1 px-1 text-xs font-semibold">Graph Data:</div>
         <div className="text-muted-foreground mb-1 px-1 text-[11px]">
-          Format: <code>source target [weight] [label...]</code>
+          Format: <code>node</code> or{" "}
+          <code>source target [weight] [label...]</code>
         </div>
         <div className="relative flex flex-1 overflow-auto">
           <div

@@ -1,5 +1,5 @@
 {
-  "name": "graph-editor",
+  "name": "graphviz",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,16 +8,14 @@
     "start": "next start",
     "lint": "eslint",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,css}\"",
-    "upgrade": "bunx --bun ncu -u && bun install",
-    "shadcn": "bunx --bun shadcn@latest add",
     "push": "git add . && git commit -m \"chore update\" && git push"
   },
   "dependencies": {
-    "@vercel/analytics": "^1.6.1",
+    "@vercel/analytics": "^2.0.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.575.0",
-    "motion": "^12.34.3",
+    "lucide-react": "^0.577.0",
+    "motion": "^12.35.2",
     "next": "^16.1.6",
     "next-themes": "^0.4.6",
     "radix-ui": "^1.4.3",
@@ -32,7 +30,7 @@
     "@types/node": "^25",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
-    "eslint": "^10.0.2",
+     "eslint": "^9.39.1",
     "eslint-config-next": "^16.1.6",
     "prettier": "^3.8.1",
     "prettier-plugin-tailwindcss": "^0.7.2",

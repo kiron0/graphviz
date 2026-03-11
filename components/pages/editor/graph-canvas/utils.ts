@@ -233,8 +233,7 @@ export function drawGraphToCanvas(
       const metaText = getEdgeMetaText(edge)
       if (metaText) {
         const offset =
-          Math.max(config.edgeLabelFontSize, config.nodeRadius * 0.6) ||
-          14
+          Math.max(config.edgeLabelFontSize, config.nodeRadius * 0.6) || 14
         let textX: number, textY: number
         if (!isCurved) {
           textX = midX + perpX * offset

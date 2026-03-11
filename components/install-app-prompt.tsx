@@ -2,18 +2,10 @@
 
 import * as React from "react"
 import { Config } from "@/config"
+import type { BeforeInstallPromptEvent } from "@/types"
 import { Download, Network, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-
-interface BeforeInstallPromptEvent extends Event {
-  readonly platforms?: string[]
-  readonly userChoice: Promise<{
-    outcome: "accepted" | "dismissed"
-    platform: string
-  }>
-  prompt: () => Promise<void>
-}
 
 const STORAGE_KEY = Config.keys.installPrompt
 const HIDE_DURATION_MS = Config.keys.hideDuration
@@ -26,10 +18,13 @@ export function InstallAppPrompt() {
   React.useEffect(() => {
     if (typeof window === "undefined") return
 
+    const navigatorWithStandalone = window.navigator as Navigator & {
+      standalone?: boolean
+    }
     const isStandalone =
       (window.matchMedia &&
         window.matchMedia("(display-mode: standalone)").matches) ||
-      (window.navigator as any).standalone
+      navigatorWithStandalone.standalone === true
 
     if (isStandalone) return
 

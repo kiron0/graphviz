@@ -43,6 +43,7 @@ export function GraphActions() {
   const [importError, setImportError] = React.useState<string | null>(null)
   const [isDragOverImport, setIsDragOverImport] = React.useState(false)
   const importFileInputRef = React.useRef<HTMLInputElement | null>(null)
+  const isEmpty = nodes.length === 0
 
   const resolveColor = React.useCallback((color: string) => {
     if (typeof window === "undefined") return color
@@ -221,23 +222,23 @@ export function GraphActions() {
         )
       }
 
-        const metaText = getEdgeMetaText(edge)
-        if (metaText) {
-          const midX = (src.x + tgt.x) / 2
-          const midY = (src.y + tgt.y) / 2
-          const dx = tgt.x - src.x
-          const dy = tgt.y - src.y
-          const length = Math.hypot(dx, dy) || 1
-          const normalX = -dy / length
-          const normalY = dx / length
-          const offset = config.edgeLabelFontSize * 1.5
-          const textX = midX + normalX * offset
-          const textY = midY + normalY * offset
+      const metaText = getEdgeMetaText(edge)
+      if (metaText) {
+        const midX = (src.x + tgt.x) / 2
+        const midY = (src.y + tgt.y) / 2
+        const dx = tgt.x - src.x
+        const dy = tgt.y - src.y
+        const length = Math.hypot(dx, dy) || 1
+        const normalX = -dy / length
+        const normalY = dx / length
+        const offset = config.edgeLabelFontSize * 1.5
+        const textX = midX + normalX * offset
+        const textY = midY + normalY * offset
 
-          svgParts.push(
-            `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.edgeLabelFontSize}" font-family="sans-serif" font-weight="700">${escapeXml(metaText)}</text>`
-          )
-        }
+        svgParts.push(
+          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.edgeLabelFontSize}" font-family="sans-serif" font-weight="700">${escapeXml(metaText)}</text>`
+        )
+      }
     })
 
     nodes.forEach((node) => {
@@ -309,6 +310,7 @@ export function GraphActions() {
     customLabels,
     canvasSize,
     copyText,
+    isEmpty,
   ])
 
   const handleExportJSON = React.useCallback(() => {
@@ -345,6 +347,7 @@ export function GraphActions() {
     customLabels,
     canvasSize,
     normalizeToHex,
+    isEmpty,
   ])
 
   const loadImportFile = React.useCallback(async (file: File) => {
@@ -442,8 +445,6 @@ export function GraphActions() {
     const timer = setTimeout(() => setShareStatus("idle"), 2000)
     return () => clearTimeout(timer)
   }, [shareStatus])
-
-  const isEmpty = nodes.length === 0
 
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

@@ -5,11 +5,7 @@ import {
   type GraphNode,
   type IndexMode,
 } from "@/types"
-import {
-  HEX_COLOR_RE,
-  DEFAULT_CONFIG,
-  type ShareableGraphState,
-} from "@/utils"
+import { DEFAULT_CONFIG, HEX_COLOR_RE, type ShareableGraphState } from "@/utils"
 
 export function computeBounds(
   nodes: { x: number; y: number }[],
@@ -244,7 +240,8 @@ export function validateImportedState(
     ) {
       return {
         ok: false,
-        error: "`config.nodeLabelFontSize` must be a finite number if provided.",
+        error:
+          "`config.nodeLabelFontSize` must be a finite number if provided.",
       }
     }
     nodeLabelFontSize = nodeLabelFontSizeRaw
@@ -258,7 +255,8 @@ export function validateImportedState(
     ) {
       return {
         ok: false,
-        error: "`config.edgeLabelFontSize` must be a finite number if provided.",
+        error:
+          "`config.edgeLabelFontSize` must be a finite number if provided.",
       }
     }
     edgeLabelFontSize = edgeLabelFontSizeRaw
@@ -286,14 +284,8 @@ export function validateImportedState(
     nodeColor: String(nodeColor),
     edgeColor: String(edgeColor),
     labelColor: String(labelColor),
-    nodeLabelFontSize: Math.min(
-      48,
-      Math.max(8, Math.round(nodeLabelFontSize))
-    ),
-    edgeLabelFontSize: Math.min(
-      48,
-      Math.max(8, Math.round(edgeLabelFontSize))
-    ),
+    nodeLabelFontSize: Math.min(48, Math.max(8, Math.round(nodeLabelFontSize))),
+    edgeLabelFontSize: Math.min(48, Math.max(8, Math.round(edgeLabelFontSize))),
   }
 
   return {

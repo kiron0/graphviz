@@ -18,6 +18,37 @@ interface ColorPickerProps {
   className?: string
 }
 
+function resolveDisplayHex(value: string, resolvedTheme?: string) {
+  if (typeof window === "undefined") {
+    return resolvedTheme === "dark" ? "#ffffff" : "#000000"
+  }
+
+  let resolved = value || "#000000"
+
+  if (resolved.startsWith("var(")) {
+    const varName = resolved.match(/var\(([^)]+)\)/)?.[1]
+    if (varName) {
+      resolved =
+        getComputedStyle(document.documentElement)
+          .getPropertyValue(varName)
+          .trim() || resolved
+    }
+  }
+
+  const canvas = document.createElement("canvas")
+  canvas.width = 1
+  canvas.height = 1
+  const ctx = canvas.getContext("2d", { willReadFrequently: true })
+  if (!ctx) return "#000000"
+
+  ctx.fillStyle = "#000000"
+  ctx.fillStyle = resolved
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  const toHex = (n: number) => n.toString(16).padStart(2, "0")
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`
+}
+
 function ColorPicker({
   value = "#ffffff",
   onChange,
@@ -27,34 +58,10 @@ function ColorPicker({
   const [open, setOpen] = React.useState(false)
   const { resolvedTheme } = useTheme()
 
-  const resolvedHex = React.useMemo(() => {
-    if (typeof window === "undefined") return "#000000"
-
-    let resolved = value || "#000000"
-
-    if (resolved.startsWith("var(")) {
-      const varName = resolved.match(/var\(([^)]+)\)/)?.[1]
-      if (varName) {
-        resolved =
-          getComputedStyle(document.documentElement)
-            .getPropertyValue(varName)
-            .trim() || resolved
-      }
-    }
-
-    const canvas = document.createElement("canvas")
-    canvas.width = 1
-    canvas.height = 1
-    const ctx = canvas.getContext("2d", { willReadFrequently: true })
-    if (!ctx) return "#000000"
-
-    ctx.fillStyle = "#000000"
-    ctx.fillStyle = resolved
-    ctx.fillRect(0, 0, 1, 1)
-    const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
-    const toHex = (n: number) => n.toString(16).padStart(2, "0")
-    return `#${toHex(r)}${toHex(g)}${toHex(b)}`
-  }, [value, resolvedTheme])
+  const resolvedHex = React.useMemo(
+    () => resolveDisplayHex(value, resolvedTheme),
+    [value, resolvedTheme]
+  )
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

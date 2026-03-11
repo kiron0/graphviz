@@ -68,9 +68,9 @@ export async function generateMetadata(): Promise<Metadata> {
       shortcut: "/favicon-16x16.png",
       apple: "/apple-touch-icon.png",
     },
-    manifest: "/site.webmanifest",
-    category: "restaurant",
-    classification: "Food & Beverage",
+    manifest: "/manifest.webmanifest",
+    category: "technology",
+    classification: "Graph Visualization Tool",
   }
 }
 

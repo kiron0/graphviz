@@ -40,6 +40,29 @@ export function validateGraphText(
 
     const lineNo = i + 1
     const parts = raw.split(/\s+/)
+    if (parts.length === 1) {
+      const nodeIndex = parseIntegerToken(parts[0])
+      if (nodeIndex === null) {
+        issues.push({
+          line: lineNo,
+          message: "Node index must be an integer.",
+        })
+        continue
+      }
+
+      const isolatedNode = nodeIndex - offset
+      if (
+        hasValidNodeCount &&
+        (isolatedNode < 0 || isolatedNode >= nodeCount!)
+      ) {
+        issues.push({
+          line: lineNo,
+          message: `Index out of range for node count ${nodeCount}.`,
+        })
+      }
+      continue
+    }
+
     if (parts.length < 2) {
       issues.push({
         line: lineNo,
