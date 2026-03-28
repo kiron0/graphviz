@@ -1,36 +1,19 @@
 import type { LucideIcon } from "lucide-react"
+import type {
+  GraphConfig,
+  GraphDirection,
+  GraphEdge,
+  GraphIndexMode,
+  GraphMutationOptions,
+  GraphNode,
+  GraphStoreListener,
+  QTCell,
+  ShareableGraphState,
+  ValidationIssue,
+} from "@coreify/graph"
 
-export interface GraphNode {
-  id: string
-  label: string
-  x: number
-  y: number
-  vx: number
-  vy: number
-  fixed: boolean
-}
-
-export interface GraphEdge {
-  source: string
-  target: string
-  weight?: number
-  label?: string
-}
-
-export type GraphDirection = "undirected" | "directed"
-export type IndexMode = "0-index" | "1-index" | "custom"
+export type IndexMode = GraphIndexMode
 export type InteractionMode = "force" | "draw" | "edit" | "delete" | "config"
-
-export interface GraphConfig {
-  nodeRadius: number
-  edgeIdealLength: number
-  nodeBackground: string
-  nodeColor: string
-  edgeColor: string
-  labelColor: string
-  nodeLabelFontSize: number
-  edgeLabelFontSize: number
-}
 
 export interface GraphState {
   nodes: GraphNode[]
@@ -47,19 +30,22 @@ export interface GraphState {
   focusedNodeId: string | null
 }
 
-export type ShareableGraphState = Pick<
-  GraphState,
-  "nodes" | "edges" | "direction" | "indexMode" | "config" | "customLabels"
-> & {
-  canvasSize?: GraphState["canvasSize"]
-}
-
-export type GraphStoreListener = () => void
-export type GraphMutationOptions = { recordHistory?: boolean }
 export type GraphSnapshot = Pick<
   GraphState,
   "nodes" | "edges" | "customLabels" | "config"
 >
+
+export type {
+  GraphConfig,
+  GraphDirection,
+  GraphEdge,
+  GraphMutationOptions,
+  GraphNode,
+  GraphStoreListener,
+  QTCell,
+  ShareableGraphState,
+  ValidationIssue,
+}
 
 export type GraphConfigCommandKey =
   | "fix-all"
@@ -107,8 +93,6 @@ export interface ResolvedCanvasColors {
   focusColor: string
 }
 
-export type ValidationIssue = { line: number; message: string }
-
 export interface HeroGraphNode {
   id: number
   x: number
@@ -130,18 +114,6 @@ export interface BeforeInstallPromptEvent extends Event {
     platform: string
   }>
   prompt: () => Promise<void>
-}
-
-export interface QTCell {
-  x0: number
-  y0: number
-  x1: number
-  y1: number
-  cx: number
-  cy: number
-  mass: number
-  bodyIdx: number
-  children: (QTCell | null)[]
 }
 
 export type HomeFeature = {
