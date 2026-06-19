@@ -1,6 +1,7 @@
 "use client"
 
 import dynamic from "next/dynamic"
+
 import { EditorLoadingSkeleton } from "@/app/editor/loading"
 
 const GraphEditor = dynamic(

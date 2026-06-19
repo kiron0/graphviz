@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import { Config } from "@/config"
+
 import { EditorPageClient } from "@/app/editor/editor-page-client"
 
 export const metadata: Metadata = {
