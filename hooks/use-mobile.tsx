@@ -23,11 +23,10 @@ export function useIsMobile() {
 }
 
 export function useIsDesktop() {
-  const [isDesktop, setIsDesktop] = React.useState<boolean | undefined>(
-    () =>
-      typeof window === "undefined"
-        ? undefined
-        : window.innerWidth >= DESKTOP_BREAKPOINT
+  const [isDesktop, setIsDesktop] = React.useState<boolean | undefined>(() =>
+    typeof window === "undefined"
+      ? undefined
+      : window.innerWidth >= DESKTOP_BREAKPOINT
   )
 
   React.useEffect(() => {
