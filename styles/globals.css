@@ -126,6 +126,21 @@
 }
 
 @layer utilities {
+  /* Top Loader */
+  #nprogress .bar {
+    @apply bg-primary!;
+  }
+
+  #nprogress .spinner-icon {
+    @apply border-l-primary border-t-primary!;
+  }
+
+  #nprogress .peg {
+    box-shadow:
+      0 0 10px hsla(var(--primary)),
+      0 0 5px hsla(var(--primary)) !important;
+  }
+
   /* Hide Input Number Upper-Lower Icon */
   input::-webkit-outer-spin-button,
   input::-webkit-inner-spin-button {

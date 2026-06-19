@@ -1,5 +1,6 @@
 import { ThemeProvider } from "@/providers/theme-provider"
 import { Analytics } from "@vercel/analytics/next"
+import NextTopLoader from "nextjs-toploader"
 
 export function Providers({
   children,
@@ -10,9 +11,11 @@ export function Providers({
     <ThemeProvider
       attribute="class"
       defaultTheme="light"
+      enableSystem={false}
       disableTransitionOnChange
     >
       <main>{children}</main>
+      <NextTopLoader showForHashAnchor={false} />
       <Analytics />
     </ThemeProvider>
   )
