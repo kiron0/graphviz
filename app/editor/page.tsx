@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Config } from "@/config"
-
-import { GraphEditor } from "@/components/pages/editor"
+import { EditorPageClient } from "@/app/editor/editor-page-client"
 
 export const metadata: Metadata = {
   title: "Graph Editor",
@@ -26,5 +25,5 @@ export const metadata: Metadata = {
 }
 
 export default function Page() {
-  return <GraphEditor />
+  return <EditorPageClient />
 }
