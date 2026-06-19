@@ -1,4 +1,3 @@
-import type { LucideIcon } from "lucide-react"
 import type {
   GraphConfig,
   GraphDirection,
@@ -11,6 +10,7 @@ import type {
   ShareableGraphState,
   ValidationIssue,
 } from "@coreify/graph"
+import type { LucideIcon } from "lucide-react"
 
 export type IndexMode = GraphIndexMode
 export type InteractionMode = "force" | "draw" | "edit" | "delete" | "config"
