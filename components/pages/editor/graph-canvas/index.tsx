@@ -57,9 +57,10 @@ export function GraphCanvas(props?: GraphCanvasProps) {
   } = useGraphStore()
   const isMobile = useIsMobile()
 
-  const [themeKey, setThemeKey] = React.useState("")
+  const [themeKey, setThemeKey] = React.useState(() =>
+    typeof document === "undefined" ? "" : document.documentElement.className
+  )
   React.useEffect(() => {
-    setThemeKey(document.documentElement.className)
     const obs = new MutationObserver(() =>
       setThemeKey(document.documentElement.className)
     )
