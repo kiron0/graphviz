@@ -9,16 +9,6 @@ export function generateMetadata(): Metadata {
     title: "Page not found",
     description:
       "This page does not exist. Check the URL or go back to the home page.",
-    openGraph: {
-      images: [
-        {
-          url: new URL("/not-found.webp", Config.contact.website),
-          width: 800,
-          height: 600,
-          alt: Config.title,
-        },
-      ],
-    },
   }
 }
 
