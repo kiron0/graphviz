@@ -64,7 +64,7 @@ export function Logo({
     <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark />
       {showName && (
-        <span className="text-[15px] font-semibold tracking-tight">
+        <span className="font-display text-[16px] font-semibold tracking-[-0.01em]">
           {Config.title}
         </span>
       )}

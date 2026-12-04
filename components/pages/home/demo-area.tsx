@@ -114,7 +114,7 @@ export function DemoArea() {
       <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <h2 className="text-3xl leading-tight font-medium tracking-[-0.02em] md:text-4xl">
+            <h2 className="text-3xl leading-tight font-medium tracking-[-0.01em] md:text-4xl">
               A service map in nine lines
             </h2>
             <p className="text-subtle mt-4 max-w-lg leading-relaxed">

@@ -176,7 +176,7 @@ export function Hero() {
       <div className="flex flex-col items-start">
         <h1
           style={{ animationDelay: "0s" }}
-          className="animate-enter text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-5xl xl:text-[56px]"
+          className="animate-enter text-[40px] leading-[1.05] font-medium tracking-[-0.015em] text-balance sm:text-5xl xl:text-[56px]"
         >
           Type an edge list. Get a graph you can drag.
         </h1>

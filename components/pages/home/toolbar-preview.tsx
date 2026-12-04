@@ -7,7 +7,7 @@ export function ToolbarPreview() {
     <section id="modes" className="border-border scroll-mt-14 border-t">
       <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div className="lg:sticky lg:top-24 lg:self-start">
-          <h2 className="text-3xl leading-tight font-medium tracking-[-0.02em] text-balance md:text-4xl">
+          <h2 className="text-3xl leading-tight font-medium tracking-[-0.01em] text-balance md:text-4xl">
             Five modes, one key each
           </h2>
           <p className="text-subtle mt-4 max-w-md leading-relaxed">

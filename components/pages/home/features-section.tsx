@@ -4,7 +4,7 @@ export function FeaturesSection() {
   return (
     <section id="features" className="border-border scroll-mt-14 border-t">
       <div className="mx-auto w-full max-w-6xl px-6 py-16 md:py-24">
-        <h2 className="max-w-xl text-3xl leading-tight font-medium tracking-[-0.02em] text-balance md:text-4xl">
+        <h2 className="max-w-xl text-3xl leading-tight font-medium tracking-[-0.01em] text-balance md:text-4xl">
           What the editor does
         </h2>
         <p className="text-subtle mt-4 max-w-lg leading-relaxed">

@@ -8,7 +8,7 @@ export function CTA() {
     <section className="border-border border-t">
       <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-8 px-6 py-16 md:flex-row md:items-center md:justify-between md:py-24">
         <div>
-          <h2 className="text-3xl leading-tight font-medium tracking-[-0.02em] md:text-4xl">
+          <h2 className="text-3xl leading-tight font-medium tracking-[-0.01em] md:text-4xl">
             Every graph starts with{" "}
             <code className="bg-muted border-border rounded-md border px-2 font-mono text-[0.85em]">
               0 1

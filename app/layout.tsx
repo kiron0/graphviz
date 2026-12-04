@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Hubot_Sans, JetBrains_Mono, Mona_Sans } from "next/font/google"
 import { Config } from "@/config"
 import { Providers } from "@/providers"
 
@@ -7,14 +7,19 @@ import { cn } from "@/lib/utils"
 
 import "@/styles/globals.css"
 
-const geistSans = Geist({
+const fontSans = Mona_Sans({
   subsets: ["latin"],
-  variable: "--font-geist-sans",
+  variable: "--font-mona-sans",
 })
 
-const geistMono = Geist_Mono({
+const fontDisplay = Hubot_Sans({
   subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-hubot-sans",
+})
+
+const fontMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
 })
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -90,7 +95,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn(geistSans.variable, geistMono.variable)}
+      className={cn(fontSans.variable, fontDisplay.variable, fontMono.variable)}
     >
       <body className="font-sans antialiased">
         <Providers>{children}</Providers>

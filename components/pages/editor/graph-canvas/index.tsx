@@ -57,6 +57,17 @@ export function GraphCanvas(props?: GraphCanvasProps) {
   } = useGraphStore()
   const isMobile = useIsMobile()
 
+  const [fontsReady, setFontsReady] = React.useState(false)
+  React.useEffect(() => {
+    let cancelled = false
+    document.fonts?.ready.then(() => {
+      if (!cancelled) setFontsReady(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   const [themeKey, setThemeKey] = React.useState(() =>
     typeof document === "undefined" ? "" : document.documentElement.className
   )
@@ -178,6 +189,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     let drawnFocus = initState.focusedNodeId
     let drawnDragging: string | null = null
     let drawnTheme = document.documentElement.className
+    let drawnFonts = document.fonts?.status ?? "loaded"
     let idleFrames = 0
     let lastIdealLength = initState.config.edgeIdealLength
     let searchSetRef = initState.searchMatches
@@ -234,6 +246,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
       const active = sim.tick()
 
       const themeNow = document.documentElement.className
+      const fontsNow = document.fonts?.status ?? "loaded"
       const visualChanged =
         current.direction !== drawnDirection ||
         current.config !== drawnConfig ||
@@ -241,9 +254,11 @@ export function GraphCanvas(props?: GraphCanvasProps) {
         current.searchEdgeMatches !== drawnEdgeSearchRef ||
         current.focusedNodeId !== drawnFocus ||
         draggingIdRef.current !== drawnDragging ||
-        themeNow !== drawnTheme
+        themeNow !== drawnTheme ||
+        fontsNow !== drawnFonts
 
       if (visualChanged) {
+        drawnFonts = fontsNow
         cachedColors = resolveCanvasColors(canvas, current.config)
         idleFrames = 0
       }
@@ -348,6 +363,7 @@ export function GraphCanvas(props?: GraphCanvasProps) {
     focusedNodeId,
     isPerformanceMode,
     themeKey,
+    fontsReady,
   ])
 
   const findNodeAt = React.useCallback(

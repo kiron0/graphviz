@@ -242,7 +242,7 @@ export function drawGraphToCanvas(
         }
 
         const edgeFontSize = config.edgeLabelFontSize
-        ctx.font = `700 ${edgeFontSize}px sans-serif`
+        ctx.font = canvasLabelFont(edgeFontSize)
         ctx.fillStyle = isEdgeHighlighted
           ? colors.focusColor
           : colors.labelColor
@@ -281,7 +281,7 @@ export function drawGraphToCanvas(
 
     if (shouldRenderAllNodeLabels || isHighlighted || isFocused) {
       ctx.fillStyle = colors.labelColor
-      ctx.font = `700 ${config.nodeLabelFontSize}px sans-serif`
+      ctx.font = canvasLabelFont(config.nodeLabelFontSize)
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillText(sim.nodeLabels[i], px, py)
@@ -324,6 +324,23 @@ export function pointToBezierDist(
     prevY = by
   }
   return minDist
+}
+
+let cachedLabelFamily: string | null = null
+
+export function canvasLabelFont(size: number) {
+  if (cachedLabelFamily === null) {
+    const family =
+      typeof document === "undefined"
+        ? ""
+        : getComputedStyle(document.documentElement)
+            .getPropertyValue("--font-jetbrains-mono")
+            .trim()
+    cachedLabelFamily = family
+      ? `${family}, ui-monospace, monospace`
+      : "ui-monospace, monospace"
+  }
+  return `600 ${size}px ${cachedLabelFamily}`
 }
 
 export function resolveCanvasColors(

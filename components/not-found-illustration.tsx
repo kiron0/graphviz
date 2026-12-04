@@ -54,7 +54,7 @@ const GHOST = "zbr"
 
 const NODE_IDS = Object.keys(NODES).filter((id) => id !== GHOST)
 
-const MONO = "var(--font-geist-mono), ui-monospace, monospace"
+const MONO = "var(--font-jetbrains-mono), ui-monospace, monospace"
 
 function midpoint(edge: Edge): Point {
   const [x1, y1] = NODES[edge.from]

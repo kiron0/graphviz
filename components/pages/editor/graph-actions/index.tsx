@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { AlertDialogHelper } from "@/components/alert-dialog-helper"
 import { DialogHelper } from "@/components/dialog-helper"
+import { canvasLabelFont } from "@/components/pages/editor/graph-canvas/utils"
 
 import {
   computeBounds,
@@ -148,7 +149,7 @@ export function GraphActions() {
         const textY = midY + normalY * offset
 
         const edgeFontSize = config.edgeLabelFontSize
-        ctx.font = `700 ${edgeFontSize}px sans-serif`
+        ctx.font = canvasLabelFont(edgeFontSize)
         ctx.fillStyle = labelColor
         ctx.textAlign = "center"
         ctx.textBaseline = "middle"
@@ -166,7 +167,7 @@ export function GraphActions() {
       ctx.stroke()
 
       ctx.fillStyle = labelColor
-      ctx.font = `700 ${config.nodeLabelFontSize}px sans-serif`
+      ctx.font = canvasLabelFont(config.nodeLabelFontSize)
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
       ctx.fillText(node.label, node.x, node.y)
@@ -236,7 +237,7 @@ export function GraphActions() {
         const textY = midY + normalY * offset
 
         svgParts.push(
-          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.edgeLabelFontSize}" font-family="sans-serif" font-weight="700">${escapeXml(metaText)}</text>`
+          `<text x="${textX}" y="${textY}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.edgeLabelFontSize}" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600">${escapeXml(metaText)}</text>`
         )
       }
     })
@@ -246,7 +247,7 @@ export function GraphActions() {
         `<circle cx="${node.x}" cy="${node.y}" r="${config.nodeRadius}" fill="${resolveColor(config.nodeBackground)}" stroke="${resolveColor(config.nodeColor)}" stroke-width="${node.fixed ? 6 : 2}"/>`
       )
       svgParts.push(
-        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.nodeLabelFontSize}" font-family="sans-serif" font-weight="700">${node.label}</text>`
+        `<text x="${node.x}" y="${node.y}" text-anchor="middle" dominant-baseline="central" fill="${labelColor}" font-size="${config.nodeLabelFontSize}" font-family="JetBrains Mono, ui-monospace, monospace" font-weight="600">${escapeXml(node.label)}</text>`
       )
     })
 
