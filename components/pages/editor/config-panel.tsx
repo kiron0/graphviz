@@ -8,7 +8,6 @@ import {
   useGraphStore,
 } from "@/utils"
 
-import { Button } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { ColorPicker } from "@/components/color-picker"
 import { NumberCounter } from "@/components/number-counter"
@@ -91,134 +90,118 @@ export function ConfigPanel() {
     })
   }
 
-  return (
-    <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Node Radius
-        </Label>
-        <NumberCounter
-          value={config.nodeRadius}
-          onChange={handleRadiusChange}
-          min={10}
-          max={50}
-          step={1}
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Edge Length
-        </Label>
-        <NumberCounter
-          value={config.edgeIdealLength}
-          onChange={handleEdgeLenChange}
-          min={30}
-          max={300}
-          step={5}
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Node Font Size
-        </Label>
-        <NumberCounter
-          value={config.nodeLabelFontSize}
-          onChange={handleNodeFontSizeChange}
-          min={8}
-          max={48}
-          step={1}
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Weight Label Font Size
-        </Label>
-        <NumberCounter
-          value={config.edgeLabelFontSize}
-          onChange={handleEdgeFontSizeChange}
-          min={8}
-          max={48}
-          step={1}
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Node Background
-        </Label>
-        <ColorPicker
-          value={config.nodeBackground}
-          onChange={(nextColor) =>
-            handleColorChange("nodeBackground", nextColor)
-          }
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Node Color
-        </Label>
-        <ColorPicker
-          value={config.nodeColor}
-          onChange={(nextColor) => handleColorChange("nodeColor", nextColor)}
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Edge Color
-        </Label>
-        <ColorPicker
-          value={config.edgeColor}
-          onChange={(nextColor) => handleColorChange("edgeColor", nextColor)}
-          className="justify-self-end"
-        />
-      </div>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-        <Label className="text-muted-foreground min-w-0 text-xs leading-tight">
-          Label Color
-        </Label>
-        <ColorPicker
-          value={config.labelColor}
-          onChange={(nextColor) => handleColorChange("labelColor", nextColor)}
-          className="justify-self-end"
-        />
-      </div>
+  const numberRows = [
+    {
+      label: "Node radius",
+      value: config.nodeRadius,
+      onChange: handleRadiusChange,
+      min: 10,
+      max: 50,
+      step: 1,
+    },
+    {
+      label: "Edge length",
+      value: config.edgeIdealLength,
+      onChange: handleEdgeLenChange,
+      min: 30,
+      max: 300,
+      step: 5,
+    },
+    {
+      label: "Node label size",
+      value: config.nodeLabelFontSize,
+      onChange: handleNodeFontSizeChange,
+      min: 8,
+      max: 48,
+      step: 1,
+    },
+    {
+      label: "Weight label size",
+      value: config.edgeLabelFontSize,
+      onChange: handleEdgeFontSizeChange,
+      min: 8,
+      max: 48,
+      step: 1,
+    },
+  ]
 
-      <div className="border-border mt-2 border-t pt-3">
-        <div className="text-muted-foreground mb-3 text-xs font-semibold">
-          Run Command
-        </div>
-        {isPerformanceMode && (
-          <div className="bg-muted text-muted-foreground mb-3 rounded-md px-2 py-1 text-[11px]">
-            Performance mode active for large graph ({nodes.length} nodes)
+  const colorRows = [
+    { key: "nodeBackground" as const, label: "Node fill" },
+    { key: "nodeColor" as const, label: "Node stroke" },
+    { key: "edgeColor" as const, label: "Edge" },
+    { key: "labelColor" as const, label: "Label" },
+  ]
+
+  return (
+    <div className="flex flex-col gap-6 pt-2">
+      <section className="flex flex-col gap-2">
+        <h3 className="text-muted-foreground text-xs font-medium">Size</h3>
+        {numberRows.map((row) => (
+          <div
+            key={row.label}
+            className="flex min-h-9 items-center justify-between gap-3"
+          >
+            <Label className="text-subtle min-w-0 text-sm font-normal">
+              {row.label}
+            </Label>
+            <NumberCounter
+              value={row.value}
+              onChange={row.onChange}
+              min={row.min}
+              max={row.max}
+              step={row.step}
+            />
           </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h3 className="text-muted-foreground text-xs font-medium">Color</h3>
+        {colorRows.map((row) => (
+          <div
+            key={row.key}
+            className="flex min-h-9 items-center justify-between gap-3"
+          >
+            <Label className="text-subtle min-w-0 text-sm font-normal">
+              {row.label}
+            </Label>
+            <ColorPicker
+              value={config[row.key]}
+              onChange={(nextColor) => handleColorChange(row.key, nextColor)}
+            />
+          </div>
+        ))}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <h3 className="text-muted-foreground text-xs font-medium">Layout</h3>
+        {isPerformanceMode && (
+          <p className="bg-muted text-subtle rounded-md px-2.5 py-1.5 text-xs">
+            Performance mode is on for this graph of{" "}
+            <span className="font-mono tabular-nums">{nodes.length}</span> nodes
+          </p>
         )}
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-0.5">
           {commands.map((item) => (
-            <div
-              key={item.name}
-              className="flex items-center justify-between rounded-md border px-2 py-1.5"
-              title={item.description}
+            <button
+              key={item.key}
+              type="button"
+              onClick={item.command}
+              className="hover:bg-accent focus-visible:ring-ring/50 group -mx-2 flex min-h-9 items-center justify-between gap-3 rounded-md px-2 text-left text-sm transition-colors outline-none focus-visible:ring-[3px]"
             >
-              <div className="min-w-0">
-                <div className="text-muted-foreground text-xs">{item.name}</div>
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                className="h-7 px-2 text-xs"
-                onClick={item.command}
-              >
+              <span className="flex min-w-0 flex-col">
+                <span>{item.name}</span>
+                <span className="text-muted-foreground truncate text-xs">
+                  {item.description}
+                </span>
+              </span>
+              <span className="text-muted-foreground group-hover:text-foreground text-xs transition-colors">
                 Run
-              </Button>
-            </div>
+              </span>
+            </button>
           ))}
         </div>
-      </div>
+      </section>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Raleway } from "next/font/google"
+import { Geist, Geist_Mono } from "next/font/google"
 import { Config } from "@/config"
 import { Providers } from "@/providers"
 
@@ -7,9 +7,14 @@ import { cn } from "@/lib/utils"
 
 import "@/styles/globals.css"
 
-const raleway = Raleway({
+const geistSans = Geist({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-geist-sans",
+})
+
+const geistMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-geist-mono",
 })
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -62,10 +67,12 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: {
       icon: [
+        { url: "/favicon.ico", sizes: "any" },
+        { url: "/logo.svg", type: "image/svg+xml" },
         { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
         { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
       ],
-      shortcut: "/favicon-16x16.png",
+      shortcut: "/favicon.ico",
       apple: "/apple-touch-icon.png",
     },
     manifest: "/manifest.webmanifest",
@@ -80,8 +87,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className={cn(raleway.className, "antialiased")}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={cn(geistSans.variable, geistMono.variable)}
+    >
+      <body className="font-sans antialiased">
         <Providers>{children}</Providers>
       </body>
     </html>

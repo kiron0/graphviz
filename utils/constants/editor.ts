@@ -17,12 +17,16 @@ export const DEFAULT_CONFIG: GraphConfig = {
   edgeLabelFontSize: 18,
 }
 
-export const EDITOR_MODES: { value: InteractionMode; label: string }[] = [
-  { value: "force", label: "Force" },
-  { value: "draw", label: "Draw" },
-  { value: "edit", label: "Edit" },
-  { value: "delete", label: "Delete" },
-  { value: "config", label: "Config" },
+export const EDITOR_MODES: {
+  value: InteractionMode
+  label: string
+  shortcut: string
+}[] = [
+  { value: "force", label: "Force", shortcut: "V" },
+  { value: "draw", label: "Draw", shortcut: "D" },
+  { value: "edit", label: "Edit", shortcut: "E" },
+  { value: "delete", label: "Delete", shortcut: "X" },
+  { value: "config", label: "Config", shortcut: "C" },
 ]
 
 export const EDITOR_INDEX_MODES: {
@@ -30,8 +34,8 @@ export const EDITOR_INDEX_MODES: {
   label: string
   compactLabel: string
 }[] = [
-  { value: "0-index", label: "0-index", compactLabel: "0-idx" },
-  { value: "1-index", label: "1-index", compactLabel: "1-idx" },
+  { value: "0-index", label: "0-index", compactLabel: "0-index" },
+  { value: "1-index", label: "1-index", compactLabel: "1-index" },
   { value: "custom", label: "Custom", compactLabel: "Custom" },
 ]
 
@@ -42,9 +46,6 @@ export const EDITOR_DIRECTIONS: {
   { value: "undirected", label: "Undirected" },
   { value: "directed", label: "Directed" },
 ]
-
-export const TOOLBAR_DESKTOP_BUTTON_CLASS =
-  "shrink-0 rounded-none text-sm first:rounded-l-md last:rounded-r-md"
 
 export const LARGE_GRAPH_NODE_THRESHOLD = 500
 export const GRAPH_CANVAS_PADDING = 20
@@ -58,26 +59,26 @@ export const GRAPH_RESET_DIALOG = {
 
 export const MOBILE_DIALOG_COPY = {
   options: {
-    title: "Graph Options",
-    description: "Direction and index settings",
+    title: "Graph options",
+    description: "Direction, labels, search and history",
   },
   textEditor: {
-    title: "Text Editor",
-    description: "Edit graph structure as text",
+    title: "Edge list",
+    description: "Edit the graph as text, one edge per line",
   },
   modeConfig: {
-    title: "Mode & Config",
-    description: "Switch modes and adjust settings",
+    title: "Mode and style",
+    description: "Pick how the canvas reacts and how it looks",
   },
   export: {
-    title: "Export",
-    description: "Download or generate graph output",
+    title: "Share and export",
+    description: "Copy a link or download the graph",
   },
 } as const
 
 export const TABLET_SHEET_COPY = {
-  title: "Config & Export",
-  description: "Mode settings, visual config, and export options",
+  title: "Panel",
+  description: "Search, mode details, style and export",
 } as const
 
 export const EDITOR_MODE_INFO: Record<
@@ -85,54 +86,46 @@ export const EDITOR_MODE_INFO: Record<
   { title: string; description: string; bullets: string[] }
 > = {
   force: {
-    title: "Force mode",
+    title: "Force",
     description:
-      "In this mode, there is a gravitation pull that acts on the nodes and keeps them in the center of the drawing area. Also, the nodes exert a force on each other, making the whole graph look and act like real objects in space.",
+      "Nodes repel each other while gravity pulls them to the center, so the layout settles on its own.",
     bullets: [
-      "Nodes support drag and drop.",
-      "Dragging keeps each node's fixed/unfixed state.",
-      "You can fix/unfix a node by simple click.",
+      "Drag a node to move it",
+      "Click a node to pin or unpin it",
+      "Dragging keeps a node's pinned state",
     ],
   },
   draw: {
-    title: "Draw mode",
+    title: "Draw",
     description:
-      "In this mode, you can add new nodes and edges to the graph. Changes automatically update in the text editor.",
+      "Add nodes and edges by hand. The edge list updates as you draw.",
     bullets: [
-      "Click on empty space to add a new node.",
-      "Drag from one node to another to create an edge.",
-      "New nodes are created as fixed.",
+      "Click empty space to add a node",
+      "Drag from one node to another to add an edge",
+      "New nodes start pinned",
     ],
   },
   edit: {
-    title: "Edit mode",
-    description:
-      "In this mode, you can edit node labels by clicking on them. Changes instantly update the text editor.",
+    title: "Edit",
+    description: "Rename nodes and set edge weights and labels.",
     bullets: [
-      "Click on a node to edit its label.",
-      "Click on an edge to edit weight and label.",
-      "Press Enter to confirm the new label.",
-      "Press Escape to cancel editing.",
+      "Click a node to rename it",
+      "Click an edge to set its weight and label",
+      "Enter saves, Esc cancels",
     ],
   },
   delete: {
-    title: "Delete mode",
-    description:
-      "In this mode, you can delete nodes and edges from the graph. Changes automatically sync to the text editor.",
+    title: "Delete",
+    description: "Remove nodes and edges. The edge list updates as you delete.",
     bullets: [
-      "Click on a node to delete it and all its edges.",
-      "Click on an edge to delete just that edge.",
+      "Click a node to remove it with its edges",
+      "Click an edge to remove only that edge",
     ],
   },
   config: {
-    title: "Config mode",
-    description:
-      "In this mode, you can configure the visual properties of the graph and run special commands.",
-    bullets: [
-      "Adjust node radius, edge length, and colors.",
-      "Fix or unfix all nodes at once.",
-      "Arrange nodes as layered, circular, or grid layouts.",
-    ],
+    title: "Config",
+    description: "Tune sizes and colors, then run a layout.",
+    bullets: [],
   },
 }
 
@@ -143,36 +136,36 @@ export const GRAPH_CONFIG_COMMANDS: {
 }[] = [
   {
     key: "fix-all",
-    name: "Fix all nodes",
-    description: "Fix all nodes in the graph.",
+    name: "Pin all nodes",
+    description: "Lock every node in place",
   },
   {
     key: "unfix-all",
-    name: "Unfix all nodes",
-    description: "Unfix all nodes in the graph.",
+    name: "Unpin all nodes",
+    description: "Let the simulation move every node",
   },
   {
     key: "arrange-layered",
-    name: "Arrange layered",
-    description: "Arrange nodes as layered in the graph.",
+    name: "Layered",
+    description: "Arrange nodes in layers, like a tree",
   },
   {
     key: "arrange-circular",
-    name: "Arrange circular",
-    description: "Arrange nodes as circular in the graph.",
+    name: "Circular",
+    description: "Arrange nodes on a circle",
   },
   {
     key: "arrange-grid",
-    name: "Arrange grid",
-    description: "Arrange nodes as grid in the graph.",
+    name: "Grid",
+    description: "Arrange nodes on a grid",
   },
 ]
 
 export const GRAPH_ACTIONS_COPY = {
   exportJsonTitle: "Export JSON",
   exportJsonDescription:
-    "Export graph as JSON. This will download a file to your computer.",
+    "Downloads the graph, its labels and style as a .json file.",
   importJsonTitle: "Import JSON",
   importJsonDescription:
-    "Paste graph JSON or upload a .json file. Config colors must be HEX format (#RRGGBB). This will import the graph into the current session.",
+    "Paste graph JSON or drop a .json file. Colors must be hex (#RRGGBB). The import replaces the current graph.",
 } as const

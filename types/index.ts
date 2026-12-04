@@ -93,20 +93,6 @@ export interface ResolvedCanvasColors {
   focusColor: string
 }
 
-export interface HeroGraphNode {
-  id: number
-  x: number
-  y: number
-  vx: number
-  vy: number
-  radius: number
-}
-
-export interface HeroGraphEdge {
-  from: number
-  to: number
-}
-
 export interface BeforeInstallPromptEvent extends Event {
   readonly platforms?: string[]
   readonly userChoice: Promise<{
@@ -131,8 +117,3 @@ export type DemoSeedEdge = {
   label?: string
 }
 
-export type HomeToolbarPreviewMode = {
-  icon: LucideIcon
-  label: string
-  active: boolean
-}

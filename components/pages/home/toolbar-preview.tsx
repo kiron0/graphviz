@@ -1,75 +1,44 @@
-"use client"
+import { EDITOR_MODE_INFO, EDITOR_MODES } from "@/utils"
 
-import { HOME_TOOLBAR_PREVIEW_MODES } from "@/utils"
-import { ArrowRight, Hash, LetterText } from "lucide-react"
-import { motion } from "motion/react"
-
-import { cn } from "@/lib/utils"
-import { ScrollReveal } from "@/components/scroll-reveal"
+import { Kbd } from "@/components/kbd"
 
 export function ToolbarPreview() {
   return (
-    <section className="px-6 py-24">
-      <ScrollReveal className="relative z-10 mx-auto max-w-4xl">
-        <h2 className="text-primary/70 mb-3 text-center text-sm font-medium tracking-widest uppercase">
-          Toolbar
-        </h2>
-        <p className="text-muted-foreground mb-12 text-center text-sm">
-          Switch between modes seamlessly
-        </p>
-
-        <div className="flex flex-col items-center gap-6">
-          <motion.div
-            className="bg-card border-border/50 inline-flex items-center gap-1 rounded-full border p-1.5 backdrop-blur-sm"
-            initial={{ scale: 0.95, opacity: 0 }}
-            whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-          >
-            {HOME_TOOLBAR_PREVIEW_MODES.map((mode, i) => (
-              <motion.button
-                key={mode.label}
-                initial={{ opacity: 0, x: -10 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: 0.3 + i * 0.06 }}
-                className={cn(
-                  "flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-all duration-200",
-                  mode.active
-                    ? "bg-primary/15 text-primary shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <mode.icon className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">{mode.label}</span>
-              </motion.button>
-            ))}
-          </motion.div>
-
-          <ScrollReveal
-            delay={0.3}
-            className="flex flex-wrap items-center justify-center gap-4"
-          >
-            <div className="bg-card border-border/50 inline-flex items-center rounded-lg border p-1 text-xs">
-              <span className="bg-primary/10 text-primary rounded-md px-3 py-1.5">
-                Undirected
-              </span>
-              <span className="text-muted-foreground flex items-center gap-1 px-3 py-1.5">
-                Directed <ArrowRight className="h-3 w-3" />
-              </span>
-            </div>
-
-            <div className="bg-card border-border/50 inline-flex items-center rounded-lg border p-1 text-xs">
-              <span className="bg-primary/10 text-primary flex items-center gap-1 rounded-md px-3 py-1.5">
-                <Hash className="h-3 w-3" /> 0-Index
-              </span>
-              <span className="text-muted-foreground flex items-center gap-1 px-3 py-1.5">
-                <LetterText className="h-3 w-3" /> Label
-              </span>
-            </div>
-          </ScrollReveal>
+    <section id="modes" className="border-border scroll-mt-14 border-t">
+      <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 py-16 md:py-24 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="lg:sticky lg:top-24 lg:self-start">
+          <h2 className="text-3xl leading-tight font-medium tracking-[-0.02em] text-balance md:text-4xl">
+            Five modes, one key each
+          </h2>
+          <p className="text-subtle mt-4 max-w-md leading-relaxed">
+            The canvas does one job at a time. Press a key to switch, and the
+            toolbar shows which mode is live.
+          </p>
+          <p className="text-muted-foreground mt-6 max-w-md text-sm leading-relaxed">
+            Edges can be directed or undirected, and nodes can be numbered from
+            0, from 1, or named.
+          </p>
         </div>
-      </ScrollReveal>
+        <ul className="divide-border border-border divide-y border-y">
+          {EDITOR_MODES.map((mode) => {
+            const info = EDITOR_MODE_INFO[mode.value]
+            return (
+              <li
+                key={mode.value}
+                className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-4 py-5 sm:grid-cols-[40px_120px_minmax(0,1fr)]"
+              >
+                <Kbd className="mt-0.5 h-7 min-w-7 justify-self-start text-xs">
+                  {mode.shortcut}
+                </Kbd>
+                <h3 className="font-medium">{mode.label}</h3>
+                <p className="text-subtle col-start-2 mt-1 text-sm leading-relaxed sm:col-start-3 sm:mt-0">
+                  {info.description}
+                </p>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </section>
   )
 }

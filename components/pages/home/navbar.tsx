@@ -2,60 +2,69 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Config } from "@/config"
-import { NetworkIcon } from "lucide-react"
-import { motion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 import { useAnchorScroll } from "@/hooks/use-anchor-scroll"
+import { buttonVariants } from "@/components/ui/button"
+import { Logo } from "@/components/logo"
 import { ThemeSwitcher } from "@/components/theme-switcher"
+
+const NAV_LINKS = [
+  { id: "modes", label: "Modes" },
+  { id: "features", label: "Features" },
+  { id: "example", label: "Example" },
+]
 
 export function Navbar() {
   const [scrolled, setScrolled] = React.useState(false)
-
   const { scrollToId } = useAnchorScroll()
 
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20)
-    window.addEventListener("scroll", onScroll)
+    const onScroll = () => setScrolled(window.scrollY > 8)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
 
   return (
-    <motion.nav
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.5 }}
+    <header
       className={cn(
-        "fixed top-0 right-0 left-0 z-50 transition-all duration-300",
+        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color] duration-200",
         scrolled
-          ? "bg-background/70 shadow-sm backdrop-blur-xs"
-          : "bg-transparent"
+          ? "bg-background/85 border-border backdrop-blur-md"
+          : "border-transparent bg-transparent"
       )}
     >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-6 sm:px-8">
+      <nav className="mx-auto flex h-14 w-full max-w-6xl items-center gap-6 px-6">
         <Link
           href="/"
           onClick={() => scrollToId("hero")}
-          className="group flex items-center gap-2.5"
+          className="focus-visible:ring-ring/50 rounded-md outline-none focus-visible:ring-[3px]"
         >
-          <div className="bg-primary/15 border-primary/20 group-hover:bg-primary/25 flex h-8 w-8 items-center justify-center rounded-lg border transition-colors">
-            <NetworkIcon className="text-primary size-4" />
-          </div>
-          <span className="text-lg font-bold tracking-tight">
-            {Config.title}
-          </span>
+          <Logo />
         </Link>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/editor"
-            className="bg-primary/10 text-primary border-primary/20 hover:bg-primary/20 hover:border-primary/30 hidden rounded-full border px-4 py-1.5 text-sm font-medium transition-all duration-200 hover:shadow-sm sm:block"
-          >
-            Open Editor
-          </Link>
-          <ThemeSwitcher className="text-primary" />
+        <div className="hidden items-center gap-1 md:flex">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.id}
+              href={`#${link.id}`}
+              onClick={(e) => {
+                e.preventDefault()
+                scrollToId(link.id)
+              }}
+              className="text-subtle hover:text-foreground hover:bg-accent rounded-md px-2.5 py-1.5 text-sm transition-colors"
+            >
+              {link.label}
+            </a>
+          ))}
         </div>
-      </div>
-    </motion.nav>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeSwitcher />
+          <Link href="/editor" className={buttonVariants({ size: "sm" })}>
+            Open editor
+          </Link>
+        </div>
+      </nav>
+    </header>
   )
 }

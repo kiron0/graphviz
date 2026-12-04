@@ -69,17 +69,17 @@ function ColorPicker({
         <button
           type="button"
           className={cn(
-            "focus-visible:ring-ring bg-background relative inline-flex h-9 min-w-24 items-center gap-2 rounded-md border px-2 text-[11px] uppercase focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
+            "focus-visible:ring-ring/50 border-input bg-card hover:bg-accent relative inline-flex h-8 w-[106px] items-center gap-2 rounded-md border pr-2 pl-1.5 transition-colors outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           disabled={disabled}
           aria-label={`Select color, current color is ${value}`}
         >
           <span
-            className="h-5 w-5 rounded border shadow-sm"
+            className="border-border size-5 shrink-0 rounded-[4px] border"
             style={{ backgroundColor: value }}
           />
-          <span className="text-foreground truncate font-semibold">
+          <span className="text-foreground truncate font-mono text-xs">
             {resolvedHex}
           </span>
         </button>
@@ -93,7 +93,7 @@ function ColorPicker({
               onChange?.(newColor)
             }}
           />
-          <div className="text-foreground text-center text-[10px] uppercase">
+          <div className="text-muted-foreground text-center font-mono text-xs">
             {resolvedHex}
           </div>
         </div>

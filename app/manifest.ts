@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "standalone",
     display_override: ["standalone", "minimal-ui"],
     orientation: "portrait-primary",
-    theme_color: "#ffffff",
-    background_color: "#ffffff",
+    theme_color: "#fafafa",
+    background_color: "#fafafa",
     categories: ["productivity", "developer", "education"],
     lang: "en",
     dir: "ltr",
@@ -35,13 +35,31 @@ export default function manifest(): MetadataRoute.Manifest {
         src: "/android-chrome-192x192.png",
         sizes: "192x192",
         type: "image/png",
-        purpose: "maskable",
+        purpose: "any",
       },
       {
         src: "/android-chrome-512x512.png",
         sizes: "512x512",
         type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: "/maskable-192x192.png",
+        sizes: "192x192",
+        type: "image/png",
         purpose: "maskable",
+      },
+      {
+        src: "/maskable-512x512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+      {
+        src: "/logo.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
       },
       {
         src: "/apple-touch-icon.png",
@@ -60,27 +78,26 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     shortcuts: [
       {
-        name: "Open Editor",
+        name: "Open editor",
         short_name: "Editor",
-        description: "Launch the interactive graph editor workspace.",
+        description: "Open the graph editor",
         url: "/editor",
         icons: [
           {
-            src: "/favicon-32x32.png",
-            sizes: "32x32",
+            src: "/android-chrome-192x192.png",
+            sizes: "192x192",
           },
         ],
       },
       {
         name: "Home",
         short_name: "Home",
-        description:
-          "View the GraphViz project overview and feature highlights.",
+        description: "Modes, features and an example graph",
         url: "/",
         icons: [
           {
-            src: "/favicon-32x32.png",
-            sizes: "32x32",
+            src: "/android-chrome-192x192.png",
+            sizes: "192x192",
           },
         ],
       },

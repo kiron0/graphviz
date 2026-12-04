@@ -1,21 +1,10 @@
-<svg
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
-  class="lucide lucide-network-icon lucide-network"
->
-  <rect x="1" y="1" width="22" height="22" rx="6" fill="#ffffff" stroke="none" />
-  <g transform="translate(12 12) scale(0.7) translate(-12 -12)">
-    <rect x="16" y="16" width="6" height="6" rx="1" />
-    <rect x="2" y="16" width="6" height="6" rx="1" />
-    <rect x="9" y="2" width="6" height="6" rx="1" />
-    <path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" />
-    <path d="M12 12V8" />
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112.64" fill="#171717"/>
+  <g transform="translate(81.92 81.92) scale(14.506666666666666) translate(-0.25 0.5)">
+  <path d="M6 7.5 17.5 5.5M6 7.5l3.5 10M17.5 5.5 9.5 17.5M17.5 5.5l1 11" stroke="#f4f4f5" stroke-width="1.75" stroke-linecap="round" opacity="0.6"/>
+  <circle cx="6" cy="7.5" r="2.4" fill="#171717" stroke="#f4f4f5" stroke-width="1.75"/>
+  <circle cx="17.5" cy="5.5" r="2.4" fill="#5ec5d4" stroke="#5ec5d4" stroke-width="1.75"/>
+  <circle cx="9.5" cy="17.5" r="2.4" fill="#171717" stroke="#f4f4f5" stroke-width="1.75"/>
+  <circle cx="18.5" cy="16.5" r="2.4" fill="#171717" stroke="#f4f4f5" stroke-width="1.75"/>
   </g>
 </svg>

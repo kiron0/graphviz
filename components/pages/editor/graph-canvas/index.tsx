@@ -982,13 +982,13 @@ export function GraphCanvas(props?: GraphCanvasProps) {
   return (
     <div
       ref={containerRef}
-      className="relative h-full w-full"
+      className="relative h-full w-full min-w-0 overflow-hidden"
       style={disabled ? { pointerEvents: "none" } : undefined}
       onContextMenu={(e) => e.preventDefault()}
     >
       <canvas
         ref={canvasRef}
-        className="focus-visible:ring-primary focus-visible:ring-offset-background h-full w-full rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+        className="focus-visible:ring-ring/40 absolute inset-0 h-full w-full outline-none focus-visible:ring-2 focus-visible:ring-inset"
         style={{
           touchAction: disabled ? "auto" : "none",
           cursor: disabled
@@ -1035,11 +1035,11 @@ export function GraphCanvas(props?: GraphCanvasProps) {
               if (e.key === "Escape") setEditingNode(null)
             }}
             onBlur={handleEditSubmit}
-            className="border-border bg-background text-foreground w-28 rounded-md border px-2 py-1 text-center text-sm shadow-md"
+            className="border-input bg-popover text-foreground focus-visible:ring-ring/50 w-28 rounded-md border px-2 py-1 text-center text-sm shadow-[0_8px_24px_rgb(0_0_0/0.08)] outline-none focus-visible:ring-[3px]"
             autoFocus
           />
           {mode === "edit" && nodes.length > 1 && (
-            <div className="border-border bg-background flex flex-wrap gap-1 rounded-md border p-1 shadow-md">
+            <div className="border-border bg-popover flex flex-wrap gap-1 rounded-md border p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
               {nodes
                 .filter((n) => n.id !== editingNode)
                 .slice(0, 8)
@@ -1058,10 +1058,10 @@ export function GraphCanvas(props?: GraphCanvasProps) {
       )}
       {editingEdge !== null && (
         <div
-          className="bg-background fixed z-50 flex w-56 flex-col gap-2 rounded-md border p-2 shadow-md"
+          className="bg-popover fixed z-50 flex w-56 flex-col gap-2 rounded-lg border p-2 shadow-[0_8px_24px_rgb(0_0_0/0.08)]"
           style={{ left: editPos.x - 110, top: editPos.y }}
         >
-          <div className="text-xs font-medium">Edit Edge Metadata</div>
+          <div className="text-xs font-medium">Edge weight and label</div>
           <Input
             type="text"
             value={edgeWeightValue}

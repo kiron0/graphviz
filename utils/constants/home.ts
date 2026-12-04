@@ -1,59 +1,42 @@
-import type {
-  DemoSeedEdge,
-  DemoSeedNode,
-  HomeFeature,
-  HomeToolbarPreviewMode,
-} from "@/types"
-import {
-  Download,
-  Layers,
-  MousePointer,
-  Move,
-  Pencil,
-  PenTool,
-  Settings,
-  Share2,
-  Sliders,
-  Trash2,
-  Zap,
-} from "lucide-react"
+import type { DemoSeedEdge, DemoSeedNode, HomeFeature } from "@/types"
+import { Download, Layers, PenTool, Share2, Sliders, Zap } from "lucide-react"
 
 export const HOME_FEATURES: HomeFeature[] = [
   {
     icon: Zap,
-    title: "Force-Directed Layout",
+    title: "Force-directed layout",
     description:
-      "Physics-based simulation that arranges nodes for optimal readability. Tune repulsion, attraction, and gravity in real time.",
+      "A physics simulation spreads nodes out so edges stay readable. Pin any node to hold it in place.",
   },
   {
     icon: PenTool,
-    title: "Draw & Edit",
+    title: "Text and canvas in sync",
     description:
-      "Create nodes with a click, connect them by selecting pairs. Edit labels inline and restructure freely.",
+      "Type an edge list or draw on the canvas. Each side updates the other as you work.",
   },
   {
     icon: Download,
-    title: "Import & Export",
+    title: "Import and export",
     description:
-      "Import/export graph data as JSON. Export renders as high-resolution PNG or vector SVG.",
+      "Save and load graphs as JSON. Export a high-resolution PNG or a vector SVG.",
   },
   {
     icon: Sliders,
-    title: "Configurable Simulation",
+    title: "Layouts and styling",
     description:
-      "Adjust node radius, edge length, and layout commands - arrange nodes in circles, grids, or layered views.",
+      "Set node radius, edge length, label sizes and colors. Arrange nodes in layers, a circle or a grid.",
   },
   {
     icon: Layers,
-    title: "Undo / Redo",
+    title: "Undo and redo",
     description:
-      "Full history with Ctrl+Z / Ctrl+Shift+Z. Never lose your work - roll back up to 50 steps.",
+      "Up to 50 steps of history with Ctrl+Z and Shift+Ctrl+Z, so nothing you try is permanent.",
   },
   {
     icon: Share2,
-    title: "Directed & Undirected",
+    title: "Directed or undirected",
     description:
-      "Toggle between directed and undirected graphs. Arrowheads render automatically on directed edges.",
+      "Switch at any time. Directed edges get arrowheads, weights and labels sit on the line.",
   },
 ]
 
@@ -78,12 +61,4 @@ export const HOME_DEMO_EDGES: DemoSeedEdge[] = [
   { from: 4, to: 7, label: "log" },
   { from: 5, to: 7, label: "log" },
   { from: 6, to: 7, label: "log" },
-]
-
-export const HOME_TOOLBAR_PREVIEW_MODES: HomeToolbarPreviewMode[] = [
-  { icon: Move, label: "Force", active: true },
-  { icon: Pencil, label: "Draw", active: false },
-  { icon: MousePointer, label: "Edit", active: false },
-  { icon: Trash2, label: "Delete", active: false },
-  { icon: Settings, label: "Config", active: false },
 ]

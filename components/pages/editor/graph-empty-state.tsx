@@ -1,33 +1,30 @@
 "use client"
 
-import { Config } from "@/config"
 import { useGraphStore } from "@/utils"
-import { Network } from "lucide-react"
+
+import { Kbd } from "@/components/kbd"
 
 export function GraphEmptyState() {
-  const { nodes } = useGraphStore()
+  const { nodes, actions } = useGraphStore()
 
   if (nodes.length > 0) return null
 
   return (
-    <div className="bg-background/80 absolute inset-0 flex flex-col items-center justify-center p-8 text-center backdrop-blur-sm">
-      <div className="bg-primary/10 mb-6 flex h-20 w-20 items-center justify-center rounded-full">
-        <Network className="text-primary h-10 w-10" />
-      </div>
-      <h1 className="text-3xl font-bold tracking-tight">{Config.title}</h1>
-      <p className="text-muted-foreground mt-2 max-w-md text-lg">
-        {Config.description}
-      </p>
-      <div className="text-muted-foreground mt-8 text-sm">
-        Designed & Built by{" "}
-        <a
-          href={Config.contact.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-primary/80 hover:text-primary font-medium duration-300"
-        >
-          {Config.contact.name}
-        </a>
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-8">
+      <div className="pointer-events-auto flex max-w-xs flex-col items-center gap-3 text-center">
+        <h2 className="text-base font-medium">Empty graph</h2>
+        <p className="text-subtle text-sm leading-relaxed">
+          Type edges like <code className="font-mono">0 1</code> in the edge
+          list, or switch to{" "}
+          <button
+            type="button"
+            onClick={() => actions.setState({ mode: "draw" })}
+            className="text-foreground decoration-border hover:decoration-foreground underline underline-offset-4 transition-colors"
+          >
+            Draw
+          </button>{" "}
+          <Kbd>D</Kbd> and click the canvas.
+        </p>
       </div>
     </div>
   )

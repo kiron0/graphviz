@@ -8,7 +8,7 @@ export function parseIntegerToken(token: string): number | null {
 }
 
 export function formatIssueLineLabel(line: number) {
-  if (line === 1) return "Node Count"
+  if (line === 1) return "Nodes"
   return `Line ${line - 1}`
 }
 

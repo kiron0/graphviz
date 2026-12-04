@@ -91,10 +91,15 @@ export function NumberCounter({
   React.useEffect(() => clearRepeat, [clearRepeat])
 
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <div
+      className={cn(
+        "border-input bg-card flex h-8 items-center rounded-md border",
+        className
+      )}
+    >
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
         onPointerDown={(e) => {
           e.preventDefault()
@@ -108,18 +113,19 @@ export function NumberCounter({
           if (e.detail === 0) applyDelta(-1)
         }}
         disabled={disabled || value <= min}
-        className="h-8 w-8 rounded-full p-0"
+        aria-label="Decrease"
+        className="text-muted-foreground hover:text-foreground h-full w-7 rounded-[5px] p-0"
       >
-        <Minus className="h-4 w-4" />
+        <Minus className="size-3.5" />
       </Button>
 
-      <div className="border-input bg-background pointer-events-none flex h-8 min-w-[60px] items-center justify-center rounded-md border px-3 text-sm font-medium select-none">
+      <div className="border-border pointer-events-none flex h-full min-w-10 items-center justify-center border-x px-1 font-mono text-[13px] tabular-nums select-none">
         {value}
       </div>
 
       <Button
         type="button"
-        variant="outline"
+        variant="ghost"
         size="sm"
         onPointerDown={(e) => {
           e.preventDefault()
@@ -133,9 +139,10 @@ export function NumberCounter({
           if (e.detail === 0) applyDelta(1)
         }}
         disabled={disabled || value >= max}
-        className="h-8 w-8 rounded-full p-0"
+        aria-label="Increase"
+        className="text-muted-foreground hover:text-foreground h-full w-7 rounded-[5px] p-0"
       >
-        <Plus className="h-4 w-4" />
+        <Plus className="size-3.5" />
       </Button>
     </div>
   )

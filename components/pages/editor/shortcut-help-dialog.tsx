@@ -6,12 +6,68 @@ import { CircleHelp } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { DialogHelper } from "@/components/dialog-helper"
+import { Kbd } from "@/components/kbd"
 
-function Key({ children }: { children: string }) {
+type Row = { action: string; keys?: string[][] }
+
+const SECTIONS: { title: string; rows: Row[] }[] = [
+  {
+    title: "Keyboard",
+    rows: [
+      { action: "Undo", keys: [["Ctrl/Cmd", "Z"]] },
+      { action: "Redo", keys: [["Shift", "Ctrl/Cmd", "Z"]] },
+      { action: "Copy share link", keys: [["Shift", "Ctrl/Cmd", "S"]] },
+      { action: "Open this dialog", keys: [["?"]] },
+      { action: "Switch mode", keys: [["V"], ["D"], ["E"], ["X"], ["C"]] },
+    ],
+  },
+  {
+    title: "Canvas focus",
+    rows: [
+      { action: "Cycle nodes", keys: [["Tab"], ["Shift", "Tab"]] },
+      { action: "Move focused node", keys: [["Arrows"]] },
+      { action: "Pin or unpin focused node", keys: [["Space"]] },
+      { action: "Delete focused node, delete mode", keys: [["Delete"]] },
+    ],
+  },
+  {
+    title: "Search and edit",
+    rows: [
+      { action: "Next match", keys: [["Enter"]] },
+      { action: "Previous match", keys: [["Shift", "Enter"]] },
+      { action: "Save label", keys: [["Enter"]] },
+      { action: "Cancel label edit", keys: [["Esc"]] },
+    ],
+  },
+  {
+    title: "Pointer",
+    rows: [
+      { action: "Force: click a node to pin it, drag to move" },
+      {
+        action:
+          "Draw: click empty space for a node, drag between nodes for an edge",
+      },
+      { action: "Edit: click a node or edge to rename or weight it" },
+      { action: "Delete: click a node or edge, then confirm" },
+      { action: "Graphs over 500 nodes switch to performance mode" },
+    ],
+  },
+]
+
+function Keys({ combos }: { combos: string[][] }) {
   return (
-    <kbd className="bg-muted text-foreground rounded border px-1.5 py-0.5 font-mono text-[11px]">
-      {children}
-    </kbd>
+    <span className="flex shrink-0 flex-wrap items-center justify-end gap-1">
+      {combos.map((combo, i) => (
+        <span key={i} className="flex items-center gap-0.5">
+          {i > 0 && (
+            <span className="text-muted-foreground mr-0.5 text-xs">or</span>
+          )}
+          {combo.map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
+        </span>
+      ))}
+    </span>
   )
 }
 
@@ -50,19 +106,20 @@ export function ShortcutHelpDialog({
 
   return (
     <DialogHelper
-      title="Shortcuts & Interactions"
-      description="Keyboard shortcuts, search navigation, and canvas interactions."
+      title="Shortcuts"
+      description="Keys and pointer actions for the editor"
       open={open}
       setOpen={setOpen}
       trigger={
         compact ? (
           <Button
             variant="ghost"
-            size="icon"
+            size="icon-sm"
             aria-label="Show shortcuts help"
+            title="Shortcuts (?)"
             className={className}
           >
-            <CircleHelp className="h-5 w-5" />
+            <CircleHelp />
           </Button>
         ) : (
           <Button
@@ -75,81 +132,29 @@ export function ShortcutHelpDialog({
           </Button>
         )
       }
-      className="max-w-6xl"
+      className="max-w-3xl"
     >
-      <div className="grid gap-4 text-sm sm:grid-cols-2">
-        <div className="space-y-2">
-          <div className="font-medium">Global Keyboard</div>
-          <div className="space-y-1">
-            <div>
-              <Key>Ctrl/Cmd + Z</Key> Undo
-            </div>
-            <div>
-              <Key>Shift + Ctrl/Cmd + Z</Key> Redo
-            </div>
-            <div>
-              <Key>Shift + Ctrl/Cmd + S</Key> Copy share link
-            </div>
-            <div>
-              <Key>Shift + /</Key> Open shortcuts dialog
-            </div>
-            <div>
-              <Key>V</Key> <Key>D</Key> <Key>E</Key> <Key>X</Key> <Key>C</Key>{" "}
-              Switch modes
-            </div>
-            <div>
-              Canvas: <Key>Tab</Key>/<Key>Shift + Tab</Key> cycle nodes
-            </div>
-            <div>
-              Canvas: <Key>Arrow Keys</Key> move focused node
-            </div>
-            <div>
-              Delete mode: <Key>Delete</Key>/<Key>Backspace</Key> delete focused
-              node
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="font-medium">Search & Edit</div>
-          <div className="space-y-1">
-            <div>
-              <Key>Enter</Key> Confirm label edit
-            </div>
-            <div>
-              <Key>Esc</Key> Cancel label edit
-            </div>
-            <div>
-              Search box: <Key>Enter</Key> next match
-            </div>
-            <div>
-              Search box: <Key>Shift + Enter</Key> previous match
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="font-medium">Interactions</div>
-          <div className="space-y-1">
-            <div>Force/Config: click node to fix or unfix</div>
-            <div>Force/Config: drag node to reposition</div>
-            <div>Draw: click empty space to add node</div>
-            <div>Draw: drag from node to node to add edge</div>
-            <div>Edit: click edge to edit weight/label</div>
-            <div>Delete: click node/edge, then confirm</div>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <div className="font-medium">Where To Find Tools</div>
-          <div className="space-y-1">
-            <div>Desktop: toolbar search field</div>
-            <div>Tablet: right sheet Search section</div>
-            <div>Mobile: Graph Options Search section</div>
-            <div>Export panel: Share Link button copies URL too.</div>
-            <div>Performance mode auto-enables at 500+ nodes.</div>
-          </div>
-        </div>
+      <div className="grid gap-x-10 gap-y-6 text-sm sm:grid-cols-2">
+        {SECTIONS.map((section) => (
+          <section key={section.title}>
+            <h3 className="text-muted-foreground mb-2 text-xs font-medium">
+              {section.title}
+            </h3>
+            <ul className="divide-border divide-y">
+              {section.rows.map((row) => (
+                <li
+                  key={row.action}
+                  className="flex min-h-9 items-center justify-between gap-4 py-1.5"
+                >
+                  <span className={row.keys ? "" : "text-subtle"}>
+                    {row.action}
+                  </span>
+                  {row.keys && <Keys combos={row.keys} />}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </DialogHelper>
   )

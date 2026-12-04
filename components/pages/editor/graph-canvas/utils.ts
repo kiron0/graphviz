@@ -103,8 +103,6 @@ export function drawGraphToCanvas(
   if (canvas.width !== targetW || canvas.height !== targetH) {
     canvas.width = targetW
     canvas.height = targetH
-    canvas.style.width = `${width}px`
-    canvas.style.height = `${height}px`
   }
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
   ctx.clearRect(0, 0, width, height)

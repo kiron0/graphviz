@@ -447,10 +447,9 @@ export function GraphActions() {
   }, [shareStatus])
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-2">
       <Button
-        variant="secondary"
-        className="flex-1 sm:col-span-2"
+        className="col-span-2"
         onClick={handleCopyShareLink}
         disabled={isEmpty}
       >
@@ -463,11 +462,11 @@ export function GraphActions() {
           ? "Copied"
           : shareStatus === "error"
             ? "Copy failed"
-            : "Share Link"}
+            : "Copy share link"}
       </Button>
       <Button
         variant="secondary"
-        className="flex-1 gap-2"
+        size="sm"
         onClick={handleDownloadPNG}
         disabled={isEmpty}
       >
@@ -476,7 +475,7 @@ export function GraphActions() {
       </Button>
       <Button
         variant="secondary"
-        className="flex-1 gap-2"
+        size="sm"
         onClick={handleGenerateMarkup}
         disabled={isEmpty}
       >
@@ -489,9 +488,14 @@ export function GraphActions() {
         func={handleExportJSON}
         disabled={isEmpty}
         trigger={
-          <Button variant="secondary" disabled={isEmpty} className="w-full">
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={isEmpty}
+            className="w-full"
+          >
             <FileJson className="h-4 w-4" />
-            Export
+            JSON
           </Button>
         }
       />
@@ -508,7 +512,12 @@ export function GraphActions() {
         }}
         className="max-w-4xl"
         trigger={
-          <Button variant="secondary" onClick={() => setImportOpen(true)}>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full"
+            onClick={() => setImportOpen(true)}
+          >
             <Upload className="h-4 w-4" />
             Import
           </Button>
@@ -530,13 +539,13 @@ export function GraphActions() {
             tabIndex={0}
             role="button"
             className={cn(
-              "focus-visible:ring-primary flex h-32 cursor-pointer items-center justify-center rounded-md border border-dashed px-3 py-2 text-xs outline-none focus-visible:ring-2",
+              "focus-visible:ring-ring/50 text-subtle flex h-28 cursor-pointer items-center justify-center rounded-lg border border-dashed px-3 py-2 text-sm transition-colors outline-none focus-visible:ring-[3px]",
               isDragOverImport
-                ? "border-primary bg-primary/10"
-                : "border-border bg-muted/40"
+                ? "border-primary bg-primary/5"
+                : "border-input bg-muted/50 hover:bg-muted"
             )}
           >
-            Drag and drop a `.json` file here, or click to browse
+            Drop a .json file here, or click to browse
           </div>
           <Input
             ref={importFileInputRef}
@@ -551,8 +560,8 @@ export function GraphActions() {
               setImportText(e.target.value)
               if (importError) setImportError(null)
             }}
-            placeholder="Paste JSON here..."
-            className="h-56 resize-none"
+            placeholder="Paste JSON"
+            className="h-56 resize-none font-mono text-[13px]"
           />
           {importError && (
             <div className="text-destructive text-xs">{importError}</div>

@@ -1,52 +1,31 @@
-"use client"
-
 import Link from "next/link"
-import { Config } from "@/config"
-import { ArrowUpRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 
-import { ScrollReveal } from "@/components/scroll-reveal"
+import { buttonVariants } from "@/components/ui/button"
 
 export function CTA() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-6 pb-6 sm:px-8 sm:pb-8">
-      <div className="from-primary/15 via-primary/5 to-primary/15 border-primary/25 relative overflow-hidden rounded-2xl border bg-linear-to-r p-6 sm:p-8">
-        <div className="from-primary/20 absolute -top-16 -left-20 h-40 w-40 rounded-full bg-radial to-transparent blur-2xl" />
-        <div className="from-primary/20 absolute -right-20 -bottom-16 h-40 w-40 rounded-full bg-radial to-transparent blur-2xl" />
-        <ScrollReveal
-          className="relative flex flex-col items-start gap-5 lg:flex-row lg:items-center lg:justify-between"
-          y={24}
+    <section className="border-border border-t">
+      <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-8 px-6 py-16 md:flex-row md:items-center md:justify-between md:py-24">
+        <div>
+          <h2 className="text-3xl leading-tight font-medium tracking-[-0.02em] md:text-4xl">
+            Every graph starts with{" "}
+            <code className="bg-muted border-border rounded-md border px-2 font-mono text-[0.85em]">
+              0 1
+            </code>
+          </h2>
+          <p className="text-subtle mt-4 max-w-md leading-relaxed">
+            The editor opens with a sample graph. Clear it, or start typing.
+          </p>
+        </div>
+        <Link
+          href="/editor"
+          className={buttonVariants({ size: "lg", className: "shrink-0" })}
         >
-          <div className="max-w-xl">
-            <p className="text-primary mb-2 text-xs font-semibold tracking-wider uppercase">
-              Ready to build?
-            </p>
-            <h3 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Bring your graph ideas to life.
-            </h3>
-            <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-              Start editing instantly with force simulation, smart controls, and
-              export-ready output.
-            </p>
-          </div>
-          <div className="flex w-full flex-col justify-center gap-2 sm:flex-row sm:justify-start lg:w-auto">
-            <Link
-              href="/editor"
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors"
-            >
-              Open Editor
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-            <a
-              href={Config.contact.website}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="border-primary/40 hover:bg-primary hover:text-primary-foreground text-primary bg-background/60 inline-flex items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-colors duration-300"
-            >
-              View Author
-            </a>
-          </div>
-        </ScrollReveal>
+          Open the editor
+          <ArrowRight />
+        </Link>
       </div>
-    </div>
+    </section>
   )
 }

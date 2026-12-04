@@ -3,9 +3,10 @@
 import * as React from "react"
 import { Config } from "@/config"
 import type { BeforeInstallPromptEvent } from "@/types"
-import { Download, Network, X } from "lucide-react"
+import { Download, X } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { LogoMark } from "@/components/logo"
 
 const STORAGE_KEY = Config.keys.installPrompt
 const HIDE_DURATION_MS = Config.keys.hideDuration
@@ -94,14 +95,14 @@ export function InstallAppPrompt() {
 
   return (
     <div className="pointer-events-none fixed top-4 right-4 left-4 z-50 sm:top-auto sm:bottom-4 sm:w-full sm:max-w-xs">
-      <div className="border-border bg-background/95 text-foreground pointer-events-auto relative flex items-start gap-3 rounded-xl border p-3 shadow-lg backdrop-blur">
-        <div className="bg-primary/10 text-primary mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg">
-          <Network className="size-4" />
+      <div className="border-border bg-popover text-foreground pointer-events-auto relative flex items-start gap-3 rounded-xl border p-3 shadow-[0_8px_24px_rgb(0_0_0/0.08)]">
+        <div className="border-border bg-card mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border">
+          <LogoMark className="size-4" />
         </div>
         <div className="min-w-0 flex-1 pr-7">
           <p className="text-sm font-medium">Install {Config.title}</p>
           <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed">
-            Add this app to your home screen for faster access.
+            Open it from your home screen or dock.
           </p>
           <div className="mt-3 flex items-center gap-2">
             <Button

@@ -21,8 +21,9 @@ export function ThemeSwitcher({ className }: ThemeSwitcherProps) {
   return (
     <Button
       variant="ghost"
-      className="group/toggle h-8 w-8 px-0"
+      size="icon-sm"
       onClick={toggleTheme}
+      title="Toggle theme"
     >
       <SunIcon className={cn("hidden [html.dark_&]:block", className)} />
       <MoonIcon className={cn("hidden [html.light_&]:block", className)} />
