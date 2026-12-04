@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { ArrowRight, Search } from "lucide-react"
-import { motion, useReducedMotion } from "motion/react"
 
 import { cn } from "@/lib/utils"
 import { useAnchorScroll } from "@/hooks/use-anchor-scroll"
@@ -32,7 +31,6 @@ const EDGES = [
 
 const FOCUSED = 3
 const MODES = ["Force", "Draw", "Edit", "Delete", "Config"]
-const EASE = [0.22, 1, 0.36, 1] as const
 
 function GraphPreview() {
   return (
@@ -148,10 +146,10 @@ function ProductWindow() {
             <span>Nodes</span>
             <span className="text-foreground font-mono">6</span>
           </div>
-          <div className="border-border bg-card rounded-md border py-1.5 font-mono text-[12px] leading-[22px]">
+          <div className="font-mono text-[12px] leading-[22px]">
             {lines.map((line, i) => (
               <div key={line} className="flex">
-                <span className="text-muted-foreground/70 w-6 shrink-0 pr-2 text-right tabular-nums">
+                <span className="text-muted-foreground w-6 shrink-0 pr-2 text-right tabular-nums">
                   {i + 1}
                 </span>
                 <span className="text-foreground">{line}</span>
@@ -169,16 +167,6 @@ function ProductWindow() {
 
 export function Hero() {
   const { scrollToId } = useAnchorScroll()
-  const reduce = useReducedMotion()
-
-  const enter = (delay: number) =>
-    reduce
-      ? {}
-      : {
-          initial: { opacity: 0, y: 8 },
-          animate: { opacity: 1, y: 0 },
-          transition: { duration: 0.5, delay, ease: EASE },
-        }
 
   return (
     <section
@@ -186,15 +174,15 @@ export function Hero() {
       className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 pt-24 pb-16 md:pt-36 md:pb-20 lg:min-h-[min(100dvh,800px)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 lg:pt-24 lg:pb-16"
     >
       <div className="flex flex-col items-start">
-        <motion.h1
-          {...enter(0)}
-          className="text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-5xl xl:text-[56px]"
+        <h1
+          style={{ animationDelay: "0s" }}
+          className="animate-enter text-[40px] leading-[1.05] font-medium tracking-[-0.03em] text-balance sm:text-5xl xl:text-[56px]"
         >
           Type an edge list. Get a graph you can drag.
-        </motion.h1>
-        <motion.p
-          {...enter(0.05)}
-          className="text-subtle mt-6 max-w-[34rem] text-lg leading-[1.6]"
+        </h1>
+        <p
+          style={{ animationDelay: "0.05s" }}
+          className="animate-enter text-subtle mt-6 max-w-[34rem] text-lg leading-[1.6]"
         >
           Write{" "}
           <code className="text-foreground font-mono text-base">
@@ -203,10 +191,10 @@ export function Hero() {
           lines or draw on the canvas. A force layout places the nodes, both
           views stay in sync, and you can export PNG, SVG or JSON in your
           browser.
-        </motion.p>
-        <motion.div
-          {...enter(0.1)}
-          className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4"
+        </p>
+        <div
+          style={{ animationDelay: "0.1s" }}
+          className="animate-enter mt-10 flex flex-wrap items-center gap-x-6 gap-y-4"
         >
           <Link href="/editor" className={buttonVariants({ size: "lg" })}>
             Open the editor
@@ -222,21 +210,21 @@ export function Hero() {
           >
             How it works
           </a>
-        </motion.div>
-        <motion.p
-          {...enter(0.15)}
-          className="text-muted-foreground mt-10 hidden items-center gap-1.5 text-sm lg:flex"
+        </div>
+        <p
+          style={{ animationDelay: "0.15s" }}
+          className="animate-enter text-muted-foreground mt-10 hidden items-center gap-1.5 text-sm lg:flex"
         >
           Switch modes with <Kbd>V</Kbd>
           <Kbd>D</Kbd>
           <Kbd>E</Kbd>
           <Kbd>X</Kbd>
           <Kbd>C</Kbd>
-        </motion.p>
+        </p>
       </div>
-      <motion.div {...enter(0.1)} className="w-full">
+      <div style={{ animationDelay: "0.1s" }} className="animate-enter w-full">
         <ProductWindow />
-      </motion.div>
+      </div>
     </section>
   )
 }

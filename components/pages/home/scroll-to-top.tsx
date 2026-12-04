@@ -9,8 +9,8 @@ export function ScrollToTop() {
   const [isVisible, setIsVisible] = React.useState(false)
 
   React.useEffect(() => {
+    const footer = document.querySelector("footer")
     const toggleVisibility = () => {
-      const footer = document.querySelector("footer")
       const footerInView = footer
         ? footer.getBoundingClientRect().top < window.innerHeight
         : false

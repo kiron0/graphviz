@@ -71,9 +71,9 @@ export function MobileLayout({
   return (
     <div className="bg-background flex h-dvh flex-col">
       <div className="bg-card bg-dot-grid relative min-h-0 flex-1 overflow-hidden">
-        <div className="h-full w-full">
+        <main className="h-full w-full">
           <GraphCanvas />
-        </div>
+        </main>
         <div className="border-border bg-popover/95 absolute bottom-[max(12px,env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-xl border p-1 shadow-[0_8px_24px_rgb(0_0_0/0.08)] backdrop-blur-sm">
           <Link
             href="/"

@@ -46,7 +46,7 @@ export function ConfigPanel() {
   )
 
   const handleRadiusChange = (nextValue: number) => {
-    const clamped = Math.min(60, Math.max(10, nextValue))
+    const clamped = Math.min(50, Math.max(10, nextValue))
     if (clamped === config.nodeRadius) return
     actions.setState({ config: { ...config, nodeRadius: clamped } })
   }

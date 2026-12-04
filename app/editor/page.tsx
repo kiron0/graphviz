@@ -15,13 +15,13 @@ export const metadata: Metadata = {
     url: `${Config.contact.website}/editor`,
     title: "Graph Editor",
     description:
-      "Edit and explore graph structures with a powerful force-directed editor.",
+      "Type an edge list or draw on the canvas, then drag the graph into shape.",
   },
   twitter: {
     card: "summary_large_image",
     title: "Graph Editor",
     description:
-      "Edit and explore graph structures with a powerful force-directed editor.",
+      "Type an edge list or draw on the canvas, then drag the graph into shape.",
   },
 }
 

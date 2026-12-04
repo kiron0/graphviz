@@ -6,13 +6,13 @@ import { NotFound } from "@/components/not-found"
 export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(Config.contact.website),
-    title: `Not Found | ${Config.title}`,
+    title: "Page not found",
     description:
-      "Hey, this page does not exist. Please check the URL and try again. If you think this is a mistake, please let me know.",
+      "This page does not exist. Check the URL or go back to the home page.",
     openGraph: {
       images: [
         {
-          url: new URL("/assets/not-found.webp", Config.contact.website),
+          url: new URL("/not-found.webp", Config.contact.website),
           width: 800,
           height: 600,
           alt: Config.title,

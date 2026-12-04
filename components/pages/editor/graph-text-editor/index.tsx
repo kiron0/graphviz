@@ -134,7 +134,7 @@ export function GraphTextEditor({ disabled }: GraphTextEditorProps) {
         <div
           ref={lineNumbersRef}
           aria-hidden
-          className="text-muted-foreground/70 bg-muted/60 border-border pointer-events-none w-9 shrink-0 overflow-hidden border-r py-2 pr-2 text-right font-mono text-xs select-none"
+          className="text-muted-foreground bg-muted/60 border-border pointer-events-none w-9 shrink-0 overflow-hidden border-r py-2 pr-2 text-right font-mono text-xs select-none"
         >
           {edgeLinesArray.map((_, i) => (
             <div key={i} className="leading-5.5 tabular-nums">

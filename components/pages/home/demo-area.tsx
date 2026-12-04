@@ -61,6 +61,24 @@ function demoConfig(
 }
 
 export function DemoArea() {
+  const canvasRef = React.useRef<HTMLDivElement>(null)
+  const [canvasVisible, setCanvasVisible] = React.useState(false)
+
+  React.useEffect(() => {
+    const target = canvasRef.current
+    if (!target) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        setCanvasVisible(true)
+        observer.disconnect()
+      },
+      { rootMargin: "400px 0px" }
+    )
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [])
+
   React.useEffect(() => {
     const previousState = cloneStoreState()
     const { nodes, edges, customLabels } = toGraphState()
@@ -109,8 +127,11 @@ export function DemoArea() {
           </p>
         </div>
         <div className="border-border bg-background mt-10 grid overflow-hidden rounded-2xl border lg:grid-cols-[minmax(0,1fr)_280px]">
-          <div className="bg-card bg-dot-grid relative h-[320px] min-w-0 sm:h-[440px]">
-            <GraphCanvas disabled />
+          <div
+            ref={canvasRef}
+            className="bg-card bg-dot-grid relative h-[320px] min-w-0 sm:h-[440px]"
+          >
+            {canvasVisible && <GraphCanvas disabled />}
           </div>
           <div className="border-border flex flex-col border-t p-4 lg:border-t-0 lg:border-l">
             <div className="text-muted-foreground mb-3 text-xs font-medium">

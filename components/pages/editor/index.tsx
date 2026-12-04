@@ -4,11 +4,12 @@ import * as React from "react"
 import { Config } from "@/config"
 import {
   buildShareUrl,
-  DEFAULT_CONFIG,
   encodeGraphStateForShare,
   getSharedGraphFromUrl,
   graphStore,
   isShareableGraphState,
+  sanitizeGraphState,
+  stripShareFromUrl,
   type ShareableGraphState,
 } from "@/utils"
 
@@ -200,21 +201,18 @@ export function GraphEditor() {
     try {
       const shared = getSharedGraphFromUrl(window.location.href)
       if (shared) {
-        graphStore.setState({
-          ...shared,
-          config: { ...DEFAULT_CONFIG, ...shared.config },
-          mode: "force",
-        })
+        graphStore.setState({ ...shared, mode: "force" })
         restored = true
         restoredFromShared = true
+        const cleanUrl = stripShareFromUrl(window.location.href)
+        if (cleanUrl) window.history.replaceState(null, "", cleanUrl)
       } else {
         const raw = localStorage.getItem(Config.keys.storageKey)
         if (raw) {
           const parsed = JSON.parse(raw) as unknown
           if (isShareableGraphState(parsed)) {
             graphStore.setState({
-              ...parsed,
-              config: { ...DEFAULT_CONFIG, ...parsed.config },
+              ...sanitizeGraphState(parsed),
               mode: "force",
             })
             restored = true
