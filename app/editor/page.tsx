@@ -12,16 +12,18 @@ export const metadata: Metadata = {
   },
   openGraph: {
     type: "website",
-    url: `${Config.contact.website}/editor`,
+    url: `${Config.siteUrl}/editor`,
     title: "Graph Editor",
     description:
       "Type an edge list or draw on the canvas, then drag the graph into shape.",
+    images: [Config.ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: "Graph Editor",
     description:
       "Type an edge list or draw on the canvas, then drag the graph into shape.",
+    images: [Config.ogImage],
   },
 }
 

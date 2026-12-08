@@ -29,7 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
       absolute: `${Config.title} - ${Config.tagLine}`,
     },
     description: Config.description,
-    metadataBase: new URL(Config.contact.website),
+    metadataBase: new URL(Config.siteUrl),
     keywords: Config.keywords.join(", "),
     authors: [{ name: Config.contact.name }],
     creator: Config.contact.name,
@@ -48,27 +48,20 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       locale: "en_GB",
-      url: Config.contact.website,
+      url: Config.siteUrl,
       title: Config.title,
       description: Config.description,
       siteName: Config.title,
-      images: [
-        {
-          url: new URL(Config.ogImage, Config.contact.website),
-          width: 1200,
-          height: 630,
-          alt: Config.title,
-        },
-      ],
+      images: [Config.ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: Config.title,
       description: Config.description,
-      images: [new URL(Config.ogImage, Config.contact.website)],
+      images: [Config.ogImage],
     },
     alternates: {
-      canonical: Config.contact.website,
+      canonical: "/",
     },
     icons: {
       icon: [

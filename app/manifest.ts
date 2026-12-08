@@ -70,8 +70,8 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     screenshots: [
       {
-        src: Config.ogImage,
-        sizes: "1200x630",
+        src: Config.ogImage.url,
+        sizes: `${Config.ogImage.width}x${Config.ogImage.height}`,
         type: "image/png",
         form_factor: "wide",
       },
